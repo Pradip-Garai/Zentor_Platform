@@ -1,6 +1,7 @@
 import React from 'react';
 import ContactForm from '@/components/ContactForm';
 
+
 const Contact = () => {
   return (
     <div className="mx-auto px-5 max-w-5xl bg-background dark:bg-zinc-900/50 backdrop-blur-sm rounded-lg shadow-lg mt-10 mb-20 py-10">
