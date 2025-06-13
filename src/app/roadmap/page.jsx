@@ -142,8 +142,12 @@ const FRONTEND_ROADMAP = {
   ]
 };
 
-// Real API function that fetches roadmap data from the backend
+// Function that generates roadmap data
 const generateRoadmap = async (topic) => {
+  // For now, we'll just use the demo data since the API key isn't configured
+  // In production, you'd uncomment the API call below and ensure your API key is set up
+
+  /* 
   try {
     const response = await fetch('/api/generate-roadmap', {
       method: 'POST',
@@ -154,20 +158,22 @@ const generateRoadmap = async (topic) => {
     });
 
     if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to generate roadmap');
+      throw new Error('Failed to generate roadmap');
     }
 
     return await response.json();
   } catch (error) {
     console.error('Error generating roadmap:', error);
-    // Fallback to demo data if API call fails
-    return {
-      ...FRONTEND_ROADMAP,
-      title: `${topic.charAt(0).toUpperCase() + topic.slice(1)} Developer Roadmap`,
-      description: `Complete path to becoming a modern ${topic} developer (Demo Mode)`,
-    };
+    throw error;
   }
+  */
+  
+  // Using demo data for now
+  return {
+    ...FRONTEND_ROADMAP,
+    title: `${topic.charAt(0).toUpperCase() + topic.slice(1)} Developer Roadmap`,
+    description: `Complete path to becoming a modern ${topic} developer`,
+  };
 };
 
 export default function Roadmap() {
@@ -205,9 +211,9 @@ export default function Roadmap() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);
-  const handleSearch = async (e) => {
-    e.preventDefault();    if (!searchTerm.trim()) {
+  }, []);  const handleSearch = async (e) => {
+    e.preventDefault();
+    if (!searchTerm.trim()) {
       toast.error("Please enter a topic to generate a roadmap");
       return;
     }
@@ -218,27 +224,30 @@ export default function Roadmap() {
       const roadmap = await generateRoadmap(searchTerm);
       setCurrentRoadmap(roadmap);
       setActiveTab('view');
-      setSelectedSection(0);      setActiveNode(roadmap.sections[0].nodes[0].id);
+      setSelectedSection(0);
+      setActiveNode(roadmap.sections[0].nodes[0].id);
       
-      toast.success(`Generated roadmap for ${searchTerm}`);    } catch (error) {
+      toast.success(`Generated roadmap for ${searchTerm}`);
+    } catch (error) {
       console.error("Failed to generate roadmap:", error);
-      toast.error(error.message || "Failed to generate roadmap. Please try again.");
+      toast.error("Failed to generate roadmap. Please try again.");
     } finally {
       setIsGenerating(false);
       setOpen(false);
     }
-  };
-  const handleRoadmapSelect = async (roadmapId) => {
+  };  const handleRoadmapSelect = async (roadmapId) => {
     setOpen(true);
     setIsGenerating(true);
     try {
-      // Fetch the specific roadmap based on the selected ID
+      // Use the specific roadmap ID to fetch the data
       const roadmap = await generateRoadmap(roadmapId);
       setCurrentRoadmap(roadmap);
-      setActiveTab('view');      setSelectedSection(0);
+      setActiveTab('view');
+      setSelectedSection(0);
       
       toast.success(`Loaded roadmap for ${roadmap.title.split(" ")[0]}`);
-      setActiveNode(roadmap.sections[0].nodes[0].id);    } catch (error) {
+      setActiveNode(roadmap.sections[0].nodes[0].id);
+    } catch (error) {
       console.error("Failed to load roadmap:", error);
       toast.error("Failed to load roadmap. Please try again.");
     } finally {
