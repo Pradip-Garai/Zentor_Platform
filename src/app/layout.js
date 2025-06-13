@@ -3,7 +3,7 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import Header from "@/components/header";
 import { ThemeProvider } from "next-themes";
-import { dark } from "@clerk/themes";
+import { neobrutalism } from "@clerk/themes";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +23,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <ClerkProvider appearance={{
-      baseTheme: dark,
+      baseTheme: neobrutalism,
+      signIn: {
+          baseTheme: neobrutalism,
+      }
     }}>
       <html lang="en" suppressHydrationWarning>
         <body
