@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import Header from "@/components/header";
 import { ThemeProvider } from "next-themes";
 import { neobrutalism } from "@clerk/themes";
+import { DotBackground } from "@/components/ui/DotBackground";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,13 +39,14 @@ export default function RootLayout({ children }) {
             enableSystem
             disableTransitionOnChange
           >
-
+            {/* Global dot background that appears on all pages */}
+            <DotBackground />
 
             <Header>
 
             </Header>
 
-            <main className="min-h-screen">
+            <main className="relative z-10 min-h-screen mt-40">
               {children}
             </main>
 

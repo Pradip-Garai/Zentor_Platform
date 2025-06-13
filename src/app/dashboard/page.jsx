@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import React from 'react'
 
-const pradip = () => {
+const dashboard = () => {
   return (
     <div className='min-h-screen text-lg mt-30'>
         <div className='flex flex-col items-center justify-center space-y-4'>
@@ -11,4 +11,4 @@ const pradip = () => {
   )
 }
 
-export default pradip
+export default dashboard

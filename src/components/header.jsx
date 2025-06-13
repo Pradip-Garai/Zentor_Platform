@@ -7,7 +7,7 @@ import { ModeToggle } from './ui/modeToggle'
 
 const Header = () => {
     return (
-        <header className='fixed bg-[#3674B5] top-0 w-full dark:border-b dark:bg-background/80 backdrop-blur-md z-50 supports-[backdrop-filter]:bg-[#3674B5]/60 dark:supports-[backdrop-filter]:bg-background/60'>
+        <header className='fixed bg-[#3674B5] top-0 w-full dark:bg-background/80 backdrop-blur-md z-50 supports-[backdrop-filter]:bg-[#3674B5]/60 dark:supports-[backdrop-filter]:bg-background/60'>
             <nav className='container mx-auto px-4 py-3 flex items-center justify-between'>
                 <Link href='/' className='flex-shrink-0'>
                     <Image
@@ -19,33 +19,23 @@ const Header = () => {
                     />
                 </Link>
 
-                <div className='ml-12 hidden md:flex items-center space-x-8'>
-                    <Link href='/'>
-                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Home</span>
+                <div className='hidden md:flex items-center space-x-5'>
+                    <Link href='/roadmap'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Roadmap</span>
                     </Link>
-                    <Link href='/service'>
-                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Service</span>
+                    <Link href='/resource'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Resource</span>
                     </Link>
-                    <Link href='/blog'>
-                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Blog</span>
-                    </Link>
-                    <Link href='/contact'>
-                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Contact</span>
+                    <Link href='/dashboard'>
+                          <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Dashboard</span>
                     </Link>
                     <Link href='/contact'>
-                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Contact</span>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Contact Us</span>
                     </Link>
                 </div>
 
                 <div className='flex items-center gap-3 md:gap-4'>
-                    <ModeToggle />
-                    <SignedIn>
-                        <Link href={'/prodip'}>
-                            <Button variant='outline' className='hidden md:inline-flex'>
-                                Dashboard
-                            </Button>
-                        </Link>
-                    </SignedIn>
+                    {/* <ModeToggle /> */}
                     <SignedOut>
                         <SignInButton>
                             <Button variant='outline' className='hidden sm:inline-flex'>Sign In</Button>
