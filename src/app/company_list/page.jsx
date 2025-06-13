@@ -1,9 +1,77 @@
-import React from 'react'
+"use client";
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { Card } from "@/components/ui/card";
+import { motion } from "framer-motion";
 
-function company_list() {
+const companies = [
+  { id: 1, name: "ACCENTURE", logo: "/companies_Logo/accenture.png" },
+  { id: 2, name: "AMAZON", logo: "/companies_Logo/amazon.png" },
+  { id: 3, name: "CAPGEMINI", logo: "/companies_Logo/Capgemini.png" },
+  { id: 4, name: "COGNIZANT", logo: "/cognizant.png" },
+  { id: 5, name: "DELOITTE", logo: "/deloitte.png" },
+  { id: 6, name: "GOOGLE", logo: "/google.png" },
+  { id: 7, name: "HCL", logo: "/hcl.png" },
+  { id: 8, name: "IBM", logo: "/ibm.png" },
+  { id: 9, name: "INFOSYS", logo: "/infosys.png" },
+  { id: 10, name: "LTI MINDTREE", logo: "/ltimindtree.png" },
+  { id: 11, name: "MICROSOFT", logo: "/microsoft.png" },
+  { id: 12, name: "TECH MAHINDRA", logo: "/techmahindra.png" },
+  { id: 13, name: "TCS", logo: "/companies_Logo/tcs.png" },
+  { id: 14, name: "WIPRO", logo: "/wipro.png" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
+export default function CompanyList() {
+  const router = useRouter();
+
+  const handleCompanyClick = (companyName) => {
+    // We'll implement the company details page later
+    router.push(`/company/${companyName.toLowerCase().replace(/\s+/g, '-')}`);
+  };
+
   return (
-    <div>Company List</div>
-  )
-}
+    <div className="min-h-screen bg-black/95 px-4 py-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-4xl font-bold text-center mb-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+          CHOOSE YOUR DREAM COMPANY
+        </h1>
+        <p className="text-gray-400 text-center mb-12">
+          Click on a company to explore preparation resources
+        </p>
 
-export default company_list
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {companies.map((company) => (
+            <motion.div
+              key={company.id}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleCompanyClick(company.name)}
+            >
+              <Card
+                className="p-6 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-900 to-black border-gray-800 hover:border-gray-600 hover:shadow-lg hover:shadow-gray-800/20"
+              >
+                <div className="flex flex-col items-center justify-center min-h-[200px]">
+                  <div className="w-32 h-32 relative mb-4">
+                    <Image
+                      src={company.logo}
+                      alt={`${company.name} logo`}
+                      fill
+                      style={{ objectFit: 'contain' }}
+                      priority
+                    />
+                  </div>
+                  <h2 className="text-2xl font-bold text-white mb-4">
+                    {company.name}
+                  </h2>
+                  <p className="text-gray-400 text-center">
+                    Click to explore resources
+                  </p>
+                </div>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
