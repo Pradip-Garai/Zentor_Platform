@@ -8,19 +8,19 @@ const nextConfig = {
                 protocol: 'https',
                 hostname: 'avatars.githubusercontent.com',
                 port: '',
-                pathname: '/**',
+                pathname: '/',
             },
             {
                 protocol: 'https',
                 hostname: 'images.unsplash.com',
                 port: '',
-                pathname: '/**',
+                pathname: '/',
             },
             {
                 protocol: 'https',
                 hostname: 'clerk.com',
                 port: '',
-                pathname: '/**',
+                pathname: '/',
             },
         ],
     }

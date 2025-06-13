@@ -1,5 +1,6 @@
 import React from 'react'
 import { Button } from './ui/button'
+import Link from 'next/link';
 
 const HeroSection = () => {  return (
     <div className="justify-center flex items-center flex-col w-full min-h-screen mx-auto overflow-hidden">
@@ -41,7 +42,7 @@ const HeroSection = () => {  return (
               Crack top companies like TCS, Wipro, Accenture, etc. with full prep
             </p>
             <Button className="w-full bg-primary-foreground hover:bg-muted text-white font-medium py-2.5 rounded-md transition-colors duration-300 shadow-md shadow-blue-500/20 group-hover:shadow-blue-500/30">
-              Start Now
+               <Link href='/company_list'>Start Now</Link>
             </Button>
           </div>
           
