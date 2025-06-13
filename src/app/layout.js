@@ -48,7 +48,7 @@ export default function RootLayout({ children }) {
               {children}
             </main>
 
-            <footer className="bg-[#578FCA] dark:bg-muted/50 py-12">
+            <footer className="bg-[#7ea2c9] dark:bg-muted/50 py-12">
               <div className="container mx-auto px-4 text-center text-gray-200">
                 <p className="text-sm mb-4">
                   A calm and focused guide on your journey to success

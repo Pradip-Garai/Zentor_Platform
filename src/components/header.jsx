@@ -11,14 +11,13 @@ const Header = () => {
             <nav className='container mx-auto -mt-1 px-4 h-19 flex items-center justify-between'>
                 <Link href='/' >
                     <Image
-                        src='/zentor.svg'
+                        src='/zentor2.svg'
                         alt='Zentor Logo'
                         width={50}
                         height={50}
                         className='h-24 w-30 md:w-full py-2 mt-1 object-contain'
                     />
                 </Link>
-
                 <div className='flex items-center space-x-2 md:space-x-4 '>
                     <ModeToggle />
                     <SignedIn>
