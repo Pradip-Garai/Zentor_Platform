@@ -10,7 +10,7 @@ const Contact = () => {
       <h1 className="text-3xl font-bold mb-3 text-center">Contact Us</h1>
       <p className="text-center mb-8 text-gray-600 dark:text-gray-300">
         Fill out the form below and we'll get back to you as soon as possible.
-      </p>
+      </p> 
       <ContactForm />
       </div>
     </div>
