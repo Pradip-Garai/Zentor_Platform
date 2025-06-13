@@ -3,9 +3,8 @@ import { Button } from './ui/button'
 
 const HeroSection = () => {  return (
     <div className="justify-center flex items-center flex-col w-full min-h-screen mx-auto overflow-hidden">
-      {/* Removed local DotBackground since it's now global in layout.js */}
       {/* First section - Hero text */}
-      <section className='z-10 min-h-[50vh] mt-30 sm:mt-16 md:mt-20 px-4 sm:px-6 w-full'>
+      <section className='z-10 min-h-[50vh] mt-45 sm:mt-45 md:mt-45 px-4 sm:px-6 w-full'>
         <div className='space-y-4 sm:space-y-6 text-center max-w-6xl mx-auto'>
           <div className=''>
             <h1 className='bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-4xl sm:text-5xl font-extrabold tracking-tighter text-transparent bg-clip-text pr-2 md:text-6xl lg:text-7xl xl:text-8xl'>

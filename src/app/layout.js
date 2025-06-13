@@ -46,7 +46,7 @@ export default function RootLayout({ children }) {
 
             </Header>
 
-            <main className="relative z-10 min-h-screen mt-40">
+            <main className="relative z-10 min-h-screen mt-20">
               {children}
             </main>
 

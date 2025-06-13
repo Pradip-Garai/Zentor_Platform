@@ -76,11 +76,11 @@ const ContactForm = () => {
       setIsLoading(false);
     }
   };
-    return (
-    <form className="my-8" onSubmit={handleSubmit}>
+  return (
+    <form className="w-full max-w-3xl mx-auto px-4 sm:px-6 my-8" onSubmit={handleSubmit}>
       {formStatus.message && (
         <div 
-          className={`mb-6 p-4 rounded-md ${
+          className={`mb-6 p-4 rounded-md text-sm sm:text-base ${
             formStatus.type === 'success' 
               ? 'bg-green-50 text-green-700 border border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800' 
               : 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800'
@@ -90,9 +90,9 @@ const ContactForm = () => {
         </div>
       )}
       
-      <div className="mb-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2">
+      <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <LabelInputContainer>
-          <Label htmlFor="firstname"></Label>
+          <Label htmlFor="firstname" className="text-sm text-muted-foreground mb-1.5">First name</Label>
           <Input 
             id="firstname" 
             placeholder="First name" 
@@ -100,11 +100,11 @@ const ContactForm = () => {
             className={formErrors.firstname ? "border-red-500" : ""} 
           />
           {formErrors.firstname && (
-            <span className="text-red-500 text-sm mt-1">{formErrors.firstname}</span>
+            <span className="text-red-500 text-xs sm:text-sm mt-1">{formErrors.firstname}</span>
           )}
         </LabelInputContainer>
         <LabelInputContainer>
-          <Label htmlFor="lastname"></Label>
+          <Label htmlFor="lastname" className="text-sm text-muted-foreground mb-1.5">Last name</Label>
           <Input 
             id="lastname" 
             placeholder="Last name" 
@@ -112,13 +112,13 @@ const ContactForm = () => {
             className={formErrors.lastname ? "border-red-500" : ""}
           />
           {formErrors.lastname && (
-            <span className="text-red-500 text-sm mt-1">{formErrors.lastname}</span>
+            <span className="text-red-500 text-xs sm:text-sm mt-1">{formErrors.lastname}</span>
           )}
         </LabelInputContainer>
       </div>
       
-      <LabelInputContainer className="mb-4">
-        <Label htmlFor="email"></Label>
+      <LabelInputContainer className="mb-6">
+        <Label htmlFor="email" className="text-sm text-muted-foreground mb-1.5">Email Address</Label>
         <Input 
           id="email" 
           placeholder="Email Address" 
@@ -126,10 +126,11 @@ const ContactForm = () => {
           className={formErrors.email ? "border-red-500" : ""}
         />
         {formErrors.email && (
-          <span className="text-red-500 text-sm mt-1">{formErrors.email}</span>
+          <span className="text-red-500 text-xs sm:text-sm mt-1">{formErrors.email}</span>
         )}
-      </LabelInputContainer>      <LabelInputContainer className="mb-4">
-        <Label htmlFor="subject"></Label>
+      </LabelInputContainer>      
+      <LabelInputContainer className="mb-6">
+        <Label htmlFor="subject" className="text-sm text-muted-foreground mb-1.5">Subject</Label>
         <div className="group/input rounded-lg p-[2px] transition duration-300 hover:bg-[radial-gradient(100px_circle_at_var(--x)_var(--y),#3b82f6,transparent_80%)]" 
              onMouseMove={(e) => {
                const rect = e.currentTarget.getBoundingClientRect();
@@ -153,10 +154,12 @@ const ContactForm = () => {
           </select>
         </div>
         {formErrors.subject && (
-          <span className="text-red-500 text-sm mt-1">{formErrors.subject}</span>
+          <span className="text-red-500 text-xs sm:text-sm mt-1">{formErrors.subject}</span>
         )}
-      </LabelInputContainer>      <LabelInputContainer className="mb-4">
-        <Label htmlFor="message"></Label>
+      </LabelInputContainer>
+      
+      <LabelInputContainer className="mb-6">
+        <Label htmlFor="message" className="text-sm text-muted-foreground mb-1.5">Message</Label>
         <div className="group/input rounded-lg p-[2px] transition duration-300 hover:bg-[radial-gradient(100px_circle_at_var(--x)_var(--y),#3b82f6,transparent_80%)]" 
              onMouseMove={(e) => {
                const rect = e.currentTarget.getBoundingClientRect();
@@ -175,28 +178,35 @@ const ContactForm = () => {
           />
         </div>
         {formErrors.message && (
-          <span className="text-red-500 text-sm mt-1">{formErrors.message}</span>
+          <span className="text-red-500 text-xs sm:text-sm mt-1">{formErrors.message}</span>
         )}
       </LabelInputContainer>
       
-      <div className="flex items-center">
-      </div>     
-       <button
+      <div className="mb-6 flex items-center">
+        <input
+          type="checkbox"
+          id="agreeToTerms"
+          className="mr-2 h-4 w-4 rounded border-gray-300 focus:ring-primary"
+          required
+        />
+        <Label htmlFor="agreeToTerms" className="text-xs sm:text-sm text-muted-foreground">
+          I agree to the <a href="/terms" className="text-primary hover:underline">Terms of Service</a> and <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>
+        </Label>
+      </div>
+      
+      <button
         className={cn(
-          "group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]",
+          "group/btn relative block h-11 sm:h-12 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] hover:scale-[1.01] transition-transform duration-300",
           isLoading && "opacity-70 cursor-not-allowed"
         )}
         type="submit"
         disabled={isLoading}
       >
-        {isLoading ? 'Submitting...' : 'Send Message'} {!isLoading && '→'}
+        <span className="text-sm sm:text-base">{isLoading ? 'Submitting...' : 'Send Message'} {!isLoading && '→'}</span>
         <BottomGradient />
       </button>
 
       <div className="my-8 h-[1px] w-full bg-gradient-to-r from-transparent via-neutral-300 to-transparent dark:via-neutral-700" />
-
-      <div className="flex flex-col space-y-4">        
-      </div>
     </form>
   );
 };
@@ -216,7 +226,7 @@ const LabelInputContainer = ({
   className
 }) => {
   return (
-    <div className={cn("flex w-full flex-col space-y-2", className)}>
+    <div className={cn("flex w-full flex-col space-y-1.5", className)}>
       {children}
     </div>
   );
