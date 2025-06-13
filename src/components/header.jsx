@@ -8,47 +8,54 @@ import { ModeToggle } from './ui/modeToggle'
 const Header = () => {
     return (
         <header className='fixed bg-[#3674B5] top-0 w-full dark:border-b dark:bg-background/80 backdrop-blur-md z-50 supports-[backdrop-filter]:bg-[#3674B5]/60 dark:supports-[backdrop-filter]:bg-background/60'>
-            <nav className='container mx-auto -mt-1 px-4 h-19 flex items-center justify-between'>
-                <Link href='/' >
+            <nav className='container mx-auto px-4 py-3 flex items-center justify-between'>
+                <Link href='/' className='flex-shrink-0'>
                     <Image
                         src='/zentor2.svg'
                         alt='Zentor Logo'
                         width={50}
                         height={50}
-                        className='h-24 w-30 md:w-full py-2 mt-1 object-contain'
+                        className='h-16 w-auto object-contain'
                     />
                 </Link>
 
+                <div className='ml-12 hidden md:flex items-center space-x-8'>
+                    <Link href='/'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Home</span>
+                    </Link>
+                    <Link href='/service'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Service</span>
+                    </Link>
+                    <Link href='/blog'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Blog</span>
+                    </Link>
+                    <Link href='/contact'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Contact</span>
+                    </Link>
+                    <Link href='/contact'>
+                        <span className='text-white/90 text-lg hover:text-white hover:underline transition-colors font-medium'>Contact</span>
+                    </Link>
+                </div>
 
-                <Link href='/service'>
-                  <h2 className='text-white text-2xl font-semibold hover:underline'>Service</h2>
-                </Link>
-
-                {/* <Link href='/service'>
-                  <h2 className='text-white text-2xl font-semibold hover:underline'>Service</h2>
-                </Link> */}
-
-
-
-                <div className='flex items-center space-x-2 md:space-x-4 '>
+                <div className='flex items-center gap-3 md:gap-4'>
                     <ModeToggle />
                     <SignedIn>
                         <Link href={'/prodip'}>
-                            <Button variant='outline'>
-                            
+                            <Button variant='outline' className='hidden md:inline-flex'>
+                                Dashboard
                             </Button>
                         </Link>
                     </SignedIn>
                     <SignedOut>
                         <SignInButton>
-                            <Button variant='outline'>Sign In</Button>
+                            <Button variant='outline' className='hidden sm:inline-flex'>Sign In</Button>
                         </SignInButton>
                         <SignUpButton>
-                            <Button>Sign Up</Button>
+                            <Button className='hidden sm:inline-flex'>Sign Up</Button>
                         </SignUpButton>
                     </SignedOut>
                     <SignedIn>
-                        <div className="scale-150 50 mt-2">
+                        <div className="scale-155 mt-2">
                             <UserButton
                                 appearance={{
                                     elements: {
