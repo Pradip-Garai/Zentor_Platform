@@ -1,5 +1,6 @@
 import React from 'react'
 import { DotBackground } from './ui/DotBackground'
+import { Button } from './ui/button'
 
 const HeroSection = () => {
   return (
@@ -22,18 +23,7 @@ const HeroSection = () => {
                         Unlock your potential with tailored career advice, smart interview prep, and intelligent tools to help you land your dream job.
                     </p>
                 </div>
-                <div className='space-y-6 mx-auto'>
-                    <h1 className='bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-5xl font-extrabold tracking-tighter text-transparent bg-clip-text pb-2 pr-2 md:text-6xl lg:text-7xl xl:text-8xl'>
-                        Unlock Your Dream Career
-                        <br />
-                        with
-                        <br />
-                        Your Personal AI Mentor
-                    </h1>
-                    <p>
-                        Unlock your potential with tailored career advice, smart interview prep, and intelligent tools to help you land your dream job.
-                    </p>
-                </div>
+            
 
                 <div className='flex justify-center space-x-4'>
                 </div>

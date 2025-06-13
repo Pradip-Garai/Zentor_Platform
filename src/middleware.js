@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 
 const isProtectedRoute = createRouteMatcher([
     "/preparation-dashboard(.*)",
+    "/prodip(.*)",
 ]);
 
 export default clerkMiddleware(async(auth, req) => {

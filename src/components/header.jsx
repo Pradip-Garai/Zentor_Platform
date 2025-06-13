@@ -18,12 +18,24 @@ const Header = () => {
                         className='h-24 w-30 md:w-full py-2 mt-1 object-contain'
                     />
                 </Link>
+
+
+                <Link href='/service'>
+                  <h2 className='text-white text-2xl font-semibold hover:underline'>Service</h2>
+                </Link>
+
+                {/* <Link href='/service'>
+                  <h2 className='text-white text-2xl font-semibold hover:underline'>Service</h2>
+                </Link> */}
+
+
+
                 <div className='flex items-center space-x-2 md:space-x-4 '>
                     <ModeToggle />
                     <SignedIn>
-                        <Link href={'/dashboard'}>
+                        <Link href={'/prodip'}>
                             <Button variant='outline'>
-
+                            
                             </Button>
                         </Link>
                     </SignedIn>

@@ -4,26 +4,26 @@ const nextConfig = {
     transpilePackages: ['@clerk/nextjs'],
     images: {
         remotePatterns: [
-        {
-            protocol: 'https',
-            hostname: 'images.clerk.com',
-            port: '',
-            pathname: '/**',
-        },
+            {
+                protocol: 'https',
+                hostname: 'avatars.githubusercontent.com',
+                port: '',
+                pathname: '/**',
+            },
+            {
+                protocol: 'https',
+                hostname: 'images.unsplash.com',
+                port: '',
+                pathname: '/**',
+            },
+            {
+                protocol: 'https',
+                hostname: 'clerk.com',
+                port: '',
+                pathname: '/**',
+            },
         ],
-    },
-    experimental: {
-        serverActions: true,
-    },
-    async redirects() {
-        return [
-        {
-            source: '/dashboard',
-            destination: '/dashboard/overview',
-            permanent: true,
-        },
-        ];
-    },
+    }
 };
 
 export default nextConfig;
