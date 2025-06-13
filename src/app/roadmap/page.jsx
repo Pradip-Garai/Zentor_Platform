@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RoadmapNodeList } from '@/components/ui/roadmap-node';
@@ -25,7 +24,6 @@ import {
   CommandSeparator,
 } from '@/components/ui/command';
 import { Search as SearchIcon, X as XIcon, Code as CodeIcon, Layout as LayoutIcon, Brain as BrainIcon } from 'lucide-react';
-import { toast, Toaster } from 'sonner';
 
 // Mock data for frontend developer roadmap (to simulate API response)
 const FRONTEND_ROADMAP = {
@@ -142,33 +140,12 @@ const FRONTEND_ROADMAP = {
   ]
 };
 
-// Function that generates roadmap data
+// Mock roadmap generation function (in a real app, this would call an API)
 const generateRoadmap = async (topic) => {
-  // For now, we'll just use the demo data since the API key isn't configured
-  // In production, you'd uncomment the API call below and ensure your API key is set up
-
-  /* 
-  try {
-    const response = await fetch('/api/generate-roadmap', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ topic }),
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to generate roadmap');
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error generating roadmap:', error);
-    throw error;
-  }
-  */
+  // Simulate API call delay
+  await new Promise(resolve => setTimeout(resolve, 1500));
   
-  // Using demo data for now
+  // For demo purposes, return the frontend roadmap for any search
   return {
     ...FRONTEND_ROADMAP,
     title: `${topic.charAt(0).toUpperCase() + topic.slice(1)} Developer Roadmap`,
@@ -182,7 +159,8 @@ export default function Roadmap() {
   const [activeTab, setActiveTab] = useState('explore');
   const [currentRoadmap, setCurrentRoadmap] = useState(null);
   const [selectedSection, setSelectedSection] = useState(0);
-  const [activeNode, setActiveNode] = useState(null);  const [open, setOpen] = useState(false);
+  const [activeNode, setActiveNode] = useState(null);
+  const [open, setOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
 
   // List of popular search terms and roadmap topics
@@ -211,12 +189,11 @@ export default function Roadmap() {
     }
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, []);  const handleSearch = async (e) => {
+  }, []);
+
+  const handleSearch = async (e) => {
     e.preventDefault();
-    if (!searchTerm.trim()) {
-      toast.error("Please enter a topic to generate a roadmap");
-      return;
-    }
+    if (!searchTerm.trim()) return;
     
     setOpen(true);
     setIsGenerating(true);
@@ -226,30 +203,27 @@ export default function Roadmap() {
       setActiveTab('view');
       setSelectedSection(0);
       setActiveNode(roadmap.sections[0].nodes[0].id);
-      
-      toast.success(`Generated roadmap for ${searchTerm}`);
     } catch (error) {
       console.error("Failed to generate roadmap:", error);
-      toast.error("Failed to generate roadmap. Please try again.");
     } finally {
       setIsGenerating(false);
       setOpen(false);
     }
-  };  const handleRoadmapSelect = async (roadmapId) => {
+  };
+  
+  const handleRoadmapSelect = async (roadmapId) => {
     setOpen(true);
     setIsGenerating(true);
     try {
-      // Use the specific roadmap ID to fetch the data
-      const roadmap = await generateRoadmap(roadmapId);
+      // In a real implementation, we would fetch a specific roadmap based on ID
+      // For now, we're showing the frontend roadmap as a placeholder
+      const roadmap = FRONTEND_ROADMAP;
       setCurrentRoadmap(roadmap);
       setActiveTab('view');
       setSelectedSection(0);
-      
-      toast.success(`Loaded roadmap for ${roadmap.title.split(" ")[0]}`);
       setActiveNode(roadmap.sections[0].nodes[0].id);
     } catch (error) {
       console.error("Failed to load roadmap:", error);
-      toast.error("Failed to load roadmap. Please try again.");
     } finally {
       setIsGenerating(false);
       setOpen(false);
@@ -506,12 +480,13 @@ export default function Roadmap() {
                         )
                       ))}
                     </CardContent>
-                  </Card>                </div>
+                  </Card>
+                </div>
               </div>
             </div>
           )}
-        </TabsContent>      </Tabs>
-      <Toaster position="bottom-right" richColors />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
