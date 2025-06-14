@@ -654,9 +654,9 @@ export default function CompanyPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-black/95">
+    <div className="min-h-screen bg-black">
       {/* Company Header */}
-      <div className="sticky top-0 z-10 w-full bg-gradient-to-b from-gray-900 to-black/95 border-b border-gray-800 px-4 py-4 md:py-6">
+      <div className="sticky top-0 z-10 w-full bg-background px-4 py-4 md:py-6">
         <div className="max-w-7xl mx-auto">
           {/* Back Button */}
           <div className="flex items-center mb-4">
@@ -742,7 +742,7 @@ export default function CompanyPage() {
                     onClick={() => setActiveSection(item.id)}
                     className={`px-4 py-2.5 md:py-3 rounded-lg transition-all whitespace-nowrap text-sm md:text-base ${
                       activeSection === item.id
-                        ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-900/20"
+                        ? "bg-gray-700 text-white shadow-lg shadow-blue-900/20"
                         : "bg-gray-900 text-gray-300 hover:bg-gray-800"
                     }`}
                     whileTap={{ scale: 0.98 }}
