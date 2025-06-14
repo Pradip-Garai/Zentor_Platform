@@ -39,7 +39,6 @@ export default function RootLayout({ children }) {
             enableSystem
             disableTransitionOnChange
           >
-            {/* Global dot background that appears on all pages */}
             <DotBackground />
 
             <Header>
