@@ -4,7 +4,7 @@ import ContactForm from '@/components/ContactForm';
 
 const Contact = () => {
   return (
-    <div className="mx-auto px-5 max-w-5xl bg-background dark:bg-zinc-900/50 backdrop-blur-sm rounded-lg shadow-lg mt-10 mb-20 py-10">
+    <div className="mx-auto px-5 max-w-5xl bg-background border-primary border-1 dark:bg-zinc-900/50 backdrop-blur-sm rounded-lg shadow-lg mt-10 mb-20 py-10">
       <div className=''>
 
       <h1 className="text-3xl font-bold mb-3 text-center">Contact Us</h1>

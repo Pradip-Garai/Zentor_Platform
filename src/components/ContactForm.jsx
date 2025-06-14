@@ -92,7 +92,6 @@ const ContactForm = () => {
       
       <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <LabelInputContainer>
-          <Label htmlFor="firstname" className="text-sm text-muted-foreground mb-1.5">First name</Label>
           <Input 
             id="firstname" 
             placeholder="First name" 
@@ -104,7 +103,6 @@ const ContactForm = () => {
           )}
         </LabelInputContainer>
         <LabelInputContainer>
-          <Label htmlFor="lastname" className="text-sm text-muted-foreground mb-1.5">Last name</Label>
           <Input 
             id="lastname" 
             placeholder="Last name" 
@@ -118,7 +116,6 @@ const ContactForm = () => {
       </div>
       
       <LabelInputContainer className="mb-6">
-        <Label htmlFor="email" className="text-sm text-muted-foreground mb-1.5">Email Address</Label>
         <Input 
           id="email" 
           placeholder="Email Address" 
@@ -130,7 +127,6 @@ const ContactForm = () => {
         )}
       </LabelInputContainer>      
       <LabelInputContainer className="mb-6">
-        <Label htmlFor="subject" className="text-sm text-muted-foreground mb-1.5">Subject</Label>
         <div className="group/input rounded-lg p-[2px] transition duration-300 hover:bg-[radial-gradient(100px_circle_at_var(--x)_var(--y),#3b82f6,transparent_80%)]" 
              onMouseMove={(e) => {
                const rect = e.currentTarget.getBoundingClientRect();
@@ -145,7 +141,6 @@ const ContactForm = () => {
               formErrors.subject ? "border-red-500" : ""
             )}
           >
-            <option value="">Select a reason for contact</option>
             <option value="general">General Inquiry</option>
             <option value="support">Technical Support</option>
             <option value="feedback">Feedback</option>
@@ -159,7 +154,6 @@ const ContactForm = () => {
       </LabelInputContainer>
       
       <LabelInputContainer className="mb-6">
-        <Label htmlFor="message" className="text-sm text-muted-foreground mb-1.5">Message</Label>
         <div className="group/input rounded-lg p-[2px] transition duration-300 hover:bg-[radial-gradient(100px_circle_at_var(--x)_var(--y),#3b82f6,transparent_80%)]" 
              onMouseMove={(e) => {
                const rect = e.currentTarget.getBoundingClientRect();
@@ -181,18 +175,6 @@ const ContactForm = () => {
           <span className="text-red-500 text-xs sm:text-sm mt-1">{formErrors.message}</span>
         )}
       </LabelInputContainer>
-      
-      <div className="mb-6 flex items-center">
-        <input
-          type="checkbox"
-          id="agreeToTerms"
-          className="mr-2 h-4 w-4 rounded border-gray-300 focus:ring-primary"
-          required
-        />
-        <Label htmlFor="agreeToTerms" className="text-xs sm:text-sm text-muted-foreground">
-          I agree to the <a href="/terms" className="text-primary hover:underline">Terms of Service</a> and <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>
-        </Label>
-      </div>
       
       <button
         className={cn(
