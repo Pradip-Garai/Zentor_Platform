@@ -61,6 +61,55 @@ const companyDetails = {
       },
     },
   },
+  'paypal': {
+    name: "PAYPAL",
+    logo: "/companies_Logo/paypala.png",
+    sections: {
+      rounds: {
+        title: "ROUNDS",
+        content: [
+          "Round 1: Online Assessment",
+          "Round 2: Technical Interview",
+          "Round 3: HR Interview"
+        ],
+      },
+      syllabus: {
+        title: "SYLLABUS",
+        content: [
+          "Data Structures & Algorithms",
+          "Core Programming Concepts",
+          "Database Management",
+          "Operating Systems",
+          "Computer Networks",
+          "Aptitude & Reasoning"
+        ],
+      },
+      cutoff: {
+        title: "CUT OFF",
+        content: [
+          "60% or 6 CGPA throughout academics",
+          "No active backlogs",
+          "Gap year: Maximum 2 years"
+        ],
+      },
+      questions: {
+        title: "PREVIOUS YEARS QUESTION",
+        content: ["Coming Soon..."],
+      },
+      experience: {
+        title: "INTERVIEW EXPERIENCE",
+        content: ["Coming Soon..."],
+      },
+      portal: {
+        title: "CAREER PORTAL",
+        link: "https://www.paypal.com/careers",
+      },
+      prep: {
+        title: "START PREP",
+        content: ["Begin your preparation journey"],
+      },
+    },
+  },
   'cognizant': {
     name: "COGNIZANT",
     logo: "/companies_Logo/Cognizant.webp",

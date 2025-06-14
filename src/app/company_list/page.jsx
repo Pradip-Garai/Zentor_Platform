@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
+import { useState } from 'react';
 
 const companies = [
   { id: 1, name: "ACCENTURE", logo: "/companies_Logo/accenture.png" },
@@ -25,11 +26,15 @@ const companies = [
 
 export default function CompanyList() {
   const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleCompanyClick = (companyName) => {
-    // We'll implement the company details page later
     router.push(`/company/${companyName.toLowerCase().replace(/\s+/g, '-')}`);
   };
+
+  const filteredCompanies = companies.filter(company =>
+    company.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="min-h-screen bg-black/95 px-4 py-8">
@@ -37,12 +42,22 @@ export default function CompanyList() {
         <h1 className="text-4xl font-bold text-center mb-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
           Choose Your Dream Company
         </h1>
-        <p className="text-gray-400 text-center mb-12">
+        <p className="text-gray-400 text-center mb-6">
           Click on a company to explore preparation resources
         </p>
 
+        <div className="max-w-md mx-auto mb-8">
+          <input
+            type="text"
+            placeholder="Search companies..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-4 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+          />
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {companies.map((company) => (
+          {filteredCompanies.map((company) => (
             <motion.div
               key={company.id}
               whileHover={{ scale: 1.02 }}
