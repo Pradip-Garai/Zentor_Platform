@@ -60,7 +60,7 @@ const HeroSection = () => {  return (
               Learn Web Dev, DSA, MERN, Blockchain, etc, with curated resources
             </p>
             <Button className="w-full bg-primary-foreground hover:bg-muted text-white font-medium py-2.5 rounded-md transition-colors duration-300 shadow-md shadow-blue-500/20 group-hover:shadow-blue-500/30">
-              Explore Now
+              <Link href='/domain'>Explore Now</Link>
             </Button>
           </div>
           {/* Card 2
