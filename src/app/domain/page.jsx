@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Brain, Code2, ShieldCheck, Coffee, Network, Binary, Trophy, Languages, Cloud, GitBranch, Smartphone, LineChart, Boxes, GanttChartSquare } from "lucide-react";
+import { useState } from "react";
 
 const domainData = [
 	{
 		title: "AI/ML",
 		description:
 			"Explore Machine Learning, Deep Learning, Neural Networks, Computer Vision, and Natural Language Processing",
-		icon: "🤖",
+		icon: Brain,
 		gradient: "from-purple-600 to-indigo-600",
 		link: "/domain/aiml",
 	},
@@ -16,7 +20,7 @@ const domainData = [
 		title: "MERN Stack",
 		description:
 			"Master MongoDB, Express.js, React.js, and Node.js for full-stack web development",
-		icon: "⚛️",
+		icon: Code2,
 		gradient: "from-blue-600 to-cyan-600",
 		link: "/domain/mern",
 	},
@@ -24,7 +28,7 @@ const domainData = [
 		title: "Cyber Security",
 		description:
 			"Learn network security, cryptography, ethical hacking, and security frameworks",
-		icon: "🔒",
+		icon: ShieldCheck,
 		gradient: "from-red-600 to-pink-600",
 		link: "/domain/cybersecurity",
 	},
@@ -32,7 +36,7 @@ const domainData = [
 		title: "Java Spring Boot",
 		description:
 			"Build enterprise applications with Java Spring Boot framework and microservices",
-		icon: "☕",
+		icon: Coffee,
 		gradient: "from-green-600 to-emerald-600",
 		link: "/domain/java",
 	},
@@ -40,7 +44,7 @@ const domainData = [
 		title: "System Design",
 		description:
 			"Design scalable systems, microservices architecture, and distributed systems",
-		icon: "🏗️",
+		icon: Network,
 		gradient: "from-orange-600 to-yellow-600",
 		link: "/domain/system-design",
 	},
@@ -48,7 +52,7 @@ const domainData = [
 		title: "DSA",
 		description:
 			"Master Data Structures, Algorithms, and Problem-Solving techniques",
-		icon: "📊",
+		icon: Binary,
 		gradient: "from-violet-600 to-purple-600",
 		link: "/domain/dsa",
 	},
@@ -56,7 +60,7 @@ const domainData = [
 		title: "Competitive Programming",
 		description:
 			"Excel in coding competitions, algorithmic problems, and optimization",
-		icon: "🏆",
+		icon: Trophy,
 		gradient: "from-pink-600 to-rose-600",
 		link: "/domain/competitive",
 	},
@@ -64,17 +68,71 @@ const domainData = [
 		title: "Programming Languages",
 		description:
 			"Learn Python, Java, C++, JavaScript, and other popular languages",
-		icon: "💻",
+		icon: Languages,
 		gradient: "from-teal-600 to-cyan-600",
 		link: "/domain/programming",
+	},
+	{
+		title: "Cloud Computing",
+		description:
+			"Learn AWS, Azure, Google Cloud, and cloud-native development practices",
+		icon: Cloud,
+		gradient: "from-sky-600 to-blue-600",
+		link: "/domain/cloud",
+	},
+	{
+		title: "DevOps",
+		description:
+			"Master CI/CD, container orchestration, infrastructure as code, and automation",
+		icon: GitBranch,
+		gradient: "from-indigo-600 to-purple-600",
+		link: "/domain/devops",
+	},
+	{
+		title: "Mobile Development",
+		description:
+			"Build native and cross-platform mobile applications with React Native and Flutter",
+		icon: Smartphone,
+		gradient: "from-emerald-600 to-green-600",
+		link: "/domain/mobile",
+	},
+	{
+		title: "Data Science",
+		description:
+			"Learn data analysis, visualization, statistical modeling, and big data processing",
+		icon: LineChart,
+		gradient: "from-blue-600 to-indigo-600",
+		link: "/domain/data-science",
+	},
+	{
+		title: "Blockchain",
+		description:
+			"Explore cryptocurrency, smart contracts, DApps, and blockchain architecture",
+		icon: Boxes,
+		gradient: "from-yellow-600 to-orange-600",
+		link: "/domain/blockchain",
+	},
+	{
+		title: "Project Management",
+		description:
+			"Learn Agile, Scrum, project planning, and team management methodologies",
+		icon: GanttChartSquare,
+		gradient: "from-cyan-600 to-teal-600",
+		link: "/domain/project-management",
 	},
 ];
 
 export default function DomainPage() {
+	const [query, setQuery] = useState("");
+
+	const filteredDomains = query === "" ? domainData : domainData.filter(domain =>
+		domain.title.toLowerCase().includes(query.toLowerCase()) ||
+		domain.description.toLowerCase().includes(query.toLowerCase())
+	);
+
 	return (
 		<div className="min-h-screen bg-[#0A0A0A]">
 			<div className="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
-				{/* Header */}
 				<motion.div
 					className="text-center mb-16"
 					initial={{ opacity: 0, y: 20 }}
@@ -84,62 +142,83 @@ export default function DomainPage() {
 					<h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
 						Choose Your Domain
 					</h1>
-					<p className="text-gray-400 text-lg max-w-2xl mx-auto">
+					<p className="text-gray-400 text-lg max-w-2xl mx-auto mb-8">
 						Select your preferred technology stack and start your learning
 						journey
 					</p>
+
+					<div className="max-w-2xl mx-auto mb-8">
+						<Command className="rounded-lg border shadow-md bg-black/50 backdrop-blur-sm">
+							<CommandInput 
+								placeholder="Search domains..." 
+								value={query}
+								onValueChange={setQuery}
+							/>
+							{query.length > 0 && (
+								<CommandList>
+									<CommandEmpty>No results found.</CommandEmpty>
+									<CommandGroup>
+										{filteredDomains.map((domain) => {
+											const Icon = domain.icon;
+											return (
+												<CommandItem
+													key={domain.title}
+													value={domain.title}
+													onSelect={() => {
+														setQuery("");
+														window.location.href = domain.link;
+													}}
+												>
+													<Icon className={`mr-2 h-4 w-4 ${domain.gradient.split(' ')[1]}`} />
+													<span>{domain.title}</span>
+												</CommandItem>
+											);
+										})}
+									</CommandGroup>
+								</CommandList>
+							)}
+						</Command>
+					</div>
 				</motion.div>
 
-				{/* Domain Grid */}
 				<motion.div
 					className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					transition={{ duration: 0.5 }}
-				>
-					{domainData.map((domain, index) => (
-						<motion.div
-							key={domain.title}
-							initial={{ opacity: 0, y: 20 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ delay: index * 0.1 }}
-							className="relative"
-						>
-							<Link href={domain.link}>
-								<div className="group relative overflow-hidden rounded-xl bg-[#1A1A1A] p-8 h-full hover:bg-[#222222] transition-all duration-300 cursor-pointer border border-gray-800">
-									<div
-										className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 bg-gradient-to-br ${domain.gradient}`}
-									/>
-
-									<div className="relative z-10">
-										<div className="text-4xl mb-4">{domain.icon}</div>
-										<h3 className="text-xl font-semibold text-white mb-3 group-hover:text-white/90 transition-colors">
-											{domain.title}
-										</h3>
-										<p className="text-gray-400 text-sm group-hover:text-gray-300 transition-colors">
-											{domain.description}
-										</p>
-									</div>
-
-									<div className="absolute bottom-6 right-6 text-gray-400 group-hover:text-white transition-colors">
-										<svg
-											className="w-6 h-6"
-											fill="none"
-											stroke="currentColor"
-											viewBox="0 0 24 24"
-										>
-											<path
-												strokeLinecap="round"
-												strokeLinejoin="round"
-												strokeWidth={2}
-												d="M17 8l4 4m0 0l-4 4m4-4H3"
-											/>
-										</svg>
-									</div>
-								</div>
-							</Link>
-						</motion.div>
-					))}
+				>					{filteredDomains.map((domain, index) => {
+						const Icon = domain.icon;
+						return (
+							<motion.div
+								key={domain.title}
+								initial={{ opacity: 0, y: 20 }}
+								animate={{ opacity: 1, y: 0 }}
+								transition={{ delay: index * 0.1 }}
+								className="relative"
+							>
+								<Link href={domain.link}>
+									<Card className="group relative overflow-hidden h-full hover:shadow-lg transition-all duration-300 cursor-pointer border-background hover:border-card-foreground bg-card/50 backdrop-blur-sm">
+										<div
+											className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 bg-gray-400`}
+										/>
+										<CardHeader>
+											<div className="relative z-10">
+												<div className="mb-4 p-2 w-12 h-12 rounded-lg flex items-center justify-center">
+													<Icon className={`w-6 h-6 group-hover:text-white transition-colors ${domain.gradient.split(' ')[1]}`} />
+												</div>
+												<CardTitle className="text-xl mb-2 group-hover:text-white/90 transition-colors">
+													{domain.title}
+												</CardTitle>
+												<CardDescription className="text-sm group-hover:text-gray-300 transition-colors">
+													{domain.description}
+												</CardDescription>
+											</div>
+										</CardHeader>
+									</Card>
+								</Link>
+							</motion.div>
+						);
+					})}
 				</motion.div>
 			</div>
 		</div>
