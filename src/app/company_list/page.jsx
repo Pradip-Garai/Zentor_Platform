@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 
 const companies = [
   { id: 1, name: "ACCENTURE", logo: "/companies_Logo/accenture.png" },
-  { id: 2, name: "AMAZON", logo: "/companies_Logo/amazon.png" },
+  { id: 2, name: "AMAZON", logo: "/companies_Logo/amazon3.jpg" },
   { id: 3, name: "CAPGEMINI", logo: "/companies_Logo/Capgemini.png" },
   { id: 4, name: "COGNIZANT", logo: "/cognizant2.png" },
   { id: 5, name: "DELOITTE", logo: "/companies_Logo/deloitte2.png" },
@@ -19,6 +19,8 @@ const companies = [
   { id: 12, name: "TECH MAHINDRA", logo: "/companies_Logo/tech-ahindra.png" },
   { id: 13, name: "TCS", logo: "/companies_Logo/tcs.png" },
   { id: 14, name: "WIPRO", logo: "/companies_Logo/wiro.png" },
+  { id: 15, name: "PAYPAL", logo: "/companies_Logo/paypala.png" },
+  { id: 16, name: "GOLDMAN SACHS", logo: "/companies_Logo/wiro.png" },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 export default function CompanyList() {

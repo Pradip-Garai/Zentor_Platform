@@ -5,8 +5,262 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Function to normalize company IDs
+const normalizeCompanyId = (id) => {
+  return id.toLowerCase().replace(/\s+/g, '-');
+};
+
 // Company data - in a real app, this would come from a database
-const companyDetails = {  wipro: {
+const companyDetails = {
+  'hcl': {
+    name: "HCL",
+    logo: "/companies_Logo/hcl.png",
+    sections: {
+      rounds: {
+        title: "ROUNDS",
+        content: [
+          "Round 1: Online Assessment",
+          "Round 2: Technical Interview",
+          "Round 3: HR Interview"
+        ],
+      },
+      syllabus: {
+        title: "SYLLABUS",
+        content: [
+          "Data Structures & Algorithms",
+          "Core Programming Concepts",
+          "Database Management",
+          "Operating Systems",
+          "Computer Networks",
+          "Aptitude & Reasoning"
+        ],
+      },
+      cutoff: {
+        title: "CUT OFF",
+        content: [
+          "60% or 6 CGPA throughout academics",
+          "No active backlogs",
+          "Gap year: Maximum 2 years"
+        ],
+      },
+      questions: {
+        title: "PREVIOUS YEARS QUESTION",
+        content: ["Coming Soon..."],
+      },
+      experience: {
+        title: "INTERVIEW EXPERIENCE",
+        content: ["Coming Soon..."],
+      },
+      portal: {
+        title: "CAREER PORTAL",
+        link: "https://www.hcltech.com/careers",
+      },
+      prep: {
+        title: "START PREP",
+        content: ["Begin your preparation journey"],
+      },
+    },
+  },
+  'cognizant': {
+    name: "COGNIZANT",
+    logo: "/companies_Logo/Cognizant.webp",
+    sections: {
+      rounds: {
+        title: "ROUNDS",
+        content: [
+          "Round 1: GenC Next Coding Assessment",
+          "Round 2: Technical Interview",
+          "Round 3: GenC HR Discussion"
+        ],
+      },
+      syllabus: {
+        title: "SYLLABUS",
+        content: [
+          "Programming Fundamentals",
+          "Data Structures",
+          "Algorithms",
+          "DBMS",
+          "Computer Networks",
+          "Quantitative Aptitude"
+        ],
+      },
+      cutoff: {
+        title: "CUT OFF",
+        content: [
+          "60% or 6 CGPA throughout academics",
+          "No active backlogs",
+          "Maximum 2 years gap in education"
+        ],
+      },
+      questions: {
+        title: "PREVIOUS YEARS QUESTION",
+        content: ["Coming Soon..."],
+      },
+      experience: {
+        title: "INTERVIEW EXPERIENCE",
+        content: ["Coming Soon..."],
+      },
+      portal: {
+        title: "CAREER PORTAL",
+        link: "https://careers.cognizant.com",
+      },
+      prep: {
+        title: "START PREP",
+        content: ["Begin your preparation journey"],
+      },
+    },
+  },
+  'microsoft': {
+    name: "MICROSOFT",
+    logo: "/companies_Logo/microsoft.png",
+    sections: {
+      rounds: {
+        title: "ROUNDS",
+        content: [
+          "Round 1: Online Assessment",
+          "Round 2: Technical Interview 1",
+          "Round 3: Technical Interview 2",
+          "Round 4: System Design Discussion",
+          "Round 5: HR Discussion"
+        ],
+      },
+      syllabus: {
+        title: "SYLLABUS",
+        content: [
+          "Data Structures & Algorithms",
+          "Problem Solving",
+          "System Design",
+          "Operating Systems",
+          "Database Concepts",
+          "Programming Languages"
+        ],
+      },
+      cutoff: {
+        title: "CUT OFF",
+        content: [
+          "70% or 7 CGPA throughout academics",
+          "Strong problem-solving skills",
+          "No active backlogs"
+        ],
+      },
+      questions: {
+        title: "PREVIOUS YEARS QUESTION",
+        content: ["Coming Soon..."],
+      },
+      experience: {
+        title: "INTERVIEW EXPERIENCE",
+        content: ["Coming Soon..."],
+      },
+      portal: {
+        title: "CAREER PORTAL",
+        link: "https://careers.microsoft.com",
+      },
+      prep: {
+        title: "START PREP",
+        content: ["Begin your preparation journey"],
+      },
+    },
+  },
+  'lti-mindtree': {
+    name: "LTI MINDTREE",
+    logo: "/companies_Logo/ltimindtree.png",
+    sections: {
+      rounds: {
+        title: "ROUNDS",
+        content: [
+          "Round 1: Aptitude Test",
+          "Round 2: Coding Assessment",
+          "Round 3: Technical Interview",
+          "Round 4: HR Interview"
+        ],
+      },
+      syllabus: {
+        title: "SYLLABUS",
+        content: [
+          "Programming Fundamentals",
+          "Data Structures",
+          "Algorithms",
+          "Database Concepts",
+          "Operating Systems",
+          "Quantitative Aptitude"
+        ],
+      },
+      cutoff: {
+        title: "CUT OFF",
+        content: [
+          "60% or 6 CGPA throughout academics",
+          "No active backlogs",
+          "Maximum 2 years gap in education"
+        ],
+      },
+      questions: {
+        title: "PREVIOUS YEARS QUESTION",
+        content: ["Coming Soon..."],
+      },
+      experience: {
+        title: "INTERVIEW EXPERIENCE",
+        content: ["Coming Soon..."],
+      },
+      portal: {
+        title: "CAREER PORTAL",
+        link: "https://www.ltimindtree.com/careers",
+      },
+      prep: {
+        title: "START PREP",
+        content: ["Begin your preparation journey"],
+      },
+    },
+  },
+  'tech-mahindra': {
+    name: "TECH MAHINDRA",
+    logo: "/companies_Logo/tech-mahindra.png",
+    sections: {
+      rounds: {
+        title: "ROUNDS",
+        content: [
+          "Round 1: Online Assessment",
+          "Round 2: Technical Interview",
+          "Round 3: HR Interview"
+        ],
+      },
+      syllabus: {
+        title: "SYLLABUS",
+        content: [
+          "Programming Languages",
+          "Data Structures",
+          "Algorithms",
+          "DBMS",
+          "Computer Networks",
+          "Aptitude & Reasoning"
+        ],
+      },
+      cutoff: {
+        title: "CUT OFF",
+        content: [
+          "60% or 6 CGPA throughout academics",
+          "No active backlogs",
+          "Maximum 2 years gap in education"
+        ],
+      },
+      questions: {
+        title: "PREVIOUS YEARS QUESTION",
+        content: ["Coming Soon..."],
+      },
+      experience: {
+        title: "INTERVIEW EXPERIENCE",
+        content: ["Coming Soon..."],
+      },
+      portal: {
+        title: "CAREER PORTAL",
+        link: "https://careers.techmahindra.com",
+      },
+      prep: {
+        title: "START PREP",
+        content: ["Begin your preparation journey"],
+      },
+    },
+  },
+  'wipro': {
     name: "WIPRO",
     logo: "/companies_Logo/wipro.png",
     sections: {
@@ -57,7 +311,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  capgemini: {
+  'capgemini': {
     name: "CAPGEMINI",
     logo: "/companies_Logo/Capgemini.png",
     sections: {
@@ -108,7 +362,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  deloitte: {
+  'deloitte': {
     name: "DELOITTE",
     logo: "/companies_Logo/deloitte.png",
     sections: {
@@ -158,7 +412,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  accenture: {
+  'accenture': {
     name: "ACCENTURE",
     logo: "/companies_Logo/accenture.png",
     sections: {
@@ -208,7 +462,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  amazon: {
+  'amazon': {
     name: "AMAZON",
     logo: "/companies_Logo/amazon.png",
     sections: {
@@ -258,7 +512,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  tcs: {
+  'tcs': {
     name: "TCS",
     logo: "/companies_Logo/tcs.png",
     sections: {
@@ -307,7 +561,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  infosys: {
+  'infosys': {
     name: "INFOSYS",
     logo: "/companies_Logo/infosys.png",
     sections: {
@@ -357,7 +611,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  techmahindra: {
+  'techmahindra': {
     name: "TECH MAHINDRA",
     logo: "/companies_Logo/techmahindra.png",
     sections: {
@@ -406,7 +660,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  ltimindtree: {
+  'ltimindtree': {
     name: "LTI MINDTREE",
     logo: "/companies_Logo/ltimindtree.png",
     sections: {
@@ -456,7 +710,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  hcl: {
+  'hcl': {
     name: "HCL",
     logo: "/companies_Logo/hcl.png",
     sections: {
@@ -505,7 +759,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  ibm: {
+  'ibm': {
     name: "IBM",
     logo: "/companies_Logo/ibm.png",
     sections: {
@@ -556,7 +810,7 @@ const companyDetails = {  wipro: {
       },
     },
   },
-  google: {
+  'google': {
     name: "GOOGLE",
     logo: "/companies_Logo/google.png",
     sections: {
@@ -608,10 +862,9 @@ const companyDetails = {  wipro: {
   },
 };
 
-export default function CompanyPage() {
-  const params = useParams();
+export default function CompanyPage() {  const params = useParams();
   const router = useRouter();
-  const companyId = params.companyId.toLowerCase();
+  const companyId = normalizeCompanyId(params.companyId);
   const company = companyDetails[companyId];
   const [activeSection, setActiveSection] = useState("rounds");
 
