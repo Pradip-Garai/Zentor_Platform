@@ -9,7 +9,6 @@ const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 const cleanJSONString = (text) => {
   try {
-    // First try to extract what looks like JSON
     const possibleJson = text.match(/\[\s*{[\s\S]*}\s*\]/);
     if (!possibleJson) {
       throw new Error('No JSON array found in response');
@@ -17,17 +16,17 @@ const cleanJSONString = (text) => {
 
     let jsonText = possibleJson[0];
 
-    // Basic cleanup
+    
     jsonText = jsonText
-      .replace(/[\u2018\u2019\u201C\u201D]/g, '"') // Replace smart quotes
-      .replace(/\n/g, ' ') // Replace newlines with spaces
-      .replace(/\s+/g, ' ') // Collapse multiple spaces
-      .replace(/,\s*([\]}])/g, '$1') // Remove trailing commas
+      .replace(/[\u2018\u2019\u201C\u201D]/g, '"') 
+      .replace(/\n/g, ' ') 
+      .replace(/\s+/g, ' ') 
+      .replace(/,\s*([\]}])/g, '$1') 
       .trim();
 
-    // Validate JSON structure
+   
     const parsed = JSON.parse(jsonText);
-    return JSON.stringify(parsed); // Normalize the JSON
+    return JSON.stringify(parsed); 
   } catch (e) {
     console.error('JSON Cleanup Error:', e);
     throw e;
@@ -110,11 +109,9 @@ Requirements:
         
         console.log('Raw response start:', text.substring(0, 100));
 
-        // Try to parse the cleaned JSON
         const cleanedJson = cleanJSONString(text);
         const roadmap = JSON.parse(cleanedJson);
 
-        // Validate structure
         if (!Array.isArray(roadmap)) {
           throw new Error('Response is not an array');
         }
@@ -123,7 +120,6 @@ Requirements:
           throw new Error(`Expected 4 stages, got ${roadmap.length}`);
         }
 
-        // Basic validation of each stage
         roadmap.forEach((stage, index) => {
           if (!stage.stage || !stage.description || !stage.duration ||
               !Array.isArray(stage.topics) || stage.topics.length < 3 ||
