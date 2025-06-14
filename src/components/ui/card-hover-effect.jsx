@@ -29,7 +29,7 @@ export const HoverEffect = ({
                   opacity: 1,
                   scale: 1,
                   transition: { 
-                    duration: 0.3,
+                    duration: 0.70,
                     ease: [0.23, 1, 0.32, 1]
                   },
                 }}
@@ -37,7 +37,7 @@ export const HoverEffect = ({
                   opacity: 0,
                   scale: 0.5,
                   transition: { 
-                    duration: 0.25,
+                    duration: 3.20,
                     ease: [0.23, 1, 0.32, 1]
                   },
                 }}
