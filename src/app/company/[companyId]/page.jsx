@@ -1,17 +1,18 @@
 "use client";
 import { useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Company data - in a real app, this would come from a database
-const companyDetails = {
-  wipro: {
+const companyDetails = {  wipro: {
     name: "WIPRO",
     logo: "/companies_Logo/wipro.png",
     sections: {
       rounds: {
         title: "ROUNDS",
+        isPrep: false,
         content: [
           "Round 1: Online Assessment (Aptitude & Technical)",
           "Round 2: Technical Interview",
@@ -609,89 +610,25 @@ const companyDetails = {
 
 export default function CompanyPage() {
   const params = useParams();
-  const companyId = params.companyId.toLowerCase().replace(/-/g, "");
-
-  // Map all possible URL variations to correct company IDs
-  const companyUrlMap = {
-    tcs: "tcs",
-    wipro: "wipro",
-    accenture: "accenture",
-    amazon: "amazon",
-    capgemini: "capgemini",
-    capgimini: "capgemini",
-    deloitte: "deloitte",
-    delottie: "deloitte",
-    infosys: "infosys",
-    microsoft: "microsoft",
-    techmahindra: "techmahindra",
-    ltimindtree: "ltimindtree",
-    mindtree: "ltimindtree",
-    lti: "ltimindtree",
-    ibm: "ibm",
-    hcl: "hcl",
-    google: "google",
-  };
-
-  const mappedCompanyId = companyUrlMap[companyId];
-  const company = mappedCompanyId ? companyDetails[mappedCompanyId] : null;
+  const router = useRouter();
+  const companyId = params.companyId.toLowerCase();
+  const company = companyDetails[companyId];
+  const [activeSection, setActiveSection] = useState("rounds");
 
   if (!company) {
     return (
       <div className="min-h-screen bg-black/95 flex items-center justify-center">
         <div className="text-center p-8">
-          <h1 className="text-3xl font-bold text-white mb-4">
-            Company Not Found
-          </h1>
-          <p className="text-gray-400 mb-8">
-            We couldn't find the company you're looking for.
-          </p>
-          <motion.button
-            onClick={() => (window.location.href = "/company_list")}
-            className="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors text-lg"
-            whileHover={{ x: -4 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <svg
-              className="w-5 h-5 mr-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Back to Companies List
-          </motion.button>
-        </div>
-      </div>
-    );
-  }
-  const [activeSection, setActiveSection] = useState("rounds");
-
-  const sidebarItems = Object.keys(company.sections).map((key) => ({
-    id: key,
-    ...company.sections[key],
-  }));
-
-  return (
-    <div className="min-h-screen bg-black/95">
-      {/* Company Header */}
-      <div className="sticky top-0 z-10 w-full bg-gradient-to-b from-gray-900 to-black/95 border-b border-gray-800 px-4 py-4 md:py-6">
-        <div className="max-w-7xl mx-auto">
-          {/* Back Button */}
-          <div className="flex items-center mb-4">
+          <h1 className="text-3xl font-bold text-white mb-4">Company Not Found</h1>
+          <p className="text-gray-400 mb-8">We couldn't find the company you're looking for.</p>
+          <Link href="/company_list">
             <motion.button
-              onClick={() => (window.location.href = "/company_list")}
-              className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base group"
+              className="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors text-lg"
               whileHover={{ x: -4 }}
               whileTap={{ scale: 0.95 }}
             >
               <svg
-                className="w-4 h-4 md:w-5 md:h-5 mr-2 transform transition-transform group-hover:-translate-x-1"
+                className="w-5 h-5 mr-2"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -703,10 +640,50 @@ export default function CompanyPage() {
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Back to Companies
+              Back to Companies List
             </motion.button>
-          </div>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
+  const sidebarItems = Object.keys(company.sections).map(key => ({
+    id: key,
+    ...company.sections[key]
+  }));
+
+  return (
+    <div className="min-h-screen bg-black/95">
+      {/* Company Header */}
+      <div className="sticky top-0 z-10 w-full bg-gradient-to-b from-gray-900 to-black/95 border-b border-gray-800 px-4 py-4 md:py-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Back Button */}
+          <div className="flex items-center mb-4">
+            <Link href="/company_list">
+              <motion.button
+                className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base group"
+                whileHover={{ x: -4 }}
+                whileTap={{ scale: 0.95 }}
+              >
+                <svg
+                  className="w-4 h-4 md:w-5 md:h-5 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+                Back to Companies
+              </motion.button>
+            </Link>
+          </div>
+          
           {/* Company Info */}
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
             <div className="w-16 h-16 md:w-20 md:h-20 relative">
@@ -729,21 +706,50 @@ export default function CompanyPage() {
       <div className="max-w-7xl mx-auto p-4 md:px-6 md:py-8">
         <div className="flex flex-col lg:flex-row gap-6 md:gap-8">
           {/* Sidebar Navigation */}
-          <div className="lg:w-64 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-4 lg:pb-0 sticky top-[104px] lg:top-[120px] bg-black/95 z-[5]">
-            <div className="flex lg:flex-col gap-2 min-w-max lg:min-w-0">
-              {sidebarItems.map((item) => (
-                <motion.button
-                  key={item.id}
-                  onClick={() => setActiveSection(item.id)}
-                  className={`px-4 py-2.5 md:py-3 rounded-lg transition-all whitespace-nowrap text-sm md:text-base ${
-                    activeSection === item.id
-                      ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-900/20"
-                      : "bg-gray-900 text-gray-300 hover:bg-gray-800"
-                  }`}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  {item.title}
-                </motion.button>
+          <div className="lg:w-64 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-x-visible pb-4 lg:pb-0">
+            <div className="flex lg:flex-col gap-2 min-w-max lg:min-w-0">                {sidebarItems.map((item) => (
+                item.id === "prep" ? (
+                  <Link href={`/preparation/${companyId}`} key={item.id}>
+                    <motion.button
+                      className={`w-full px-4 py-2.5 md:py-3 rounded-lg transition-all whitespace-nowrap text-sm md:text-base 
+                        ${activeSection === item.id 
+                          ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-900/20" 
+                          : "bg-gray-900 text-blue-400 hover:bg-gray-800 hover:text-blue-300 border border-blue-500/30"}`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="flex items-center justify-center">
+                        {item.title}
+                        <svg
+                          className="w-4 h-4 ml-2"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M13 7l5 5m0 0l-5 5m5-5H6"
+                          />
+                        </svg>
+                      </span>
+                    </motion.button>
+                  </Link>
+                ) : (
+                  <motion.button
+                    key={item.id}
+                    onClick={() => setActiveSection(item.id)}
+                    className={`px-4 py-2.5 md:py-3 rounded-lg transition-all whitespace-nowrap text-sm md:text-base ${
+                      activeSection === item.id
+                        ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-900/20"
+                        : "bg-gray-900 text-gray-300 hover:bg-gray-800"
+                    }`}
+                    whileTap={{ scale: 0.98 }}
+                  >
+                    {item.title}
+                  </motion.button>
+                )
               ))}
             </div>
           </div>
@@ -762,7 +768,30 @@ export default function CompanyPage() {
                   {company.sections[activeSection].title}
                 </h2>
 
-                {company.sections[activeSection].link ? (
+                {activeSection === "prep" ? (
+                  <Link href={`/preparation/${companyId}`}>
+                    <motion.button
+                      className="inline-flex items-center justify-center w-full px-6 py-3 text-base font-medium text-white bg-blue-600 rounded-lg shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      Start Your Preparation Journey
+                      <svg
+                        className="w-5 h-5 ml-2 -mr-1"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M13 7l5 5m0 0l-5 5m5-5H6"
+                        />
+                      </svg>
+                    </motion.button>
+                  </Link>
+                ) : company.sections[activeSection].link ? (
                   <a
                     href={company.sections[activeSection].link}
                     target="_blank"
@@ -794,12 +823,8 @@ export default function CompanyPage() {
                         transition={{ delay: index * 0.1 }}
                         className="flex items-start"
                       >
-                        <span className="text-blue-400 mr-2 md:mr-3 shrink-0">
-                          •
-                        </span>
-                        <span className="text-gray-300 text-sm md:text-base">
-                          {item}
-                        </span>
+                        <span className="text-blue-400 mr-2 md:mr-3 shrink-0">•</span>
+                        <span className="text-gray-300 text-sm md:text-base">{item}</span>
                       </motion.li>
                     ))}
                   </ul>
