@@ -29,7 +29,7 @@ export default function CompanyList() {
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleCompanyClick = (companyName) => {
-    router.push(`/company/${companyName.toLowerCase().replace(/\s+/g, '-')}`);
+    router.push(`company_list/${companyName.toLowerCase().replace(/\s+/g, '-')}`);
   };
 
   const filteredCompanies = companies.filter(company =>
@@ -52,7 +52,7 @@ export default function CompanyList() {
             placeholder="Search companies..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300"
+            className="w-full px-4 py-2 rounded-lg bg-gray-900 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent transition-all duration-300"
           />
         </div>
 
@@ -65,7 +65,7 @@ export default function CompanyList() {
               onClick={() => handleCompanyClick(company.name)}
             >
               <Card
-                className="p-6 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-900 to-black border-gray-800 hover:border-gray-600 hover:shadow-lg hover:shadow-gray-800/20"
+                className="p-6 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-900 to-black border-gray-800 hover:border-gray-500 border-2 hover:shadow-lg hover:shadow-gray-800/20"
               >
                 <div className="flex flex-col items-center justify-center min-h-[200px]">
                   <div className="w-32 h-32 relative mb-4">
