@@ -4,7 +4,6 @@ import Link from 'next/link';
 
 const HeroSection = () => {  return (
     <div className="justify-center flex items-center flex-col w-full min-h-screen mx-auto overflow-hidden">
-      {/* First section - Hero text */}
       <section className='z-10 min-h-[50vh] mt-45 sm:mt-45 md:mt-45 px-4 sm:px-6 w-full'>
         <div className='space-y-4 sm:space-y-6 text-center max-w-6xl mx-auto'>
           <div className=''>
