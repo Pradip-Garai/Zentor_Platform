@@ -1008,7 +1008,7 @@ export default function CompanyPage() {  const params = useParams();
             <div className="flex lg:flex-col ite gap-2 min-w-max lg:min-w-0">                
               {sidebarItems.map((item) => (
                 item.id === "prep" ? (
-                  <Link href={`/preparation/${companyId}`} key={item.id}>
+                  <Link href={`/company_list/accenture/preparation`} key={item.id}>
                     <motion.button
                       className={`w-full px-4 py-2.5 md:py-3 rounded-lg transition-all whitespace-nowrap text-sm md:text-base 
                         ${activeSection === item.id 

@@ -9,28 +9,28 @@ const preparationSections = [
 		title: "APTITUDE PREPARATION",
 		description:
 			"Master quantitative aptitude, logical reasoning, and verbal ability sections with comprehensive practice materials and mock tests.",
-		link: "/preparation/aptitude",
+		link: "/company_list/accenture/preparation/aptitude",
 		color: "from-purple-500 to-blue-500",
 	},
 	{
 		title: "CODING PREPARATION",
 		description:
 			"Practice data structures, algorithms, and coding problems with solutions and explanations tailored for technical interviews.",
-		link: "/preparation/coding",
+		link: "/company_list/accenture/preparation/coding",
 		color: "from-green-500 to-emerald-500",
 	},
 	{
 		title: "TECHNICAL ROUNDS",
 		description:
 			"Prepare for technical interviews with comprehensive subject knowledge, system design, and programming concepts.",
-		link: "/preparation/technical",
+		link: "/company_list/accenture/preparation/technical",
 		color: "from-orange-500 to-red-500",
 	},
 	{
 		title: "HR ROUNDS",
 		description:
 			"Get ready for HR interviews with common questions, best practices, and interview etiquette guidance.",
-		link: "/preparation/hr",
+		link: "/company_list/accenture/preparation/hr",
 		color: "from-blue-500 to-violet-500",
 	},
 ];
@@ -84,7 +84,7 @@ export default function Page() {
 					<HoverEffect
 						items={preparationSections.map((section) => ({
 							...section,
-							link: `${section.link}/${companyId}`,
+							link: `${section.link}/`,
 						}))}
 					/>
 				</div>
