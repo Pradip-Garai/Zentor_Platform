@@ -42,9 +42,8 @@ export default function Page() {
 	return (
 		<div className="min-h-screen bg-black/95">
 			<div className="max-w-7xl mx-auto px-4 py-8">
-				{/* Back Button */}
 				<div className="mb-8">
-					<Link href={`/company/${companyId}`}>
+					<Link href={`/company_list/${companyId}`}>
 						<motion.button
 							className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base group"
 							whileHover={{ x: -4 }}
