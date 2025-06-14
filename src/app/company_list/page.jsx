@@ -33,7 +33,7 @@ export default function CompanyList() {
     <div className="min-h-screen bg-black/95 px-4 py-8">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-4xl font-bold text-center mb-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
-          CHOOSE YOUR DREAM COMPANY
+          Choose Your Dream Company
         </h1>
         <p className="text-gray-400 text-center mb-12">
           Click on a company to explore preparation resources

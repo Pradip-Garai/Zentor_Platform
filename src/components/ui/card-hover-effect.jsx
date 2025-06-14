@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "motion/react";
-
 import { useState } from "react";
 
 export const HoverEffect = ({
@@ -20,28 +19,19 @@ export const HoverEffect = ({
           onMouseEnter={() => setHoveredIndex(idx)}
           onMouseLeave={() => setHoveredIndex(null)}>
           <AnimatePresence>
-            {hoveredIndex === idx && (
-               <motion.span
-                className="absolute inset-0 h-full w-full bg-gradient-to-br from-slate-800/90 to-slate-900/90 block rounded-3xl"
+            {hoveredIndex === idx && (              
+              <motion.span
+                className="absolute inset-0 h-full w-full bg-neutral-200 dark:bg-slate-800/[0.8] block rounded-3xl"
                 layoutId="hoverBackground"
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0 }}
                 animate={{
                   opacity: 1,
-                  scale: 1,
-                  transition: { 
-                    duration: 0.3,
-                    ease: [0.23, 1, 0.32, 1]
-                  },
+                  transition: { duration: 0.5, ease: "easeInOut" },
                 }}
                 exit={{
                   opacity: 0,
-                  scale: 0.5,
-                  transition: { 
-                    duration: 0.25,
-                    ease: [0.23, 1, 0.32, 1]
-                  },
-                }}
-              />
+                  transition: { duration: 0.5, ease: "easeInOut" },
+                }} />
             )}
           </AnimatePresence>
           <Card>
