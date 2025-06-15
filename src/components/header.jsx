@@ -15,7 +15,8 @@ const NavLink = ({ href, children, isScrolled, isMobile, onClick }) => {
             href={href}
             onClick={onClick}
             className={cn(
-                'px-3 py-2 rounded-md text-md font-medium transition-colors text-gray-700 hover:text-primary hover:bg-gray-100/50 dark:text-gray-200 dark:hover:bg-gray-800/50', isMobile && 'block w-full text-left'
+                'px-4 py-2 rounded-md text-md font-medium transition-colors', 
+                isMobile ? 'block w-full text-left text-gray-200' : 'text-center text-gray-200 hover:text-primary'
             )}
         >
             {children}
@@ -50,29 +51,29 @@ const Header = () => {
     return (
         <header className={cn(
             'fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2',
-        )}>
-            <div className='container mx-auto px-4 sm:px-6'>
-                <nav className='flex items-center justify-between'>
-                    <Link href='/' className='flex-shrink-0 relative z-20'>
-                        <div className="flex items-center gap-2">
-                            <motion.div
-                                whileHover={{ rotate: [0, -10, 10, -10, 0], transition: { duration: 0.5 } }}
-                            >
-                                <Image
-                                    src='/zentor2.svg'
-                                    alt='Zentor Logo'
-                                    width={50}
-                                    height={50}
-                                    className={cn(
-                                        'h-12 w-auto object-contain transition-all',
-                                        isScrolled ? 'h-10' : 'h-12'
-                                    )}
-                                />
-                            </motion.div>
-                        </div>
-                    </Link>
-
-                    <div className='hidden md:flex -ml-15 items-center space-x-1'>
+        )}>            <div className='container mx-auto px-4 sm:px-6'>
+                <nav className='grid grid-cols-3 items-center'>
+                    <div className="flex items-center justify-start">
+                        <Link href='/' className='flex-shrink-0 relative z-20'>
+                            <div className="flex items-center gap-2">
+                                <motion.div
+                                    whileHover={{ rotate: [0, -10, 10, -10, 0], transition: { duration: 0.5 } }}
+                                >
+                                    <Image
+                                        src='/zentor2.svg'
+                                        alt='Zentor Logo'
+                                        width={50}
+                                        height={50}
+                                        className={cn(
+                                            'h-12 w-auto object-contain transition-all',
+                                            isScrolled ? 'h-10' : 'h-12'
+                                        )}
+                                    />
+                                </motion.div>
+                            </div>
+                        </Link>
+                    </div>
+                    <div className='hidden md:flex items-center justify-center space-x-4'>
                         {navigationItems.map((item) => (
                             <NavLink
                                 key={item.href}
@@ -84,13 +85,13 @@ const Header = () => {
                         ))}
                     </div>
 
-                    <div className='flex items-center gap-3 md:gap-4'>
+                    <div className='flex items-center justify-end gap-3 md:gap-4'>
                         {/* <ModeToggle /> */}
 
                         <SignedOut>
                             <SignInButton>
                                 <Button
-                                    variant={isScrolled ? 'outline' : 'secondary'}
+                                    variant='default'
                                     size="sm"
                                     className='hidden sm:inline-flex text-sm'
                                 >
@@ -99,17 +100,15 @@ const Header = () => {
                             </SignInButton>
                             <SignUpButton>
                                 <Button
-                                    variant={isScrolled ? 'default' : 'secondary'}
+                                    variant='outline'
                                     size="sm"
                                     className='hidden sm:inline-flex text-sm'
                                 >
                                     Sign Up
                                 </Button>
                             </SignUpButton>
-                        </SignedOut>
-
-                        <SignedIn>
-                            <div className="scale-150 50 mt-2">
+                        </SignedOut>                        <SignedIn>
+                            <div className="scale-150 mt-2">
                             <UserButton
                                 appearance={{
                                     elements: {
@@ -119,20 +118,15 @@ const Header = () => {
                                 }}
                                 afterSignOutUrl='/'
                             />
-                        </div>
-                        </SignedIn>
-
-                        <button
-                            className="inline-flex md:hidden items-center justify-center p-2 rounded-md focus:outline-none"
+                            </div>
+                        </SignedIn>                        <button
+                            className="inline-flex md:hidden items-center justify-center p-2 rounded-md focus:outline-none ml-4"
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                         >
                             <span className="sr-only">Open main menu</span>
                             {!isMobileMenuOpen ? (
                                 <svg
-                                    className={cn(
-                                        "h-6 w-6",
-                                        isScrolled ? "text-gray-700 dark:text-gray-200" : "text-white"
-                                    )}
+                                    className="h-6 w-6 text-white"
                                     stroke="currentColor"
                                     fill="none"
                                     viewBox="0 0 24 24"
@@ -141,10 +135,7 @@ const Header = () => {
                                 </svg>
                             ) : (
                                 <svg
-                                    className={cn(
-                                        "h-6 w-6",
-                                        isScrolled ? "text-gray-700 dark:text-gray-200" : "text-white"
-                                    )}
+                                    className="h-6 w-6 text-white"
                                     stroke="currentColor"
                                     fill="none"
                                     viewBox="0 0 24 24"
@@ -154,16 +145,14 @@ const Header = () => {
                             )}
                         </button>
                     </div>
-                </nav>
-
-                {isMobileMenuOpen && (
+                </nav>                {isMobileMenuOpen && (
                     <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden mt-2 py-2"
+                        className="md:hidden mt-2 py-2 col-span-3"
                     >
-                        <div className="px-2 pt-2 pb-3 space-y-1 rounded-lg shadow-lg">
+                        <div className="px-2 pt-2 pb-3 space-y-1 rounded-lg shadow-lg bg-black/95 backdrop-blur-md">
                             {navigationItems.map((item) => (
                                 <NavLink
                                     key={item.href}

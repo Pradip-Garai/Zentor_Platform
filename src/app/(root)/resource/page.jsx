@@ -237,7 +237,7 @@ function ResourcePage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      <DotBackground />
+      {/* <DotBackground /> */}
       <div className="container mx-auto px-4 py-12 relative z-10 max-w-7xl">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -251,7 +251,7 @@ function ResourcePage() {
             Access a curated collection of high-quality free resources to help you prepare for technical interviews and boost your skills.
           </p>
         </motion.div>
-        <div className="bg-card/40 backdrop-blur-sm border rounded-lg p-6 mb-10 shadow-sm">
+        <div className="p-6 mb-10 shadow-sm">
           <div className="flex flex-col md:flex-row gap-4 items-center">
             <div className="relative flex-grow w-full">
               <Input
@@ -266,12 +266,12 @@ function ResourcePage() {
             <div className="flex items-center gap-2 min-w-[220px] w-full md:w-auto">
               <Filter className="h-4 w-4 text-muted-foreground" />
               <select 
-                className="w-full h-10 px-3 py-2 rounded-md border border-input bg-transparent hover:bg-accent/10 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full h-10 px-3 py-2 bg-muted rounded-md border border-input focus:outline-none focus:ring-2 focus:ring-primary/30"
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
               >
                 {categories.map(category => (
-                  <option key={category} className='bg-card' value={category}>{category}</option>
+                  <option key={category} className='bg-muted' value={category}>{category}</option>
                 ))}
               </select>
             </div>

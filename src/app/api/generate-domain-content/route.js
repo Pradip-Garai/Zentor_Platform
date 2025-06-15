@@ -10,7 +10,7 @@ export async function POST(request) {
       throw new Error("Google API key not configured");
     }
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-001" });
+    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
     let prompt = "";
     switch (contentType) {

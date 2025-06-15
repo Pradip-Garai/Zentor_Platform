@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge"
 import { DotBackground } from "@/components/ui/DotBackground"
 import { RoadmapNode } from "@/components/ui/roadmap-node"
 import { FadeInContent, ProgressLine } from "@/components/ui/animation-elements"
+import { MultiStepLoader } from "@/components/ui/multi-step-loader"
 
 const ResourceIcon = ({ type }) => {
   const iconClass = "h-5 w-5";
@@ -47,6 +48,31 @@ const Page = () => {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  
+  // Loading states for multi-step loader
+  const loadingStates = [
+    {
+      text: "Analyzing your topic request...",
+    },
+    {
+      text: "Breaking down learning components...",
+    },
+    {
+      text: "Building a structured roadmap...",
+    },
+    {
+      text: "Organizing topics by difficulty...",
+    },
+    {
+      text: "Curating relevant learning resources...",
+    },
+    {
+      text: "Creating practical projects...",
+    },
+    {
+      text: "Finalizing your personalized learning path...",
+    }
+  ];
 
   const generateRoadmap = async (e) => {
     e.preventDefault();
@@ -104,7 +130,7 @@ const Page = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      <DotBackground />
+      {/* <DotBackground /> */}
       
       <div className="container max-w-6xl mx-auto px-4 py-12 relative z-10">
         {/* Hero Section */}
@@ -144,8 +170,7 @@ const Page = () => {
                     disabled={loading}
                   />
                 </div>
-              </div>
-              <Button
+              </div>              <Button
                 type="submit"
                 size="lg"
                 className="w-full h-12 text-lg transition-all hover:scale-[1.02] hover:shadow-lg shadow-sm bg-gradient-to-r from-primary to-primary/80"
@@ -165,8 +190,14 @@ const Page = () => {
               </Button>
             </form>
           </div>
-        </motion.div>
-
+        </motion.div>        {/* Multi-step loader */}
+        <MultiStepLoader
+          loadingStates={loadingStates}
+          loading={loading}
+          duration={2500}
+          loop={true}
+        />
+        
         {/* Error message */}
         <AnimatePresence mode="wait">
           {error && (
