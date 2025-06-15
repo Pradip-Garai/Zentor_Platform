@@ -6,11 +6,13 @@ import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Brain, BookOpen, Code2, FileQuestion, Target } from "lucide-react";
+import { Brain, BookOpen, Code2, FileQuestion, Target, Sparkles } from "lucide-react";
 import { Toaster, toast } from "sonner";
+import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 
 export default function DomainPage() {
-    const params = useParams(); const [content, setContent] = useState({
+    const params = useParams(); 
+    const [content, setContent] = useState({
         roadmap: [],
         resources: [],
         projects: [],
@@ -19,7 +21,31 @@ export default function DomainPage() {
     });
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState("roadmap");
-    const domainId = params.domainId; async function fetchContent(contentType) {
+    const domainId = params.domainId; 
+    
+    // Loading states for multi-step loader
+    const loadingStates = [
+        {
+            text: "Analyzing your domain request...",
+        },
+        {
+            text: "Gathering learning path information...",
+        },
+        {
+            text: "Curating relevant resources...",
+        },
+        {
+            text: "Designing practice projects...",
+        },
+        {
+            text: "Preparing interview questions...",
+        },
+        {
+            text: "Finalizing your personalized learning experience...",
+        }
+    ];
+
+    async function fetchContent(contentType) {
         try {
             console.log(`Fetching ${contentType} for ${domainId}...`);
             const response = await fetch("/api/generate-domain-content", {
@@ -48,10 +74,16 @@ export default function DomainPage() {
             });
             return contentType === "about" ? null : [];
         }
-    }
-
+    }    // Store the domainId to prevent regeneration when it hasn't changed
+    const [processedDomainId, setProcessedDomainId] = useState(null);
+    
     useEffect(() => {
         async function generateContent() {
+            // Only generate content if the domainId has changed or we haven't loaded content yet
+            if (domainId === processedDomainId && content.about !== null) {
+                return;
+            }
+            
             setLoading(true);
             try {
                 const [roadmap, resources, projects, interview, about] = await Promise.all([
@@ -60,22 +92,24 @@ export default function DomainPage() {
                     fetchContent("projects"),
                     fetchContent("interview"),
                     fetchContent("about"),
-                ]); setContent({
+                ]); 
+                
+                // Store the content and mark this domainId as processed
+                setContent({
                     roadmap,
                     resources,
                     projects,
                     interview,
                     about
                 });
+                setProcessedDomainId(domainId);
                 setLoading(false);
             } catch (error) {
                 console.error("Error generating content:", error);
                 setLoading(false);
             }
-        }
-
-        generateContent();
-    }, [domainId]);
+        }        generateContent();
+    }, [domainId, processedDomainId, content.about]);
     return (
         <>
             <div className="min-h-screen -mt-10 bg-background py-15 px-4 sm:px-6 lg:px-8">
@@ -106,22 +140,18 @@ export default function DomainPage() {
                             transition={{ duration: 0.7, delay: 0.4 }}
                         >
                             Master {domainId.replace(/-/g, " ")} with our comprehensive learning path and resources
-                        </motion.p>
-                    </motion.div>
+                        </motion.p>                    </motion.div>
+                      {/* Only show the MultiStepLoader when loading */}
+                    <MultiStepLoader
+                        loadingStates={loadingStates}
+                        loading={loading}
+                        duration={2500}
+                        loop={true}
+                    />
 
                     {loading ? (
                         <div className="flex justify-center items-center min-h-[400px]">
-                            <div className="relative">
-                                <div className="absolute -inset-1 rounded-lg not-[]:opacity-75 blur"></div>
-                                <div className="relative px-6 py-3 bg-black rounded-lg leading-none flex items-center">
-                                    <motion.div
-                                        animate={{ rotate: 360 }}
-                                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                        className="h-6 w-6 border-2 border-blue-500 rounded-full border-t-transparent"
-                                    />
-                                    <span className="text-gray-400 ml-3">Generating content...</span>
-                                </div>
-                            </div>
+                            {/* No additional loader needed as MultiStepLoader is already showing */}
                         </div>
                     ) : (
                         <Tabs defaultValue="about" className="w-full">
