@@ -49,11 +49,10 @@ export default function RootLayout({ children }) {
               {children}
             </main>
 
-            <footer className="relative border-t border-gray-200 dark:border-gray-800 bg-background backdrop-blur-xl">
+            <footer className="relative border-t border-gray-200 dark:border-gray-800 bg-background backdrop-blur-xl px-10">
               
               <div className="container mx-auto px-4 py-12 lg:py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-8">
-
                   <div className="space-y-4">
                     <div className="flex items-center -mt-3"> 
                       <img src="/zentor2.svg" alt="Zentor Logo" className="h-25 w-25 -mb-8 mr-2" />
