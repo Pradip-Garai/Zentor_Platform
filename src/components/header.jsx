@@ -15,10 +15,7 @@ const NavLink = ({ href, children, isScrolled, isMobile, onClick }) => {
             href={href}
             onClick={onClick}
             className={cn(
-                'px-3 py-2 rounded-md text-sm font-medium transition-colors', isScrolled
-                ? 'text-gray-700 hover:text-primary hover:bg-gray-100/50 dark:text-gray-200 dark:hover:bg-gray-800/50'
-                : 'text-white/90 hover:text-white hover:bg-white/10',
-                isMobile && 'block w-full text-left'
+                'px-3 py-2 rounded-md text-md font-medium transition-colors text-gray-700 hover:text-primary hover:bg-gray-100/50 dark:text-gray-200 dark:hover:bg-gray-800/50', isMobile && 'block w-full text-left'
             )}
         >
             {children}
@@ -52,10 +49,7 @@ const Header = () => {
 
     return (
         <header className={cn(
-            'fixed top-0 w-full z-50 transition-all duration-300',
-            isScrolled
-                ? 'bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2'
-                : 'bg-black/90 dark:bg-black/50 backdrop-blur-md py-4 sm:py-3'
+            'fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2',
         )}>
             <div className='container mx-auto px-4 sm:px-6'>
                 <nav className='flex items-center justify-between'>
@@ -78,7 +72,7 @@ const Header = () => {
                         </div>
                     </Link>
 
-                    <div className='hidden md:flex items-center space-x-1'>
+                    <div className='hidden md:flex -ml-15 items-center space-x-1'>
                         {navigationItems.map((item) => (
                             <NavLink
                                 key={item.href}
@@ -115,16 +109,17 @@ const Header = () => {
                         </SignedOut>
 
                         <SignedIn>
+                            <div className="scale-150 50 mt-2">
                             <UserButton
                                 appearance={{
                                     elements: {
-                                        userButtonAvatarBox: "h-9 w-9",
-                                        userButtonPopoverCard: "shadow-lg border border-gray-200 dark:border-gray-800",
+                                        userButtonPopoverCard: "shadow-xl",
                                         userPreviewMainIdentifier: "font-semibold"
                                     },
                                 }}
                                 afterSignOutUrl='/'
                             />
+                        </div>
                         </SignedIn>
 
                         <button

@@ -77,7 +77,23 @@ const Page = () => {
         throw new Error('Invalid roadmap data received');
       }
 
-      setRoadmap(data.roadmap);
+      // Process the roadmap to clean up topic names
+      const processedRoadmap = data.roadmap.map(stage => ({
+        ...stage,
+        topics: stage.topics.map(topic => ({
+          ...topic,
+          // Store the original name and create a display name without numbers
+          originalName: topic.name,
+          name: topic.name.replace(/^[.\d\s#-]*(?:\w+\s*[-:.)\]]?\s+)?/g, '').trim()
+        }))
+      }));
+
+      setRoadmap(processedRoadmap);
+      
+      // Log the first stage's topics to see the actual structure
+      if (data.roadmap && data.roadmap.length > 0 && data.roadmap[0].topics) {
+        console.log("First stage topics:", data.roadmap[0].topics.map(t => t.name));
+      }
     } catch (err) {
       setError(err.message);
       setRoadmap(null);
@@ -100,18 +116,6 @@ const Page = () => {
           {/* Decorative elements */}
           <div className="absolute top-0 -left-64 w-[500px] h-[500px] bg-blue-500/30 rounded-full blur-[120px] opacity-20"></div>
           <div className="absolute top-40 -right-64 w-[500px] h-[500px] bg-purple-500/20 rounded-full blur-[120px] opacity-20"></div>
-          
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2 }}
-            className="mb-6 inline-block"
-          >
-            <div className="rounded-full bg-primary/10 p-2 px-4 text-primary text-sm font-medium flex items-center gap-2 mx-auto w-fit">
-              <Sparkles className="h-4 w-4" />
-              AI-Powered Learning Paths
-            </div>
-          </motion.div>
           
           <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-700 dark:from-slate-100 dark:to-slate-300">
             Your Personalized Learning Journey
@@ -244,11 +248,8 @@ const Page = () => {
                                   <TabsContent value="topics" className="mt-4 space-y-4">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                       {stage.topics.map((topic, i) => (
-                                        <Card key={i} className="p-5 border bg-card/50 backdrop-blur-sm hover:shadow-md transition-all">                                        <h4 className="text-lg font-semibold mb-2 flex items-center gap-2">
-                                          <RoadmapNode 
+                                        <Card key={i} className="p-5 border bg-card/50 backdrop-blur-sm hover:shadow-md transition-all">                                        <h4 className="text-lg font-semibold mb-2 flex items-center gap-2">                                        <RoadmapNode 
                                             id={`${index}-${i}`}
-                                            title={topic.name ? topic.name.charAt(0) : "T"}
-                                            isActive={i === 0}
                                           />
                                           {topic.name}
                                         </h4>

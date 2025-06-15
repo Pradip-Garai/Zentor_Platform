@@ -46,9 +46,10 @@ export function RoadmapNode({
             className="lucide lucide-check"
           >
             <polyline points="20 6 9 17 4 12" />
-          </svg>
-        ) : (
-          <span className="text-sm font-medium">{title.charAt(0)}</span>
+          </svg>        ) : (
+          <span className="text-sm font-medium">
+            {typeof title === 'number' ? title : '•'}
+          </span>
         )}
       </motion.div>
       <span 
