@@ -16,18 +16,26 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Loader2, BookOpen, ExternalLink, CheckCircle2, ArrowRight,
-  Play, FileText, Code, Search, Book, Terminal, ActivitySquare
+  Play, FileText, Code, Search, Book, Terminal, ActivitySquare,
+  BarChart4, Sparkles, Lightbulb
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
+import { DotBackground } from "@/components/ui/DotBackground"
+import { RoadmapNode } from "@/components/ui/roadmap-node"
+import { FadeInContent, ProgressLine } from "@/components/ui/animation-elements"
 
 const ResourceIcon = ({ type }) => {
-  const iconClass = "h-4 w-4";
+  const iconClass = "h-5 w-5";
   switch (type?.toLowerCase()) {
     case 'video':
       return <Play className={iconClass} />;
     case 'article':
       return <FileText className={iconClass} />;
     case 'course':
+      return <BookOpen className={iconClass} />;
+    case 'documentation':
+      return <Code className={iconClass} />;
+    case 'tutorial':
       return <BookOpen className={iconClass} />;
     default:
       return <Book className={iconClass} />;
@@ -78,38 +86,54 @@ const Page = () => {
     }
   };
 
-  const stageColors = [
-    'bg-card/50 border-card-foreground',
-    'bg-card/50 border-card-foreground',
-    'bg-card/50 border-card-foreground',
-    'bg-card/50 border-card-foreground',
- 
-  ];
-
   return (
-    <div className="min-h-screen">
-      <div className="container max-w-6xl mx-auto px-4 py-12">
+    <div className="relative min-h-screen overflow-hidden">
+      <DotBackground />
+      
+      <div className="container max-w-6xl mx-auto px-4 py-12 relative z-10">
+        {/* Hero Section */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
+          className="text-center mb-16"
         >
-          <h1 className="text-2xl md:text-5xl font-bold tracking-tight mb-2">Learning Roadmap Generator
+          {/* Decorative elements */}
+          <div className="absolute top-0 -left-64 w-[500px] h-[500px] bg-blue-500/30 rounded-full blur-[120px] opacity-20"></div>
+          <div className="absolute top-40 -right-64 w-[500px] h-[500px] bg-purple-500/20 rounded-full blur-[120px] opacity-20"></div>
+          
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+            className="mb-6 inline-block"
+          >
+            <div className="rounded-full bg-primary/10 p-2 px-4 text-primary text-sm font-medium flex items-center gap-2 mx-auto w-fit">
+              <Sparkles className="h-4 w-4" />
+              AI-Powered Learning Paths
+            </div>
+          </motion.div>
+          
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-700 dark:from-slate-100 dark:to-slate-300">
+            Your Personalized Learning Journey
           </h1>
-          <p className="text-sm md:text-xl text-muted-foreground mb-10">
-            Generate a personalized learning path for any topic
-
+          
+          <p className="text-md md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
+            Generate customized roadmaps for any skill or topic you want to master.
+            Break down complex subjects into manageable learning steps.
           </p>
 
-          <div className="max-w-md mx-auto">
-            <form onSubmit={generateRoadmap} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="topic" className="text-lg">What do you want to learn?</Label>
-                <div className="relative mt-2 border-1 border-card-foreground rounded-lg">
-                  <Search className="absolute left-3 top-4 h-5 w-5 text-muted-foreground" />
+          <div className="max-w-lg mx-auto bg-background/70 backdrop-blur-md rounded-xl border border-border shadow-lg p-6">
+            <form onSubmit={generateRoadmap} className="space-y-5">
+              <div className="space-y-3">
+                <Label htmlFor="topic" className="text-lg font-medium flex items-center gap-2">
+                  <Lightbulb className="h-5 w-5 text-primary" /> 
+                  What do you want to learn?
+                </Label>
+                <div className="relative mt-2 rounded-lg overflow-hidden shadow-sm">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <Input
                     id="topic"
-                    className="pl-10 h-12 text-sm md:text-lg"
+                    className="pl-10 h-12 text-base md:text-lg ring-offset-background transition-all duration-200 border-2 focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:border-primary"
                     placeholder="Enter a topic (e.g., JavaScript, Machine Learning)"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
@@ -120,7 +144,7 @@ const Page = () => {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full h-12 text-lg transition-all hover:scale-[1.02]"
+                className="w-full h-12 text-lg transition-all hover:scale-[1.02] hover:shadow-lg shadow-sm bg-gradient-to-r from-primary to-primary/80"
                 disabled={loading}
               >
                 {loading ? (
@@ -139,12 +163,14 @@ const Page = () => {
           </div>
         </motion.div>
 
+        {/* Error message */}
         <AnimatePresence mode="wait">
           {error && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
             >
               <Alert variant="destructive" className="mb-8 max-w-xl mx-auto">
                 <AlertTitle>Error</AlertTitle>
@@ -153,146 +179,215 @@ const Page = () => {
             </motion.div>
           )}
 
+          {/* Roadmap content */}
           {roadmap && (
-            <motion.div
+            <div className="mt-12">
+              <motion.h2
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-2xl md:text-3xl font-bold text-center mb-8"
+              >
+                Learning Path for <span className="text-primary">{topic}</span>
+              </motion.h2>
+              
+              <div className="relative max-w-5xl mx-auto">
+                <div className="absolute left-[42px] top-10 bottom-10 w-1 bg-gradient-to-b from-primary/30 to-primary/5 rounded-full hidden md:block" />
+                
+                <div className="space-y-8 relative">
+                  {roadmap.map((stage, index) => (
+                    <FadeInContent key={index} delay={index * 0.1} className="relative">
+                      <div className="border rounded-xl overflow-hidden bg-background/80 backdrop-blur-sm shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer group">
+                        <Accordion type="single" collapsible className="w-full" defaultValue={`item-${index === 0 ? 0 : ''}`}>
+                          <AccordionItem value={`item-${index}`} className="border-none">
+                            <AccordionTrigger className="px-6 py-5 hover:no-underline data-[state=open]:bg-muted/50 group-hover:bg-muted/30 w-full focus-visible:outline-none focus-visible:ring focus-visible:ring-primary/20 transition-all duration-200">
+                              <div className="flex items-center space-x-4 text-left w-full pointer-events-none">
+                                <div className="relative">
+                                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-primary-foreground font-bold text-lg shadow-md shadow-primary/20">
+                                    {index + 1}
+                                  </div>
+                                  {index < roadmap.length - 1 && (
+                                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 h-8 w-0.5 bg-muted-foreground/20 md:hidden" />
+                                  )}
+                                </div>
+                                <div>
+                                  <h3 className="text-xl font-semibold">{stage.stage}</h3>                                  <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                                    <BarChart4 className="h-4 w-4" />
+                                    <span>{stage.duration}</span>
+                                    <span className="inline-block w-1 h-1 rounded-full bg-muted-foreground/50" />
+                                    <span>{stage.topics?.length || 0} topics</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                              <div className="px-6 pt-2 pb-6">
+                                <div className="prose dark:prose-invert max-w-none mb-6 text-lg text-muted-foreground leading-relaxed">
+                                  {stage.description}
+                                </div>
+
+                                <Tabs defaultValue="topics" className="w-full">
+                                  <TabsList className="grid w-full h-full grid-cols-1 md:grid-cols-3 mb-6">
+                                    <TabsTrigger value="topics" className="flex items-center gap-2">
+                                      <ActivitySquare className="h-4 w-4" />
+                                      Key Topics
+                                    </TabsTrigger>
+                                    <TabsTrigger value="resources" className="flex items-center gap-2">
+                                      <BookOpen className="h-4 w-4" />
+                                      Learning Resources
+                                    </TabsTrigger>
+                                    <TabsTrigger value="projects" className="flex items-center gap-2">
+                                      <Terminal className="h-4 w-4" />
+                                      Practice Projects
+                                    </TabsTrigger>
+                                  </TabsList>
+
+                                  <TabsContent value="topics" className="mt-4 space-y-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                      {stage.topics.map((topic, i) => (
+                                        <Card key={i} className="p-5 border bg-card/50 backdrop-blur-sm hover:shadow-md transition-all">                                        <h4 className="text-lg font-semibold mb-2 flex items-center gap-2">
+                                          <RoadmapNode 
+                                            id={`${index}-${i}`}
+                                            title={topic.name ? topic.name.charAt(0) : "T"}
+                                            isActive={i === 0}
+                                          />
+                                          {topic.name}
+                                        </h4>
+                                          <p className="text-muted-foreground mb-4">{topic.description}</p>
+                                          {topic.keyPoints && (
+                                            <div className="space-y-2">
+                                              <h5 className="font-medium">Key Points:</h5>
+                                              <ul className="list-disc list-outside ml-5 text-sm text-muted-foreground space-y-1">
+                                                {topic.keyPoints.map((point, j) => (
+                                                  <li key={j}>{point}</li>
+                                                ))}
+                                              </ul>
+                                            </div>
+                                          )}
+                                        </Card>
+                                      ))}
+                                    </div>
+                                  </TabsContent>
+
+                                  <TabsContent value="resources" className="mt-4 space-y-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                      {stage.resources.map((resource, i) => (
+                                        <motion.div 
+                                          key={i}
+                                          whileHover={{ y: -2, transition: { duration: 0.2 } }}
+                                        >
+                                          <Card className="p-5 hover:bg-accent/50 transition-colors h-full border shadow-sm">
+                                            <div className="flex flex-col h-full">
+                                              <div className="space-y-3 flex-grow">
+                                                <div className="flex items-center space-x-2">
+                                                  <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                                                    <ResourceIcon type={resource.type} />
+                                                  </div>
+                                                  <h5 className="font-semibold">{resource.name}</h5>
+                                                </div>
+                                                <p className="text-sm text-muted-foreground">
+                                                  {resource.description}
+                                                </p>
+                                              </div>
+                                              
+                                              <div className="mt-4 flex flex-wrap gap-2">
+                                                <Badge variant="secondary" className="bg-primary/10 text-primary border-none">
+                                                  {resource.type}
+                                                </Badge>
+                                                {resource.duration && (
+                                                  <Badge variant="outline">
+                                                    {resource.duration}
+                                                  </Badge>
+                                                )}
+                                                {resource.isPaid && (
+                                                  <Badge variant="secondary" className="bg-amber-500/10 text-amber-500 border-none">
+                                                    Paid
+                                                  </Badge>
+                                                )}
+                                                
+                                                {resource.url && (
+                                                  <a
+                                                    href={resource.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="ml-auto inline-flex items-center gap-1 text-primary hover:underline text-sm font-medium"
+                                                  >
+                                                    <span>Open Resource</span>
+                                                    <ExternalLink className="h-3 w-3" />
+                                                  </a>
+                                                )}
+                                              </div>
+                                            </div>
+                                          </Card>
+                                        </motion.div>
+                                      ))}
+                                    </div>
+                                  </TabsContent>
+
+                                  <TabsContent value="projects" className="mt-4">
+                                    <div className="grid grid-cols-1 gap-6">
+                                      {stage.projects.map((project, i) => (
+                                        <Card key={i} className="p-6 border bg-card/70 backdrop-blur-sm">
+                                          <h4 className="text-xl font-semibold mb-3 flex items-center gap-2">
+                                            <Code className="h-5 w-5 text-primary" /> 
+                                            {project.name}
+                                          </h4>
+                                          <p className="text-muted-foreground mb-5 text-base">{project.description}</p>
+                                          {project.steps && (
+                                            <div className="space-y-3">
+                                              <h5 className="font-medium text-lg">Implementation Steps:</h5>
+                                              <ol className="list-decimal list-outside text-base text-muted-foreground space-y-2 ml-5">
+                                                {project.steps.map((step, j) => (
+                                                  <li key={j} className="pl-2">{step}</li>
+                                                ))}
+                                              </ol>
+                                            </div>
+                                          )}
+                                        </Card>
+                                      ))}
+                                    </div>
+                                  </TabsContent>
+                                </Tabs>
+                              </div>
+                            </AccordionContent>                          </AccordionItem>
+                        </Accordion>
+                      </div>
+                    </FadeInContent>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Empty state when no roadmap is generated yet */}
+          {!loading && !roadmap && !error && (
+            <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="max-w-4xl mx-auto"
+              transition={{ delay: 0.3 }}
+              className="mt-16 text-center max-w-2xl mx-auto"
             >
-              <Accordion type="single" collapsible className="space-y-4">
-                {roadmap.map((stage, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <AccordionItem value={`item-${index}`} className={`border rounded-lg ${stageColors[index]}`}>
-                      <AccordionTrigger className="px-6 py-4 hover:no-underline">
-                        <div className="flex items-center space-x-4 text-left">
-                          <div className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-bold">
-                            {index + 1}
-                          </div>
-                          <div>
-                            <h3 className="text-xl font-semibold">{stage.stage}</h3>
-                            <p className="text-sm text-muted-foreground mt-1">
-                              {stage.duration}
-                            </p>
-                          </div>
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <Card className="m-4 border-none shadow-lg">
-                          <div className="prose dark:prose-invert max-w-none mb-6">
-                            <p className="text-lg text-muted-foreground leading-relaxed">
-                              {stage.description}
-                            </p>
-                          </div>
-
-                          <Tabs defaultValue="topics" className="w-full">
-                            <TabsList className="grid w-full h-full grid-cols-1 md:grid-cols-3 mb-4">
-                              <TabsTrigger value="topics" className="flex items-center gap-2">
-                                <ActivitySquare className="h-4 w-4" />
-                                Key Topics
-                              </TabsTrigger>
-                              <TabsTrigger value="resources" className="flex items-center gap-2">
-                                <BookOpen className="h-4 w-4" />
-                                Learning Resources
-                              </TabsTrigger>
-                              <TabsTrigger value="projects" className="flex items-center gap-2">
-                                <Terminal className="h-4 w-4" />
-                                Practice Projects
-                              </TabsTrigger>
-                            </TabsList>
-
-                            <TabsContent value="topics" className="mt-4 space-y-4">
-                              {stage.topics.map((topic, i) => (
-                                <Card key={i} className="p-4">
-                                  <h4 className="text-lg font-semibold mb-2">{topic.name}</h4>
-                                  <p className="text-muted-foreground mb-4">{topic.description}</p>
-                                  {topic.keyPoints && (
-                                    <div className="space-y-2">
-                                      <h5 className="font-medium">Key Points:</h5>
-                                      <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-                                        {topic.keyPoints.map((point, j) => (
-                                          <li key={j}>{point}</li>
-                                        ))}
-                                      </ul>
-                                    </div>
-                                  )}
-                                </Card>
-                              ))}
-                            </TabsContent>
-
-                            <TabsContent value="resources" className="mt-4 space-y-4">
-                              {stage.resources.map((resource, i) => (
-                                <Card key={i} className="p-4 hover:bg-accent transition-colors">
-                                  <div className="flex items-start justify-between">
-                                    <div className="space-y-2">
-                                      <div className="flex items-center space-x-2">
-                                        <ResourceIcon type={resource.type} />
-                                        <h5 className="font-semibold">{resource.name}</h5>
-                                      </div>
-                                      <p className="text-sm text-muted-foreground">
-                                        {resource.description}
-                                      </p>
-                                      <div className="flex gap-2">
-                                        <Badge variant="secondary">
-                                          {resource.type}
-                                        </Badge>
-                                        {resource.duration && (
-                                          <Badge variant="outline">
-                                            {resource.duration}
-                                          </Badge>
-                                        )}
-                                        {resource.isPaid && (
-                                          <Badge variant="secondary" className="bg-amber-500/10 text-amber-500">
-                                            Paid
-                                          </Badge>
-                                        )}
-                                      </div>
-                                    </div>
-                                    {resource.url && (
-                                      <a
-                                        href={resource.url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="shrink-0 inline-flex items-center text-primary hover:text-primary/80 transition-colors"
-                                      >
-                                        <span className="mr-1">Open</span>
-                                        <ExternalLink className="h-4 w-4" />
-                                      </a>
-                                    )}
-                                  </div>
-                                </Card>
-                              ))}
-                            </TabsContent>
-
-                            <TabsContent value="projects" className="mt-4 space-y-4">
-                              {stage.projects.map((project, i) => (
-                                <Card key={i} className="p-4">
-                                  <h4 className="text-lg font-semibold mb-2">{project.name}</h4>
-                                  <p className="text-muted-foreground mb-4">{project.description}</p>
-                                  {project.steps && (
-                                    <div className="space-y-2">
-                                      <h5 className="font-medium">Implementation Steps:</h5>
-                                      <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1">
-                                        {project.steps.map((step, j) => (
-                                          <li key={j}>{step}</li>
-                                        ))}
-                                      </ol>
-                                    </div>
-                                  )}
-                                </Card>
-                              ))}
-                            </TabsContent>
-                          </Tabs>
-                        </Card>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </motion.div>
-                ))}
-              </Accordion>
+              <div className="mb-6 p-4 bg-muted/50 rounded-full inline-block">
+                <Lightbulb className="h-8 w-8 text-primary/70" />
+              </div>
+              <h3 className="text-xl md:text-2xl font-medium mb-3">Ready to start your learning journey?</h3>
+              <p className="text-muted-foreground mb-6">
+                Enter any topic above to generate a comprehensive learning roadmap tailored just for you. 
+                From beginner to expert, we'll break it down into manageable steps.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm max-w-2xl mx-auto">
+                <div className="flex flex-col items-center p-4 border rounded-lg bg-card/50">
+                  <BarChart4 className="h-6 w-6 text-primary mb-2" />
+                  <h4 className="font-medium">Structured Learning Path</h4>
+                </div>
+                <div className="flex flex-col items-center p-4 border rounded-lg bg-card/50">
+                  <BookOpen className="h-6 w-6 text-primary mb-2" />
+                  <h4 className="font-medium">Curated Resources</h4>
+                </div>
+                <div className="flex flex-col items-center p-4 border rounded-lg bg-card/50">
+                  <Terminal className="h-6 w-6 text-primary mb-2" />
+                  <h4 className="font-medium">Hands-on Projects</h4>
+                </div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

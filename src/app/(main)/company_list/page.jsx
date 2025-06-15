@@ -1,38 +1,40 @@
 "use client";
-import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { useState } from 'react';
+import { useState } from "react";
 
 const companies = [
   { id: 1, name: "ACCENTURE", logo: "/companies_Logo/accenture.png" },
-  { id: 2, name: "AMAZON", logo: "/companies_Logo/amazon3.jpg" },
+  { id: 2, name: "AMAZON", logo: "/companies_Logo/amazon.png" },
   { id: 3, name: "CAPGEMINI", logo: "/companies_Logo/Capgemini.png" },
-  { id: 4, name: "COGNIZANT", logo: "/cognizant2.png" },
-  { id: 5, name: "DELOITTE", logo: "/companies_Logo/deloitte2.png" },
+  { id: 4, name: "COGNIZANT", logo: "/companies_Logo/cognizant.png" },
+  { id: 5, name: "DELOITTE", logo: "/companies_Logo/deloitte.png" },
   { id: 6, name: "GOOGLE", logo: "/companies_Logo/google.png" },
-  { id: 7, name: "HCL", logo: "/hcl.png" },
+  { id: 7, name: "HCL", logo: "/companies_Logo/HCL.png" },
   { id: 8, name: "IBM", logo: "/companies_Logo/ibm.png" },
   { id: 9, name: "INFOSYS", logo: "/companies_Logo/infosys.png" },
-  { id: 10, name: "LTI MINDTREE", logo: "/ltimindtree.png" },
+  { id: 10, name: "LTI MINDTREE", logo: "/companies_Logo/lti-mind.png" },
   { id: 11, name: "MICROSOFT", logo: "/companies_Logo/microsoft.png" },
-  { id: 12, name: "TECH MAHINDRA", logo: "/companies_Logo/tech-ahindra.png" },
+  { id: 12, name: "TECH MAHINDRA", logo: "/companies_Logo/tech-mahindra.png" },
   { id: 13, name: "TCS", logo: "/companies_Logo/tcs.png" },
-  { id: 14, name: "WIPRO", logo: "/companies_Logo/wiro.png" },
-  { id: 15, name: "PAYPAL", logo: "/companies_Logo/paypala.png" },
-  { id: 16, name: "GOLDMAN SACHS", logo: "/companies_Logo/wiro.png" },
+  { id: 14, name: "WIPRO", logo: "/companies_Logo/wipro.png" },
+  { id: 15, name: "PAYPAL", logo: "/companies_Logo/Paypal-02.png" },
+  { id: 16, name: "GOLDMAN SACHS", logo: "/companies_Logo/goldman.png" },
 ].sort((a, b) => a.name.localeCompare(b.name));
 
 export default function CompanyList() {
   const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   const handleCompanyClick = (companyName) => {
-    router.push(`company_list/${companyName.toLowerCase().replace(/\s+/g, '-')}`);
+    router.push(
+      `company_list/${companyName.toLowerCase().replace(/\s+/g, "-")}`
+    );
   };
 
-  const filteredCompanies = companies.filter(company =>
+  const filteredCompanies = companies.filter((company) =>
     company.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -64,16 +66,14 @@ export default function CompanyList() {
               whileTap={{ scale: 0.98 }}
               onClick={() => handleCompanyClick(company.name)}
             >
-              <Card
-                className="p-6 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-900 to-black border-gray-800 hover:border-gray-500 border-2 hover:shadow-lg hover:shadow-gray-800/20"
-              >
+              <Card className="p-6 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-900 to-black border-gray-800 hover:border-gray-500 border-2 hover:shadow-lg hover:shadow-gray-800/20">
                 <div className="flex flex-col items-center justify-center min-h-[200px]">
                   <div className="w-32 h-32 relative mb-4">
                     <Image
                       src={company.logo}
                       alt={`${company.name} logo`}
                       fill
-                      style={{ objectFit: 'contain' }}
+                      style={{ objectFit: "contain" }}
                       priority
                     />
                   </div>
