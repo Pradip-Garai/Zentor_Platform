@@ -10,7 +10,7 @@ const HeroSection = () => {  return (
             <h1 className='bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-4xl sm:text-5xl font-extrabold tracking-tighter text-transparent bg-clip-text pr-2 md:text-6xl lg:text-7xl xl:text-8xl'>
               Built for Dreamers 
             </h1>
-            <h1 className='bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-3xl sm:text-5xl font-extrabold tracking-tighter text-transparent bg-clip-text pb-2 pr-2 md:text-6xl lg:text-7xl xl:text-8xl'>
+            <h1 className='bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-3xl sm:text-5xl font-extrabold tracking-tighter text-transparent bg-clip-text pb-4 pr-2 md:text-6xl lg:text-7xl xl:text-8xl'>
                  Designed For Achievers
             </h1>
             <div className='text-gray-500 dark:text-gray-400 text-lg max-w-3xl mx-auto'>
