@@ -5,6 +5,8 @@ import Header from "@/components/header";
 import { ThemeProvider } from "next-themes";
 import { neobrutalism } from "@clerk/themes";
 import { DotBackground } from "@/components/ui/DotBackground";
+import Image from "next/image";
+import Link from "next/link";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,7 +57,7 @@ export default function RootLayout({ children }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-8">
                   <div className="space-y-4">
                     <div className="flex items-center -mt-3"> 
-                      <img src="/zentor2.svg" alt="Zentor Logo" className="h-25 w-25 -mb-8 mr-2" />
+                      <Image src="/zentor2.svg" alt="Zentor Logo" width={100} height={100} className="h-25 w-25 -mb-8 mr-2" />
                     </div>
                     <p className="text-sm text-gray-300">
                       A calm and focused guide on your journey to success. We help you navigate the complex world of tech learning and career growth.
@@ -65,17 +67,17 @@ export default function RootLayout({ children }) {
                   <div className="space-y-4">
                     <h3 className="font-semibold text-md text-white">Resources</h3>
                     <ul className="space-y-2">
-                      <li><a href="/roadmap" className="text-sm text-gray-400 hover:text-primary transition-colors">Learning Roadmaps</a></li>
-                      <li><a href="/resource" className="text-sm text-gray-400 hover:text-primary transition-colors">Free Resources</a></li>
-                      <li><a href="/domain" className="text-sm text-gray-400 hover:text-primary transition-colors">Tech Domains</a></li>
-                      <li><a href="/company_list" className="text-sm text-gray-400 hover:text-primary transition-colors">Companies</a></li>
+                      <li><Link href="/roadmap" className="text-sm text-gray-400 hover:text-primary transition-colors">Learning Roadmaps</Link></li>
+                      <li><Link href="/resource" className="text-sm text-gray-400 hover:text-primary transition-colors">Free Resources</Link></li>
+                      <li><Link href="/domain" className="text-sm text-gray-400 hover:text-primary transition-colors">Tech Domains</Link></li>
+                      <li><Link href="/company_list" className="text-sm text-gray-400 hover:text-primary transition-colors">Companies</Link></li>
                     </ul>
                   </div>
 
                   <div className="space-y-4">
                     <h3 className="font-semibold text-md text-white">Community</h3>
                     <ul className="space-y-2">
-                      <li><a href="/contact" className="text-sm text-gray-400 hover:text-primary transition-colors">Contact Us</a></li>
+                      <li><Link href="/contact" className="text-sm text-gray-400 hover:text-primary transition-colors">Contact Us</Link></li>
                       <li><a href="#" className="text-sm text-gray-400 hover:text-primary transition-colors">Discord Server</a></li>
                       <li><a href="#" className="text-sm text-gray-400 hover:text-primary transition-colors">GitHub</a></li>
                       <li><a href="#" className="text-sm text-gray-400 hover:text-primary transition-colors">Feedback</a></li>
