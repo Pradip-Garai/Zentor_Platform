@@ -47,10 +47,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.hcltech.com/careers",
@@ -96,10 +92,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.paypal.com/careers",
@@ -143,10 +135,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -196,10 +184,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://careers.microsoft.com",
@@ -246,10 +230,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.ltimindtree.com/careers",
@@ -293,10 +273,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -346,10 +322,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://careers.wipro.com",
@@ -395,10 +367,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -447,10 +415,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www2.deloitte.com/careers",
@@ -495,10 +459,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -547,10 +507,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.amazon.jobs",
@@ -594,10 +550,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -646,10 +598,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.infosys.com/careers/",
@@ -693,10 +641,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -745,10 +689,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.ltimindtree.com/careers/",
@@ -792,10 +732,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
@@ -845,10 +781,6 @@ const companyDetails = {
         title: "PREVIOUS YEARS QUESTION",
         content: ["Coming Soon..."],
       },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
-        content: ["Coming Soon..."],
-      },
       portal: {
         title: "CAREER PORTAL",
         link: "https://www.ibm.com/careers",
@@ -893,10 +825,6 @@ const companyDetails = {
       },
       questions: {
         title: "PREVIOUS YEARS QUESTION",
-        content: ["Coming Soon..."],
-      },
-      experience: {
-        title: "INTERVIEW EXPERIENCE",
         content: ["Coming Soon..."],
       },
       portal: {
