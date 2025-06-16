@@ -4,8 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { DotBackground } from '@/components/ui/DotBackground';
-import { Search, Building2, BookOpen, FileEdit, Target, Layers } from 'lucide-react';
-import { Command, CommandInput } from "@/components/ui/command";
 
 const ResourceArenaPage = () => {
   const [searchQuery, setSearchQuery] = useState("");

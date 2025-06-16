@@ -891,7 +891,7 @@ export default function CompanyPage() {  const params = useParams();
         <div className="text-center p-8">
           <h1 className="text-3xl font-bold text-white mb-4">Company Not Found</h1>
           <p className="text-gray-400 mb-8">We couldn't find the company you're looking for.</p>
-          <Link href="/company_list">
+          <Link href="/resource-arena/explore-companies-tech/company-profiles">
             <motion.button
               className="inline-flex items-center text-blue-400 hover:text-blue-300 transition-colors text-lg"
               whileHover={{ x: -4 }}
@@ -928,7 +928,7 @@ export default function CompanyPage() {  const params = useParams();
       <div className="sticky top-0 z-10 w-full bg-background px-4 py-4 md:py-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center mb-4">
-            <Link href="/company_list">
+            <Link href="/resource-arena/explore-companies-tech/company-profiles">
               <motion.button
                 className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base group"
                 whileHover={{ x: -4 }}
@@ -976,7 +976,7 @@ export default function CompanyPage() {  const params = useParams();
             <div className="flex lg:flex-col ite gap-2 min-w-max lg:min-w-0">                
               {sidebarItems.map((item) => (
                 item.id === "prep" ? (
-                  <Link href={`/company_list/accenture/preparation`} key={item.id}>
+                  <Link href="/resource-arena/interview-placement-prep" key={item.id}>
                     <motion.button
                       className={`w-full px-4 py-2.5 md:py-3 rounded-lg transition-all whitespace-nowrap text-sm md:text-base 
                         ${activeSection === item.id 
@@ -1079,7 +1079,7 @@ export default function CompanyPage() {  const params = useParams();
                     </h2>
 
                     {activeSection === "prep" ? (
-                      <Link href={`/preparation/${companyId}`}>
+                      <Link href="/resource-arena/interview-placement-prep">
                         <motion.button
                           className="inline-flex items-center justify-center w-full px-6 py-3 text-base font-medium text-white bg-blue-600 rounded-lg shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
                           whileHover={{ scale: 1.02 }}

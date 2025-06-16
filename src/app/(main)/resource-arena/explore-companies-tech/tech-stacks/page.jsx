@@ -14,7 +14,7 @@ const domainData = [
 			"Explore Machine Learning, Deep Learning, Neural Networks, Computer Vision, and Natural Language Processing",
 		icon: Brain,
 		gradient: "from-purple-600 to-indigo-600",
-		link: "/domain/aiml",
+		link: "tech-stacks/aiml",
 	},
 	{
 		title: "MERN Stack",

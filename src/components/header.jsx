@@ -43,8 +43,8 @@ const Header = () => {
     }, []);
 
     const navigationItems = [
-        { label: 'Roadmap', href: '/roadmap' },
-        { label: 'Resources', href: '/resource' },
+        { label: 'Home', href: '/' },
+        { label: 'Resource Arena', href: '/resource-arena' },
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Contact', href: '/contact' }
     ];

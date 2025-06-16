@@ -30,7 +30,7 @@ export default function CompanyList() {
 
   const handleCompanyClick = (companyName) => {
     router.push(
-      `company_list/${companyName.toLowerCase().replace(/\s+/g, "-")}`
+      `/resource-arena/explore-companies-tech/company-profiles/${companyName.toLowerCase().replace(/\s+/g, "-")}`
     );
   };
 
