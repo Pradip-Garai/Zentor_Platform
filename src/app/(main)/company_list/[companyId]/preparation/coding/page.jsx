@@ -12,42 +12,125 @@ const tabs = [
 
 const videos = [
   {
-    id: "dsa1",
-    title: "DSA Basics",
-    duration: "2 hours",
+    id: "dsa1withcpp",
+    title: "DSA With C++",
+    duration: "180 Days",
     type: "Tutorial",
     category: "DSA",
     url: "https://www.youtube.com/watch?v=dsa_basics",
-    img: "/Course/image.png",
+    img: "/Course/C++_Coder_Army_DSA.png",
   },
   {
-    id: "cpp1",
-    title: "C++ Fundamentals",
+    id: "py1",
+    title: "Python for Beginners",
     duration: "1.5 hours",
     type: "Tutorial",
-    category: "C++",
+    category: "Python",
     url: "https://www.youtube.com/watch?v=cpp_fundamentals",
-    img: "/Course/image2.png",
+    img: "/Course/Python_PW.png",
   },
   {
     id: "java1",
-    title: "Java for Beginners",
+    title: "Core Java",
     duration: "3 hours",
     type: "Tutorial",
     category: "Java",
     url: "https://www.youtube.com/watch?v=java_beginners",
-    img: "/Course/image.png",
+    img: "/Course/CORE_JAVA.png",
   },
   {
-    id: "python1",
-    title: "Python Crash Course",
+    id: "sql1",
+    title: "SQL Crash Course",
     duration: "2 hours",
     type: "Tutorial",
-    category: "Python",
+    category: "SQL",
     url: "https://www.youtube.com/watch?v=python_crash_course",
-    img: "/Course/image2.png",
+    img: "/Course/SQL_1.png",
   },
+  {
+    id: "dsa2withjava",
+    title: "DSA With JAVA",
+    duration: "180 Days",
+    type: "Tutorial",
+    category: "DSA",
+    url: "https://www.youtube.com/watch?v=dsa_basics",
+    img: "/Course/Java_PW_DSA.png",
+  },
+  {
+    id: "py2",
+    title: "Python Crash Course",
+    duration: "1.5 hours",
+    type: "Tutorial",
+    category: "Python",
+    url: "https://www.youtube.com/watch?v=cpp_fundamentals",
+    img: "/Course/Python_CodeWithHarry.png",
+  },
+  {
+    id: "java2",
+    title: "OOPS in Java",
+    duration: "3 hours",
+    type: "Tutorial",
+    category: "Java",
+    url: "https://www.youtube.com/watch?v=java_beginners",
+    img: "/Course/OOPS_IN _JAVA.png",
+  },
+  {
+    id: "cprogramming1",
+    title: "C Programming for Beginners",
+    duration: "2 hours",
+    type: "Tutorial",
+    category: "C",
+    url: "https://www.youtube.com/watch?v=python_crash_course",
+    img: "/Course/C_ApnaCollage.png",
+  },
+  {
+    id: "cprogramming2",
+    title: "C Programming Crash Course",
+    duration: "180 Days",
+    type: "Tutorial",
+    category: "C",
+    url: "https://www.youtube.com/watch?v=dsa_basics",
+    img: "/Course/C_PW.png",
+  },
+  {
+    id: "cprogramming3",
+    title: "C Programming",
+    duration: "180 Days",
+    type: "Tutorial",
+    category: "C",
+    url: "https://www.youtube.com/watch?v=dsa_basics",
+    img: "/Course/C_CodewithHarrt.png",
+  },
+  {
+    id: "py3",
+    title: "Python Tutorial ",
+    duration: "180 Days",
+    type: "Tutorial",
+    category: "Python",
+    url: "https://www.youtube.com/watch?v=dsa_basics",
+    img: "/Course/Python_apna_collage.png",
+  },
+  {
+    id: "sql2",
+    title: "SQL Full Course",
+    duration: "2 hours",
+    type: "Tutorial",
+    category: "SQL",
+    url: "https://www.youtube.com/watch?v=python_crash_course",
+    img: "/Course/SQL_2.png",
+  },
+   {
+    id: "sql3",
+    title: "Complete SQL Course",
+    duration: "2 hours",
+    type: "Tutorial",
+    category: "SQL",
+    url: "https://www.youtube.com/watch?v=python_crash_course",
+    img: "/Course/SQL_Apna_Collage.png",
+  },
+  
 ];
+
 
 export default function CodingPage() {
   const [activeTab, setActiveTab] = useState("youtube");
@@ -164,6 +247,8 @@ export default function CodingPage() {
               <SelectItem value="C++">C++</SelectItem>
               <SelectItem value="Java">Java</SelectItem>
               <SelectItem value="Python">Python</SelectItem>
+              <SelectItem value="C">C</SelectItem>
+              <SelectItem value="SQL">SQL</SelectItem>
             </SelectContent>
           </Select>
         </div>

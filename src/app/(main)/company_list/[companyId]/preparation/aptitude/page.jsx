@@ -184,7 +184,7 @@ export default function AptitudePage() {
           <p className="text-gray-400">Your one-stop hub for learning and improving with the best resources.</p>
         </div>
 
-        <div className="flex space-x-2 bg-[#0A1625] p-1 rounded-lg">
+        <div className="flex space-x-2 bg-[#0A1625]  p-1 rounded-lg">
           {tabs.map((tab) => (
             <button
               key={tab.id}
