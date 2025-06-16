@@ -91,7 +91,7 @@ export default function RootLayout({ children }) {
                       <input 
                         type="email" 
                         placeholder="Enter your email" 
-                        className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md w-full bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-200/40 rounded-md w-full bg-transparent focus:outline-none focus:ring-2 focus:ring-primary/30"
                       />
                       <button className="bg-primary hover:bg-primary/90 text-black font-medium px-4 py-2 rounded-md text-sm">
                         Subscribe
@@ -100,7 +100,7 @@ export default function RootLayout({ children }) {
                   </div>
                 </div>
 
-                <div className="text-center pt-6 border-t border-gray-700">
+                <div className="text-center pt-6 border-t border-gray-200/20">
                   <p className="text-sm text-gray-300">
                     © {new Date().getFullYear()} Zentor. Made with ❤️ by the Zentor Team. All rights reserved.
                   </p>

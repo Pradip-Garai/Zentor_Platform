@@ -1,29 +1,26 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    reactStrictMode: true,
-    transpilePackages: ['@clerk/nextjs'],
     images: {
         remotePatterns: [
             {
                 protocol: 'https',
                 hostname: 'avatars.githubusercontent.com',
                 port: '',
-                pathname: '/',
+                pathname: '/**',
             },
             {
                 protocol: 'https',
                 hostname: 'images.unsplash.com',
                 port: '',
-                pathname: '/',
+                pathname: '/**',
             },
             {
                 protocol: 'https',
-                hostname: 'clerk.com',
+                hostname: 'media.licdn.com',
                 port: '',
-                pathname: '/',
+                pathname: '/dms/image/v2/**',
             },
         ],
     }
 };
-
 export default nextConfig;

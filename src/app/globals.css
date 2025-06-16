@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -111,7 +112,6 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
 }
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -120,6 +120,7 @@
     @apply bg-background text-foreground;
   }
 }
+
 
 .grid-background{
   position: fixed;
@@ -154,15 +155,34 @@
   );
 }
 
-html {
-  scrollbar-gutter: stable;
+
+.hero-image-wrapper {
+  perspective: 1000px;
+  overflow: visible;
 }
 
-@import "tailwindcss";
- 
+.hero-image {
+  transform: rotateX(15deg) scale(0.9);
+  transition: all 0.5s ease-out;
+  will-change: transform;
+  /* transform-origin: center bottom; */
+  /* box-shadow: 0 30px 60px rgba(0,0,0,0.4); */
+}
+
+.hero-image.scrolled {
+  transform: rotateX(0deg) scale(0.9) translateY(40px);
+  /* box-shadow: 0 10px 30px rgba(0,0,0,0.2); */
+}
+
 @theme inline {
-  --shadow-input:
-    0px 2px 3px -1px rgba(0, 0, 0, 0.1),
-    0px 1px 0px 0px rgba(25, 28, 33, 0.02),
-    0px 0px 0px 1px rgba(25, 28, 33, 0.08);
+  --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
+
+  @keyframes scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-50%));
+    }
+  }
 }
