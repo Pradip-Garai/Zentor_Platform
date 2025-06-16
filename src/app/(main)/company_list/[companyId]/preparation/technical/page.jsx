@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Select, SelectItem, SelectTrigger, SelectContent } from "@/components/ui/select";
+import Link from "next/link";
 
 const tabs = [
   { id: "youtube", label: "YouTube Resources" },
@@ -107,6 +108,27 @@ export default function CSFundamentalsPage() {
   return (
     <div className="min-h-screen bg-black text-white p-8">
       <div className="max-w-5xl mx-auto">
+        <div className="mb-8">
+          <Link href="../preparation">
+            <button className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base">
+              <svg
+                className="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              Back to Preparation Page
+            </button>
+          </Link>
+        </div>
+
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold mb-4">Computer Science Fundamentals</h1>
           <p className="text-gray-400">Your one-stop hub for learning and improving with the best resources.</p>
