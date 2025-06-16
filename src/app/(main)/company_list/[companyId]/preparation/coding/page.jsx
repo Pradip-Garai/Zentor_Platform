@@ -77,7 +77,7 @@ const videos = [
   {
     id: "cprogramming1",
     title: "C Programming for Beginners",
-    duration: "2 hours",
+    duration: "10 Hours +",
     type: "Tutorial",
     category: "C",
     url: "https://www.youtube.com/watch?v=python_crash_course",
@@ -86,7 +86,7 @@ const videos = [
   {
     id: "cprogramming2",
     title: "C Programming Crash Course",
-    duration: "180 Days",
+    duration: "12 Videos",
     type: "Tutorial",
     category: "C",
     url: "https://www.youtube.com/watch?v=dsa_basics",
@@ -95,7 +95,7 @@ const videos = [
   {
     id: "cprogramming3",
     title: "C Programming",
-    duration: "180 Days",
+    duration: "10 Hours +",
     type: "Tutorial",
     category: "C",
     url: "https://www.youtube.com/watch?v=dsa_basics",
