@@ -188,15 +188,8 @@ export default function CodingPage() {
         <img
           src={video.img}
           alt={video.title}
-          className="w-full aspect-video object-cover transition-transform group-hover:scale-105 duration-300"
+          className="w-full aspect-video object-cover transition-transform duration-300"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-          <div className="rounded-full bg-blue-900 p-3 transform scale-0 group-hover:scale-100 transition-transform duration-300">
-            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </div>
-        </div>
         <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full">
           {video.category}
         </div>
