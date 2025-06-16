@@ -131,7 +131,7 @@ export default function Home() {
               <br />
               Sign up today and take the first step towards your dream job!
             </p>
-            <Link href="/dashboard" passHref>
+            <Link href="/resource-arena" passHref>
               <Button
                 size="lg"
                 variant="secondary"
