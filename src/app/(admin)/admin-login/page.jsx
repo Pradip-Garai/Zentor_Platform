@@ -9,7 +9,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
-const ADMIN_EMAIL = "zentor@gmail.com"; // Fixed the typo (was .comm)
+const ADMIN_EMAIL = "zentor2026@gmail.com"; // Fixed the typo (was .comm)
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
