@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 
 // For development purposes, we're using hardcoded values if env vars are not available
 // In production, always use environment variables
@@ -42,6 +43,7 @@ try {
 // Initialize services with error handling
 export let auth;
 export let db;
+export let storage;
 
 try {
   auth = getAuth(app);
@@ -57,4 +59,12 @@ try {
 } catch (error) {
   console.error("Firestore initialization error:", error);
   db = null;
+}
+
+try {
+  storage = getStorage(app);
+  console.log("Firebase Storage initialized");
+} catch (error) {
+  console.error("Firebase Storage initialization error:", error);
+  storage = null;
 }

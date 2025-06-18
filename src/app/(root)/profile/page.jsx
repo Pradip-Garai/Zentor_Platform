@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { doc, getDoc } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
@@ -13,7 +13,7 @@ import { ProfileImage } from '@/components/ui/profile-image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { AlertCircle, Check, Camera, Lock, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Check, Lock, Eye, EyeOff } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import Link from 'next/link';
 
@@ -38,16 +38,9 @@ export default function ProfilePage() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState('');
-  const [passwordSuccess, setPasswordSuccess] = useState('');
+  const [passwordError, setPasswordError] = useState('');  const [passwordSuccess, setPasswordSuccess] = useState('');
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
-  
-  // File upload states
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState('');
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -116,97 +109,51 @@ export default function ProfilePage() {
       setSaving(false);
     }
   };
-
   const handlePasswordUpdate = async (e) => {
     e.preventDefault();
     setPasswordError('');
     setPasswordSuccess('');
+    setChangingPassword(true);
 
     if (newPassword !== confirmPassword) {
       setPasswordError("Passwords do not match");
+      setChangingPassword(false);
+      return;
+    }
+    
+    if (newPassword.length < 6) {
+      setPasswordError("Password must be at least 6 characters long");
+      setChangingPassword(false);
       return;
     }
 
     try {
-      const userDoc = doc(db, "users", user.uid);
-      await updatePassword(auth.currentUser, newPassword);
-      
-      setPasswordSuccess("Password updated successfully");
-      
-      // Optionally, log the user out after password change
-      // await auth.signOut();
-      // router.push('/auth/signin');
+      if (auth.currentUser) {
+        await updatePassword(auth.currentUser, newPassword);
+        
+        setPasswordSuccess("Password updated successfully");
+        setNewPassword('');
+        setConfirmPassword('');
+        
+        // Close dialog after successful update with a small delay
+        setTimeout(() => {
+          setPasswordDialogOpen(false);
+        }, 2000);
+      } else {
+        throw new Error("You need to be logged in to change your password");
+      }
     } catch (error) {
       console.error("Error updating password:", error);
-      setPasswordError("Failed to update password. Please try again.");
-    }
-  };
-
-  // Function to handle profile image clicks
-  const handleProfileImageClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
-  };
-
-  // Function to handle file selection
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    
-    // Validate file type
-    if (!file.type.includes('image')) {
-      setError('Please select a valid image file');
-      return;
-    }
-    
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Image size should be less than 5MB');
-      return;
-    }
-    
-    setImageFile(file);
-    
-    // Create preview
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setImagePreview(e.target.result);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  // Function to upload profile image
-  const handleImageUpload = async () => {
-    if (!imageFile) return;
-    
-    setUploadingImage(true);
-    setError('');
-    setSuccess('');
-    
-    try {
-      // Here you would upload the image to your storage service
-      // For example Firebase Storage, and get the URL
       
-      // For now, let's use the preview as a placeholder
-      const uploadedImageUrl = imagePreview;
-      
-      // Update profile with new image URL
-      await updateUserProfile({
-        photoURL: uploadedImageUrl
-      });
-      
-      setPhotoURL(uploadedImageUrl);
-      setSuccess('Profile picture updated successfully');
-      setImageFile(null);
-      setImagePreview('');
-    } catch (error) {
-      console.error('Error uploading profile image:', error);
-      setError('Failed to update profile picture. Please try again.');
+      // Handle specific error codes
+      if (error.code === 'auth/requires-recent-login') {
+        setPasswordError("For security reasons, please log out and log back in before changing your password");
+      } else {
+        setPasswordError("Failed to update password. Please try again.");
+      }
     } finally {
-      setUploadingImage(false);
-    }
-  };
+      setChangingPassword(false);
+    }  };
 
   // Generate avatar from name if no photo URL
   const generateAvatarUrl = (name) => {
@@ -225,13 +172,18 @@ export default function ProfilePage() {
       .toUpperCase()
       .substring(0, 2);
   };
-
   if (loading) {
     return (
       <div className="flex min-h-[80vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-2">
-          <div className="h-16 w-16 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-          <p className="text-lg font-medium">Loading profile...</p>
+        <div className="flex flex-col items-center gap-4">
+          <div className="relative h-16 w-16">
+            <div className="absolute inset-0 h-16 w-16 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+            <div className="absolute inset-0 h-16 w-16 animate-pulse opacity-50 rounded-full border-4 border-primary/30"></div>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-medium animate-pulse">Loading your profile...</p>
+            <p className="text-sm text-muted-foreground mt-1">Please wait a moment</p>
+          </div>
         </div>
       </div>
     );
@@ -258,41 +210,20 @@ export default function ProfilePage() {
         
         <TabsContent value="profile" className="space-y-6">
           {/* Profile Overview Card */}
-          <Card className="overflow-hidden border-none shadow-md">
-            <div className="relative -mt-7 h-32 bg-gradient-to-r from-primary/20 via-primary/10 to-background">
+          <Card className="overflow-hidden border-none shadow-md">            <div className="relative -mt-7 h-32 bg-gradient-to-r from-primary/20 via-primary/10 to-background">
               <div className="absolute -bottom-16 left-8">
-                <div className="ring-4 ring-background rounded-full relative group cursor-pointer" onClick={handleProfileImageClick}>
-                  {imagePreview ? (
-                    <div className="h-32 w-32 rounded-full overflow-hidden">
-                      <img 
-                        src={imagePreview} 
-                        alt="Preview" 
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <ProfileImage 
-                      user={{
-                        displayName,
-                        photoURL,
-                        email,
-                        phoneNumber,
-                        uid: user?.uid
-                      }} 
-                      size="2xl"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="w-8 h-8 text-white" />
-                  </div>
+                <div className="ring-4 ring-background rounded-full">
+                  <ProfileImage 
+                    user={{
+                      displayName,
+                      photoURL,
+                      email,
+                      phoneNumber,
+                      uid: user?.uid
+                    }} 
+                    size="2xl"
+                  />
                 </div>
-                <input 
-                  type="file" 
-                  ref={fileInputRef} 
-                  className="hidden" 
-                  accept="image/*" 
-                  onChange={handleFileChange}
-                />
               </div>
             </div>
             <CardHeader className="pt-20 pb-4">
@@ -307,32 +238,8 @@ export default function ProfilePage() {
                         <span>{phoneNumber}</span>
                       </>
                     )}
-                  </CardDescription>
-                </div>
+                  </CardDescription>                </div>
               </div>
-              
-              {/* Image upload controls */}
-              {imageFile && (
-                <div className="mt-4 flex items-center gap-3">
-                  <Button 
-                    size="sm" 
-                    onClick={handleImageUpload} 
-                    disabled={uploadingImage}
-                  >
-                    {uploadingImage ? 'Updating...' : 'Update Profile Picture'}
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={() => {
-                      setImageFile(null);
-                      setImagePreview('');
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              )}
             </CardHeader>
           </Card>
 
@@ -390,18 +297,34 @@ export default function ProfilePage() {
                     </div>
                     <p className="text-xs text-muted-foreground">Email address cannot be changed</p>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="photoURL" className="text-sm font-medium">Avatar URL (optional)</Label>
-                    <Input 
-                      id="photoURL" 
-                      value={photoURL} 
-                      onChange={(e) => setPhotoURL(e.target.value)} 
-                      placeholder="https://example.com/your-photo.jpg" 
-                      className="focus-visible:ring-primary"
-                    />
+                    <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+                      <Button 
+                        type="button"
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setPasswordDialogOpen(true)}
+                        className="flex items-center text-primary hover:text-primary/80"
+                      >
+                        <Lock className="h-4 w-4 mr-1" />
+                        Change Password
+                      </Button>
+                    </div>
+                    <div className="relative">
+                      <Input 
+                        id="password" 
+                        type="password" 
+                        value="••••••••" 
+                        disabled 
+                        className="pr-10 bg-gray-100 dark:bg-gray-800" 
+                      />
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+                        <Lock className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      Enter a URL to an image, or leave blank to use a generated avatar
+                      Your password is securely stored and never displayed
                     </p>
                   </div>
                   
@@ -553,8 +476,7 @@ export default function ProfilePage() {
               </p>
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handlePasswordUpdate} className="space-y-4">
-            <div className="space-y-2">
+          <form onSubmit={handlePasswordUpdate} className="space-y-4">            <div className="space-y-2">
               <Label htmlFor="newPassword" className="text-sm font-medium">New Password</Label>
               <div className="relative">
                 <Input 
@@ -562,26 +484,29 @@ export default function ProfilePage() {
                   value={newPassword} 
                   onChange={(e) => setNewPassword(e.target.value)} 
                   placeholder="Enter new password" 
-                  type="password"
+                  type={showNewPassword ? "text" : "password"}
                   className="focus-visible:ring-primary"
+                  minLength={6}
+                  required
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pr-3">
                   <Button 
-                    variant="link" 
-                    className="p-0 text-muted-foreground hover:text-primary"
+                    type="button"
+                    variant="ghost" 
+                    size="sm"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-primary"
                     onClick={() => setShowNewPassword(!showNewPassword)}
                   >
                     {showNewPassword ? (
-                      <EyeOff className="h-5 w-5" />
+                      <EyeOff className="h-4 w-4" />
                     ) : (
-                      <Eye className="h-5 w-5" />
+                      <Eye className="h-4 w-4" />
                     )}
                   </Button>
                 </div>
               </div>
             </div>
-            
-            <div className="space-y-2">
+              <div className="space-y-2">
               <Label htmlFor="confirmPassword" className="text-sm font-medium">Confirm Password</Label>
               <div className="relative">
                 <Input 
@@ -589,38 +514,41 @@ export default function ProfilePage() {
                   value={confirmPassword} 
                   onChange={(e) => setConfirmPassword(e.target.value)} 
                   placeholder="Confirm new password" 
-                  type="password"
+                  type={showConfirmPassword ? "text" : "password"}
                   className="focus-visible:ring-primary"
+                  minLength={6}
+                  required
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pr-3">
                   <Button 
-                    variant="link" 
-                    className="p-0 text-muted-foreground hover:text-primary"
+                    type="button"
+                    variant="ghost" 
+                    size="sm"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-primary"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   >
                     {showConfirmPassword ? (
-                      <EyeOff className="h-5 w-5" />
+                      <EyeOff className="h-4 w-4" />
                     ) : (
-                      <Eye className="h-5 w-5" />
+                      <Eye className="h-4 w-4" />
                     )}
                   </Button>
                 </div>
               </div>
             </div>
 
-            <DialogFooter className="flex flex-col sm:flex-row-reverse gap-4">
-              <Button 
+            <DialogFooter className="flex flex-col sm:flex-row-reverse gap-4">              <Button 
                 type="submit" 
-                disabled={saving}
+                disabled={changingPassword}
                 className="w-full sm:w-auto"
               >
-                {saving ? (
+                {changingPassword ? (
                   <>
                     <svg className="animate-spin -ml-1 mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Saving...
+                    Updating...
                   </>
                 ) : (
                   'Update Password'
@@ -635,8 +563,8 @@ export default function ProfilePage() {
                 Cancel
               </Button>
             </DialogFooter>
-          </form>
-        </DialogContent>
+          </form>        
+          </DialogContent>
       </Dialog>
     </div>
   );

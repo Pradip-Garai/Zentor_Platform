@@ -24,7 +24,7 @@ export default function SignIn() {
 
     try {
       await login(email, password);
-      router.push('/dashboard');
+      router.push('/resource-arena');
     } catch (error) {
       console.error('Error signing in:', error);
       setError('Failed to sign in. Please check your credentials.');
