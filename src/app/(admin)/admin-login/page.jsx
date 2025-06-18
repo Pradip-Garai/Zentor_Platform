@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { auth, db } from "@/lib/firebase";
 
-const ADMIN_EMAIL = "zentor2026@gmail.comm"; // Change to your real admin email
+const ADMIN_EMAIL = "zentor2026@gmail.com"; // Fixed the typo (was .comm)
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -19,42 +18,48 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleAdminLogin = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-    if (email.trim().toLowerCase() !== ADMIN_EMAIL) {
+    
+    // Check if the email is the admin email
+    if (email.trim().toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
       setError("Access denied. Only admin can login here.");
       setLoading(false);
       return;
     }
+    
     try {
       await login(email, password);
-      router.push("/admin-dashboard");
+      const callbackUrl = searchParams.get('callbackUrl') || '/admin-dashboard';
+      router.push(callbackUrl);
     } catch (err) {
+      console.error("Admin login error:", err);
       setError("Invalid credentials or not authorized as admin.");
     } finally {
       setLoading(false);
     }
   };
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black">
-      <Card className="w-full max-w-md border border-gray-800 bg-background/80 shadow-xl">
-        <CardHeader>
-          <CardTitle className="text-center text-2xl font-bold text-white">Admin Login</CardTitle>
+    <div className="flex min-h-screen -mt-10 items-center justify-center bg-gradient-to-br from-black to-gray-900 p-4">
+      <Card className="w-full max-w-md border border-red-800/50 bg-background/60 backdrop-blur-sm shadow-2xl">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold text-white mb-2">
+            Admin Login
+          </CardTitle>
+          <p className="text-red-400 text-sm">Restricted Area - Authorized Personnel Only</p>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           {error && (
-            <Alert variant="destructive" className="mb-4">
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+            <Alert variant="destructive" className="border-red-500/50 bg-red-900/20">
+              <AlertTitle className="text-red-400">Access Denied</AlertTitle>
+              <AlertDescription className="text-red-300">{error}</AlertDescription>
             </Alert>
-          )}
-          <form className="space-y-6" onSubmit={handleAdminLogin}>
+          )}<form className="space-y-6" onSubmit={handleAdminLogin}>
             <div>
-              <Label htmlFor="email">Admin Email</Label>
               <Input
                 id="email"
                 name="email"
@@ -63,12 +68,10 @@ export default function AdminLogin() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="bg-gray-800/50 mt-2"
-                placeholder="admin@zentor.com"
+                placeholder="Enter your email"
               />
             </div>
             <div>
-              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
                 name="password"
@@ -77,11 +80,10 @@ export default function AdminLogin() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="bg-gray-800/50 mt-2"
                 placeholder="Enter your password"
               />
             </div>
-            <Button type="submit" className="w-full mt-2" disabled={loading}>
+            <Button type="submit" className="w-full mt-6 bg-red-600/80 hover:bg-red-700/70 text-white" disabled={loading}>
               {loading ? "Logging in..." : "Login as Admin"}
             </Button>
           </form>

@@ -48,7 +48,7 @@ const Header = () => {
 
     return (
         <header className={cn(
-            'fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2',
+            'fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2 ',
         )}>            
         <div className='container mx-auto px-4 sm:px-6'>
                 <nav className='flex items-center justify-between'>
