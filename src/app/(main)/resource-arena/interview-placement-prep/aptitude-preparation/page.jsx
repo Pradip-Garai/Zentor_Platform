@@ -65,20 +65,31 @@ const videos = [
 
 const paidResources = [
   {
-    title: "IndiaBix Premium - Complete Aptitude Course",
-    url: "https://www.indiabix.com/premium/",
-    description: "Comprehensive aptitude training with thousands of practice questions and detailed solutions."
-  },
-  {
-    title: "TestBook - Aptitude & Reasoning",
-    url: "https://www.testbook.com/aptitude-reasoning",
-    description: "Advanced aptitude and reasoning courses designed for competitive exams and placement tests."
-  },
-  {
-    title: "GeeksforGeeks Placement Preparation",
-    url: "https://www.geeksforgeeks.org/courses/placement-100",
-    description: "Complete placement preparation package including aptitude, technical skills, and interview preparation."
-  }
+  title: "TalentSprint Digi‑PRP Aptitude Training",
+  url: "https://www.talentsprint.com/Digi-PRP.dpl",
+  description: "4‑week structured live & self‑learning program with 25k+ questions, 200+ full tests, AI‑powered assessments and personalized feedback for placement readiness."  
+},
+{
+  title: "Udemy – Quantitative Aptitude Courses",
+  url: "https://www.udemy.com/topic/aptitude/",
+  description: "Wide range of paid courses on quantitative aptitude and reasoning, with lifetime access, video lectures and certificates."
+},
+{
+  title: "Career Launcher – Aptitude Preparation",
+  url: "https://www.careerlauncher.com/",
+  description: "Premium courses for aptitude & reasoning, live classes and test series for CAT, SSC, MBA entrance and placements."
+},
+{
+  title: "Byju’s Exam Prep – Aptitude & Reasoning",
+  url: "https://byjusexamprep.com/",
+  description: "Subscription‑based platform offering structured aptitude learning paths, mock tests, live doubt‑solving sessions for competitive & placement prep."
+},
+{
+  title: "Oliveboard – Aptitude Test Series & Courses",
+  url: "https://www.oliveboard.in/courses/",
+  description: "Paid mock tests and online courses with analytics, live classes and study materials for banking, SSC, placements and govt exams."
+}
+
 ]
 
 const practiceResources = [
@@ -96,7 +107,52 @@ const practiceResources = [
     title: "Study Rankers - Aptitude Questions",
     url: "https://www.studyrankers.com/p/aptitude-questions-and-answers.html",
     description: "Well-organized aptitude questions with detailed step-by-step solutions and explanations."
-  }
+  },
+  {
+  title: "GeeksforGeeks - Aptitude Questions",
+  url: "https://www.geeksforgeeks.org/quantitative-aptitude/",
+  description: "Comprehensive aptitude questions with explanations covering quantitative, logical, and verbal reasoning."
+  },
+  {
+  title: "Freshersworld - Aptitude Questions",
+  url: "https://www.freshersworld.com/online-test/aptitude-test-questions-and-answers",
+  description: "Topic-wise aptitude tests for freshers with solutions aimed at campus placement preparation."
+  },
+  {
+  title: "Testbook - Quantitative Aptitude",
+  url: "https://testbook.com/aptitude",
+  description: "Free quizzes, topic-wise tests, and study materials for aptitude and competitive exam prep."
+ },
+ {
+  title: "Meritnotes - Aptitude Questions",
+  url: "https://www.meritnotes.com/aptitude/aptitude-questions/1-104/",
+  description: "Hundreds of categorized aptitude questions with detailed explanations for each answer."
+ },
+ {
+  title: "Career Ride - Aptitude Practice",
+  url: "https://www.careerride.com/aptitude-questions.aspx",
+  description: "Practice aptitude questions with answers and explanations categorized by various topics."
+ },
+ {
+  title: "Sanfoundry - Aptitude Questions and Answers",
+  url: "https://www.sanfoundry.com/quantitative-aptitude-questions-answers/",
+  description: "1000+ aptitude questions on different topics with detailed explanations for competitive exams."
+ },
+ {
+  title: "Lofoya - Aptitude Test Questions",
+  url: "https://www.lofoya.com/quantitative-aptitude/",
+  description: "Free aptitude mock tests with real-time ranking, timer-based questions, and solutions."
+ },
+ {
+  title: "Examveda - Aptitude MCQs",
+  url: "https://www.examveda.com/quantitative-aptitude/practice-mcq-question-on-arithmetic-ability/",
+  description: "Topic-wise multiple choice aptitude questions for SSC, Bank, and other exams with solutions."
+ },
+ {
+  title: "TCYonline - Aptitude Tests",
+  url: "https://www.tcyonline.com/tests/aptitude",
+  description: "Timed aptitude tests with performance analytics and benchmarking features for free."
+ }
 ]
 
 export default function AptitudePage() {
