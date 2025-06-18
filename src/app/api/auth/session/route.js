@@ -7,8 +7,11 @@ export async function POST(request) {
     const { token } = await request.json();
     
     if (!token) {
+      console.error('Session creation failed: No token provided');
       return NextResponse.json({ error: 'Token is required' }, { status: 400 });
     }
+
+    console.log('Creating session with token length:', token.length);
 
     // Set the auth token as an HTTP-only cookie
     cookies().set({
@@ -22,6 +25,7 @@ export async function POST(request) {
       maxAge: 60 * 60 * 24 * 7,
     });
 
+    console.log('Session created successfully');
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Session creation error:', error);
@@ -34,11 +38,18 @@ export async function POST(request) {
 
 // GET /api/auth/session - Check if user is authenticated
 export async function GET() {
-  const token = cookies().get('auth_token')?.value;
-  
-  if (!token) {
+  try {
+    const token = cookies().get('auth_token')?.value;
+    
+    if (!token) {
+      console.log('No auth token found in cookies');
+      return NextResponse.json({ authenticated: false });
+    }
+    
+    console.log('Auth token found, length:', token.length);
+    return NextResponse.json({ authenticated: true });
+  } catch (error) {
+    console.error('Session check error:', error);
     return NextResponse.json({ authenticated: false });
   }
-  
-  return NextResponse.json({ authenticated: true });
 }

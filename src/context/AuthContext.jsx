@@ -82,8 +82,7 @@ export const AuthContextProvider = ({ children }) => {
       console.error("Unexpected error in createUserDocument:", outerError);
       return null;
     }
-  };
-  useEffect(() => {
+  };  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         // Initial user object with Firebase Auth data
@@ -131,9 +130,45 @@ export const AuthContextProvider = ({ children }) => {
           console.error("Error fetching Firestore user data:", error);
         }
         
+        // Ensure auth token is set in cookie (important for page refreshes)
+        try {
+          const idToken = await user.getIdToken();
+          
+          // Check if session exists
+          const sessionResponse = await fetch('/api/auth/session', {
+            method: 'GET',
+          });
+          
+          if (!sessionResponse.ok || !(await sessionResponse.json()).authenticated) {
+            // Session doesn't exist or is invalid, create a new one
+            const createResponse = await fetch('/api/auth/session', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ token: idToken }),
+            });
+            
+            if (!createResponse.ok) {
+              console.error("Failed to create session during auth state change:", createResponse.status);
+            }
+          }
+        } catch (tokenError) {
+          console.error("Error setting auth token during auth state change:", tokenError);
+        }
+        
         setUser(userData);
       } else {
         setUser(null);
+        
+        // Clear auth cookie when user is null
+        try {
+          await fetch('/api/auth/logout', {
+            method: 'POST',
+          });
+        } catch (logoutError) {
+          console.error("Error clearing session during auth state change:", logoutError);
+        }
       }
       setLoading(false);
     });
@@ -181,19 +216,26 @@ export const AuthContextProvider = ({ children }) => {
         console.error("Error saving user to Firestore (continuing with signup):", firestoreError);
         // We'll continue the signup process even if Firestore operations fail
       }
-      
-      // Store token in cookie
+        // Store token in cookie - critical for middleware
       try {
         const idToken = await userCredential.user.getIdToken();
-        await fetch('/api/auth/session', {
+        
+        const response = await fetch('/api/auth/session', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ token: idToken }),
         });
+        
+        if (!response.ok) {
+          console.error("Failed to create session after signup:", response.status, response.statusText);
+          // Even if session creation fails, we continue with signup
+        } else {
+          console.log("Signup session created successfully");
+        }
       } catch (sessionError) {
-        console.error("Error saving session:", sessionError);
+        console.error("Error saving session after signup:", sessionError);
         // Continue even if session storage fails
       }
       
@@ -239,19 +281,27 @@ export const AuthContextProvider = ({ children }) => {
         console.error("Error updating user document (continuing with login):", firestoreError);
       }
       
-      // Get the ID token and store in cookie
+      // Get the ID token and store in cookie - this is critical for middleware
       try {
         const idToken = await userCredential.user.getIdToken();
         
-        await fetch('/api/auth/session', {
+        const response = await fetch('/api/auth/session', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ token: idToken }),
         });
+        
+        if (!response.ok) {
+          console.error("Failed to create session:", response.status, response.statusText);
+          // Even if session creation fails, we continue with login
+        } else {
+          console.log("Session created successfully");
+        }
       } catch (sessionError) {
         console.error("Error saving session (continuing with login):", sessionError);
+        // Continue with login even if session creation fails
       }
       
       return userCredential;
@@ -260,22 +310,33 @@ export const AuthContextProvider = ({ children }) => {
       throw error;
     }
   };
-
   const logout = async () => {
     try {
       setUser(null);
+      
+      // Clear auth cookie first
+      try {
+        const response = await fetch('/api/auth/logout', {
+          method: 'POST',
+        });
+        
+        if (!response.ok) {
+          console.error("Failed to clear auth cookie:", response.status, response.statusText);
+        } else {
+          console.log("Auth cookie cleared successfully");
+        }
+      } catch (cookieError) {
+        console.error("Error clearing auth cookie:", cookieError);
+      }
+      
+      // Then sign out from Firebase
       await signOut(auth);
       
-      // Clear auth cookie using server action
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-      });
     } catch (error) {
       console.error('Logout error:', error);
       throw error;
     }
-  };
-  const signInWithGoogle = async () => {
+  };const signInWithGoogle = async () => {
     try {
       const provider = new GoogleAuthProvider();
       // Request additional profile information
@@ -315,17 +376,24 @@ export const AuthContextProvider = ({ children }) => {
         console.error("Error saving Google user to Firestore (continuing):", firestoreError);
       }
       
-      // Try to get the ID token and store in cookie
+      // Try to get the ID token and store in cookie - critical for middleware
       try {
         const idToken = await userCredential.user.getIdToken();
         
-        await fetch('/api/auth/session', {
+        const response = await fetch('/api/auth/session', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ token: idToken }),
         });
+        
+        if (!response.ok) {
+          console.error("Failed to create session for Google login:", response.status, response.statusText);
+          // Even if session creation fails, we continue with login
+        } else {
+          console.log("Google login session created successfully");
+        }
       } catch (sessionError) {
         console.error("Error saving session for Google login (continuing):", sessionError);
       }

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { DotBackground } from '@/components/ui/DotBackground';
+import ProtectedRoute from '@/components/protected-route';
 
 const ResourceArenaPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,8 +136,7 @@ const ResourceArenaPage = () => {
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
-                      >
-                        <path
+                      >                        <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeWidth="2"
@@ -155,4 +155,12 @@ const ResourceArenaPage = () => {
   );
 };
 
-export default ResourceArenaPage;
+const ProtectedResourceArenaPage = () => {
+  return (
+    <ProtectedRoute>
+      <ResourceArenaPage />
+    </ProtectedRoute>
+  );
+};
+
+export default ProtectedResourceArenaPage;

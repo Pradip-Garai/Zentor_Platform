@@ -1,37 +1,66 @@
 import { NextResponse } from 'next/server';
 
-// Define protected routes that require authentication
 const protectedRoutes = [
-  '/preparation-dashboard',
   '/dashboard',
   '/resource-arena',
-  // Add other protected routes here
+  '/profile',
+  '/admin-dashboard',
+
 ];
+
+async function verifyToken(token) {
+  try {
+    if (!token || typeof token !== 'string') {
+      return false;
+    }
+    
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return false;
+    }
+    
+    try {
+      const payload = JSON.parse(atob(parts[1]));
+      const currentTime = Math.floor(Date.now() / 1000);
+      
+      if (payload.exp && payload.exp < currentTime) {
+        return false;
+      }
+      
+      return true;
+    } catch (decodeError) {
+      return false;
+    }
+  } catch (error) {
+    console.error('Token verification error:', error);
+    return false;
+  }
+}
 
 export async function middleware(request) {
   const path = request.nextUrl.pathname;
   
-  // Check if the requested path is a protected route
   const isProtectedRoute = protectedRoutes.some(route => 
     path.startsWith(route) || path === route
   );
 
-  // Get the auth cookie
   const authCookie = request.cookies.get('auth_token')?.value;
 
-  // If the route is protected and there's no auth cookie
-  if (isProtectedRoute && !authCookie) {
-    // Redirect to sign in page, preserving the original URL to redirect back after sign in
-    const redirectUrl = new URL('/auth/signin', request.url);
-    redirectUrl.searchParams.set('callbackUrl', path);
-    return NextResponse.redirect(redirectUrl);
+  console.log(`Middleware: ${path}, Protected: ${isProtectedRoute}, Has Token: ${!!authCookie}`);
+
+  if (isProtectedRoute) {
+    if (!authCookie || !(await verifyToken(authCookie))) {
+      console.log(`Redirecting to signin: No valid token for protected route ${path}`);
+      const redirectUrl = new URL('/auth/signin', request.url);
+      redirectUrl.searchParams.set('callbackUrl', path);
+      return NextResponse.redirect(redirectUrl);
+    }
   }
 
-  // If trying to access auth pages while already logged in
-  const isAuthPage = path.startsWith('/auth/signin') || path.startsWith('/auth/signup');
-  if (isAuthPage && authCookie) {
-    // Redirect to dashboard if already logged in
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+  const isAuthPage = path.startsWith('/auth/signin') || path.startsWith('/auth/signup') || path.startsWith('/auth/reset-password');
+  if (isAuthPage && authCookie && (await verifyToken(authCookie))) {
+    console.log(`Redirecting authenticated user from auth page ${path} to resource-arena`);
+    return NextResponse.redirect(new URL('/resource-arena', request.url));
   }
 
   return NextResponse.next();
@@ -39,9 +68,7 @@ export async function middleware(request) {
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files
     '/((?!_next/static|_next/image|favicon.ico).*)',
-    // Always run for API routes
     '/(api|trpc)(.*)',
   ],
 };

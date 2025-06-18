@@ -1,4 +1,5 @@
 import React from 'react'
+import ProtectedRoute from '@/components/protected-route'
 
 const Dashboard = () => {
   return (
@@ -6,4 +7,12 @@ const Dashboard = () => {
   )
 }
 
-export default Dashboard
+const ProtectedDashboard = () => {
+  return (
+    <ProtectedRoute>
+      <Dashboard />
+    </ProtectedRoute>
+  );
+};
+
+export default ProtectedDashboard
