@@ -39,7 +39,7 @@ export default function SignIn() {
 
     try {
       await signInWithGoogle();
-      router.push('/dashboard');
+      router.push('/resource-arena');
     } catch (error) {
       console.error('Error signing in with Google:', error);
       setError('Failed to sign in with Google.');

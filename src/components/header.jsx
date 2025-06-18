@@ -43,10 +43,7 @@ const Header = () => {
     }, []);
 
     const navigationItems = [
-        { label: 'Home', href: '/' },
-        { label: 'Resource Arena', href: '/resource-arena' },
-        { label: 'Dashboard', href: '/dashboard' },
-        { label: 'Contact', href: '/contact' }
+        // for now nothing
     ];
 
     return (

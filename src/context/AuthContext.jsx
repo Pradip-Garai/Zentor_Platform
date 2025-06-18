@@ -287,6 +287,14 @@ export const AuthContextProvider = ({ children }) => {
       // Log the photoURL to help with debugging
       console.log("Google login photoURL:", userCredential.user.photoURL);
       
+      // Update the local user state immediately to ensure the UI has access to the photoURL
+      setUser({
+        uid: userCredential.user.uid,
+        email: userCredential.user.email,
+        displayName: userCredential.user.displayName || '',
+        photoURL: userCredential.user.photoURL || ''
+      });
+      
       // Try to create/update user document in Firestore with the profile info
       try {
         // Get the Google profile data
@@ -333,6 +341,41 @@ export const AuthContextProvider = ({ children }) => {
     return await sendPasswordResetEmail(auth, email);
   };
 
+  // Function to update user profile
+  const updateUserProfile = async (data) => {
+    try {
+      if (!auth.currentUser) {
+        throw new Error("User not authenticated");
+      }
+      
+      // Update Firebase Auth profile
+      await updateProfile(auth.currentUser, {
+        displayName: data.displayName || auth.currentUser.displayName,
+        photoURL: data.photoURL || auth.currentUser.photoURL
+      });
+      
+      // Update user in Firestore
+      const userRef = doc(db, "users", auth.currentUser.uid);
+      await setDoc(userRef, {
+        displayName: data.displayName || auth.currentUser.displayName,
+        photoURL: data.photoURL || auth.currentUser.photoURL,
+        updatedAt: new Date()
+      }, { merge: true });
+      
+      // Update the local user state
+      setUser(prev => ({
+        ...prev,
+        displayName: data.displayName || prev.displayName,
+        photoURL: data.photoURL || prev.photoURL
+      }));
+      
+      return true;
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      throw error;
+    }
+  };
+
   return (
     <AuthContext.Provider 
       value={{ 
@@ -340,8 +383,9 @@ export const AuthContextProvider = ({ children }) => {
         login, 
         signup, 
         logout, 
-        signInWithGoogle, 
+        signInWithGoogle,
         resetPassword,
+        updateUserProfile,
         loading
       }}
     >

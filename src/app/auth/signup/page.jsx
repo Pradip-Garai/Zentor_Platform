@@ -39,7 +39,7 @@ export default function SignUp() {
 
     try {
       await signup(email, password, displayName);
-      router.push('/dashboard');
+      router.push('/resource-arena');
     } catch (error) {
       console.error('Error signing up:', error);
       
@@ -62,7 +62,7 @@ export default function SignUp() {
 
     try {
       await signInWithGoogle();
-      router.push('/dashboard');
+      router.push('/resource-arena');
     } catch (error) {
       console.error('Error signing up with Google:', error);
       setError('Failed to sign up with Google.');

@@ -38,7 +38,7 @@ export default function ResetPassword() {
 
   return (
     <div className="flex min-h-screen flex-1 flex-col justify-center px-6 py-12 lg:px-8">
-      <div className="bg-gray-900/60 backdrop-blur-lg p-8 rounded-xl shadow-md sm:mx-auto sm:w-full sm:max-w-md border border-gray-800">
+      <div className="bg-background/50 backdrop-blur-lg p-8 rounded-xl shadow-md sm:mx-auto sm:w-full sm:max-w-md border border-gray-800">
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
           <h2 className="text-center text-2xl font-bold leading-9 tracking-tight">
             Reset your password

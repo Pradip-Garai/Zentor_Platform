@@ -16,6 +16,32 @@ export default function Home() {
   return (
     <div>
       <HeroSection />
+       <section className="w-full">
+        <div className="mx-auto py-24 rounded-lg bg-gradient-to-b from-gray-400 via-white to-gray-400">
+          <div className="flex flex-col items-center justify-center space-y-4 text-center max-w-3xl mx-auto">
+            <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground sm:text-4xl md:text-5xl">
+              Ready to Accelerate Your Career?
+            </h2>
+            <p className="mx-auto max-w-[800px] text-primary-foreground/80 md:text-xl">
+              Join thousands of professionals who have transformed their careers with Zentor.
+              <br />
+              Sign up today and take the first step towards your dream job!
+            </p>
+            <Link href="/resource-arena" passHref>
+              <Button
+                size="lg"
+                variant="secondary"
+                className="h-11 mt-5 animate-bounce"
+              >
+                Start Your Journey Today
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+          <div className="max-w-6xl mx-auto">
+          </div>
+        </div>
+      </section>
       <section className="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-b from-background/10 via-background/80 to-background">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">Advanced Tools to Accelerate Your Career Growth</h2>
@@ -120,32 +146,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className="w-full">
-        <div className="mx-auto py-24 rounded-lg bg-gradient-to-b from-gray-400 via-white to-gray-400">
-          <div className="flex flex-col items-center justify-center space-y-4 text-center max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground sm:text-4xl md:text-5xl">
-              Ready to Accelerate Your Career?
-            </h2>
-            <p className="mx-auto max-w-[800px] text-primary-foreground/80 md:text-xl">
-              Join thousands of professionals who have transformed their careers with Sensei.
-              <br />
-              Sign up today and take the first step towards your dream job!
-            </p>
-            <Link href="/resource-arena" passHref>
-              <Button
-                size="lg"
-                variant="secondary"
-                className="h-11 mt-5 animate-bounce"
-              >
-                Start Your Journey Today
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-          <div className="max-w-6xl mx-auto">
-          </div>
-        </div>
-      </section>
+     
     </div>
   );
 }

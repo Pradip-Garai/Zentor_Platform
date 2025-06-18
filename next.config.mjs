@@ -20,6 +20,18 @@ const nextConfig = {
                 port: '',
                 pathname: '/dms/image/v2/**',
             },
+            {
+                protocol: 'https',
+                hostname: 'lh3.googleusercontent.com',
+                port: '',
+                pathname: '/**',
+            },
+            {
+                protocol: 'https',
+                hostname: '*.googleusercontent.com',
+                port: '',
+                pathname: '/**',
+            },
         ],
     }
 };

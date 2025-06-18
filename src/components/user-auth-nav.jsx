@@ -3,8 +3,8 @@
 import React from 'react';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { ProfileImage } from '@/components/ui/profile-image';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -67,21 +67,7 @@ export default function UserAuthNav() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-          <Avatar className="h-10 w-10 border border-primary/20">
-            {user.photoURL ? (
-              <AvatarImage
-                src={user.photoURL}
-                alt={user.displayName || 'User'}
-                onError={(e) => {
-                  console.log('Failed to load avatar image');
-                  e.target.style.display = 'none'; // Hide the image on error
-                }}
-              />
-            ) : null}
-            <AvatarFallback className="bg-primary/10 text-primary">
-              {getInitials()}
-            </AvatarFallback>
-          </Avatar>
+          <ProfileImage user={user} size="md" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
