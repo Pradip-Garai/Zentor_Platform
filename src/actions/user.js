@@ -1,5 +1,5 @@
 "use server";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from './auth';
 // import { db } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { generateAIInsights } from "./dashboard";

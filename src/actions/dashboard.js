@@ -1,7 +1,7 @@
 "use server";
 
 // import { db } from "@/lib/prisma";
-import { auth } from "@clerk/nextjs/server";
+import { getSession } from './auth';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);

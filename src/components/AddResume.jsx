@@ -11,16 +11,15 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { v4 as uuidv4 } from 'uuid';
 import GlobalApi from './../../../service/GlobalApi'
-import { useUser } from '@clerk/clerk-react'
+import { useAuth } from '@/context/AuthContext'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 
 
 
-function AddResume() {
-    const [openDialog, setOpenDialog] = useState(false)
+function AddResume() {    const [openDialog, setOpenDialog] = useState(false)
     const [resumeTitle, setResumeTitle] = useState('');
-    const { user } = useUser();
+    const { user } = useAuth();
     const [loading, setLoading] = useState(false);
     const navigation = useNavigate();
 

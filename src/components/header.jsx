@@ -1,6 +1,5 @@
 "use client";
 
-import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs';
 import Link from 'next/link';
 import React from 'react';
 import { useEffect, useState } from 'react';
@@ -9,6 +8,7 @@ import Image from 'next/image';
 import { ModeToggle } from './ui/modeToggle';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import UserAuthNav from './user-auth-nav';
 
 const NavLink = ({ href, children, isScrolled, isMobile, onClick }) => {
     return (
@@ -85,44 +85,14 @@ const Header = () => {
                                 {item.label}
                             </NavLink>
                         ))}
-                    </div>
-
+                    </div>                    
                     <div className='flex items-center gap-2 md:gap-4'>
                         {/* <ModeToggle /> */}
-
-                        <SignedOut>
-                            <SignInButton>
-                                <Button
-                                    variant='default'
-                                    size="sm"
-                                    className='hidden sm:inline-flex text-sm'
-                                >
-                                    Sign In
-                                </Button>
-                            </SignInButton>
-                            <SignUpButton>
-                                <Button
-                                    variant='outline'
-                                    size="sm"
-                                    className='hidden sm:inline-flex text-sm'
-                                >
-                                    Sign Up
-                                </Button>
-                            </SignUpButton>
-                        </SignedOut>                        
-                        <SignedIn>
-                            <div className="scale-150 mt-2">
-                            <UserButton
-                                appearance={{
-                                    elements: {
-                                        userButtonPopoverCard: "shadow-xl",
-                                        userPreviewMainIdentifier: "font-semibold"
-                                    },
-                                }}
-                                afterSignOutUrl='/'
-                            />
-                            </div>                        
-                            </SignedIn>
+                        
+                        {/* Custom Auth Navigation */}
+                        <div className="hidden sm:block">
+                            <UserAuthNav />
+                        </div>
                         
                         <button
                             className="inline-flex md:hidden items-center justify-center p-2 rounded-md focus:outline-none"
@@ -169,30 +139,11 @@ const Header = () => {
                                 >
                                     {item.label}
                                 </NavLink>
-                            ))}                            
-                            <div className="mt-4 pt-4 border-t border-gray-200/30">
-                                <SignedOut>
-                                    <div className="flex flex-col space-y-3">
-                                        <SignInButton>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className='w-full text-gray-200 border-gray-600'
-                                            >
-                                                Sign In
-                                            </Button>
-                                        </SignInButton>
-                                        <SignUpButton>
-                                            <Button
-                                                variant="default"
-                                                size="sm"
-                                                className='w-full'
-                                            >
-                                                Sign Up
-                                            </Button>
-                                        </SignUpButton>
-                                    </div>
-                                </SignedOut>
+                            ))}                              <div className="mt-4 pt-4 border-t border-gray-200/30">
+                                {/* Use useAuth hook directly in mobile menu */}
+                                <div className="sm:hidden">
+                                    <UserAuthNav />
+                                </div>
                             </div>
                         </div>
                     </motion.div>

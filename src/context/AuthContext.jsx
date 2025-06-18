@@ -1,0 +1,351 @@
+'use client';
+
+import { createContext, useContext, useEffect, useState } from 'react';
+import { 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  GoogleAuthProvider,
+  signInWithPopup,
+  sendPasswordResetEmail,
+  updateProfile
+} from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+
+const AuthContext = createContext({});
+
+export const useAuth = () => useContext(AuthContext);
+
+export const AuthContextProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  // Create a new user document in Firestore with better error handling
+  const createUserDocument = async (user) => {
+    if (!user || !db) {
+      console.log("Cannot create user document: user or db is null");
+      return null;
+    }
+    
+    try {
+      const userRef = doc(db, "users", user.uid);
+      
+      // First try to get the document to see if it exists
+      try {
+        const userSnap = await getDoc(userRef);
+        
+        // If it exists, just return the reference
+        if (userSnap.exists()) {
+          return userRef;
+        }
+      } catch (readError) {
+        // Might be a permission error on read, but we'll try writing anyway
+        console.warn("Error checking if user exists:", readError.message);
+      }
+      
+      // Try to create the document with retries
+      let attempts = 0;
+      const maxAttempts = 3;
+      
+      while (attempts < maxAttempts) {
+        try {
+          await setDoc(userRef, {
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName || '',
+            photoURL: user.photoURL || '',
+            createdAt: new Date(), // Use regular Date instead of serverTimestamp to avoid potential issues
+            lastLogin: new Date(),
+          });
+          console.log("User document created successfully");
+          return userRef;
+        } catch (writeError) {
+          attempts++;
+          console.error(`Error creating user document (attempt ${attempts}/${maxAttempts}):`, writeError);
+          
+          if (writeError.code === 'permission-denied') {
+            console.warn("Permission denied. Please check Firestore security rules.");
+          }
+          
+          if (attempts >= maxAttempts) {
+            console.error("Max attempts reached. Could not create user document.");
+            // Instead of failing completely, we'll return null but still let auth succeed
+            return null;
+          }
+          
+          // Wait before retry
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      }
+    } catch (outerError) {
+      console.error("Unexpected error in createUserDocument:", outerError);
+      return null;
+    }
+  };
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        // Initial user object with Firebase Auth data
+        const userData = {
+          uid: user.uid,
+          email: user.email,
+          displayName: user.displayName,
+          photoURL: user.photoURL
+        };
+        
+        // Try to get additional user info from Firestore
+        try {
+          const userRef = doc(db, "users", user.uid);
+          const userDoc = await getDoc(userRef);
+          
+          if (userDoc.exists()) {
+            const firestoreData = userDoc.data();
+            
+            // If displayName is missing in auth but exists in Firestore, use that
+            if (!userData.displayName && firestoreData.displayName) {
+              userData.displayName = firestoreData.displayName;
+              
+              // Also update the Firebase Auth profile for future sessions
+              try {
+                await updateProfile(user, { displayName: firestoreData.displayName });
+                console.log("Updated auth profile with Firestore displayName");
+              } catch (profileError) {
+                console.error("Failed to update auth profile:", profileError);
+              }
+            }
+            
+            // Same for photoURL
+            if (!userData.photoURL && firestoreData.photoURL) {
+              userData.photoURL = firestoreData.photoURL;
+            }
+          }
+          
+          // Update user document with latest login
+          await setDoc(userRef, {
+            lastLogin: new Date(),
+            ...userData
+          }, { merge: true });
+          
+        } catch (error) {
+          console.error("Error fetching Firestore user data:", error);
+        }
+        
+        setUser(userData);
+      } else {
+        setUser(null);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+    const signup = async (email, password, displayName) => {
+    try {
+      // Log to check if auth is initialized properly
+      console.log("Firebase auth status:", auth ? "initialized" : "not initialized");
+      
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      
+      // Update profile to include displayName
+      if (displayName) {
+        try {
+          await updateProfile(userCredential.user, { displayName });
+          
+          // Generate default profile picture URL (using UI Avatars API or similar)
+          // This creates a profile image based on initials
+          const encodedName = encodeURIComponent(displayName);
+          const avatarUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=random&color=fff&size=200`;
+          
+          // Update the profile with the generated avatar
+          await updateProfile(userCredential.user, { 
+            displayName, 
+            photoURL: avatarUrl
+          });
+          
+          console.log("Updated user profile with name and generated avatar");
+        } catch (profileError) {
+          console.error("Error updating profile:", profileError);
+          // Continue with the sign-up process even if profile update fails
+        }
+      }
+      
+      // Try to create user document in Firestore, but don't let it fail the entire signup
+      try {
+        await createUserDocument({
+          ...userCredential.user,
+          displayName: displayName || '',
+          photoURL: userCredential.user.photoURL || ''
+        });
+      } catch (firestoreError) {
+        console.error("Error saving user to Firestore (continuing with signup):", firestoreError);
+        // We'll continue the signup process even if Firestore operations fail
+      }
+      
+      // Store token in cookie
+      try {
+        const idToken = await userCredential.user.getIdToken();
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ token: idToken }),
+        });
+      } catch (sessionError) {
+        console.error("Error saving session:", sessionError);
+        // Continue even if session storage fails
+      }
+      
+      return userCredential;
+    } catch (error) {
+      // Enhanced error logging
+      console.error("Firebase signup error:", error.code, error.message);
+      throw error;
+    }
+  };  const login = async (email, password) => {
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      
+      // Try to check/update user document on login, but don't fail login if it doesn't work
+      try {
+        // Get user document to ensure we have the most up-to-date user information
+        const userRef = doc(db, "users", userCredential.user.uid);
+        const userDoc = await getDoc(userRef);
+        
+        if (userDoc.exists()) {
+          // If the user doesn't have a displayName in Firebase Auth but has one in Firestore
+          // update their profile to include it
+          if (!userCredential.user.displayName && userDoc.data().displayName) {
+            await updateProfile(userCredential.user, { 
+              displayName: userDoc.data().displayName 
+            });
+          }
+          
+          // Update the lastLogin timestamp and other user details
+          await setDoc(userRef, {
+            lastLogin: new Date(),
+            // Ensure all essential user fields exist
+            uid: userCredential.user.uid,
+            email: userCredential.user.email,
+            displayName: userCredential.user.displayName || userDoc.data().displayName || '',
+            photoURL: userCredential.user.photoURL || userDoc.data().photoURL || '',
+          }, { merge: true });
+        } else {
+          // If user document doesn't exist, create it
+          await createUserDocument(userCredential.user);
+        }
+      } catch (firestoreError) {
+        console.error("Error updating user document (continuing with login):", firestoreError);
+      }
+      
+      // Get the ID token and store in cookie
+      try {
+        const idToken = await userCredential.user.getIdToken();
+        
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ token: idToken }),
+        });
+      } catch (sessionError) {
+        console.error("Error saving session (continuing with login):", sessionError);
+      }
+      
+      return userCredential;
+    } catch (error) {
+      console.error("Login error:", error.code, error.message);
+      throw error;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      setUser(null);
+      await signOut(auth);
+      
+      // Clear auth cookie using server action
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+      throw error;
+    }
+  };
+  const signInWithGoogle = async () => {
+    try {
+      const provider = new GoogleAuthProvider();
+      // Request additional profile information
+      provider.addScope('profile');
+      provider.addScope('email');
+      
+      const userCredential = await signInWithPopup(auth, provider);
+      
+      // Log the photoURL to help with debugging
+      console.log("Google login photoURL:", userCredential.user.photoURL);
+      
+      // Try to create/update user document in Firestore with the profile info
+      try {
+        // Get the Google profile data
+        const userRef = doc(db, "users", userCredential.user.uid);
+        
+        // Update or create the user document with all profile data
+        await setDoc(userRef, {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+          displayName: userCredential.user.displayName || '',
+          photoURL: userCredential.user.photoURL || '',
+          provider: 'google',
+          lastLogin: new Date(),
+          createdAt: serverTimestamp(),
+        }, { merge: true });
+        
+      } catch (firestoreError) {
+        console.error("Error saving Google user to Firestore (continuing):", firestoreError);
+      }
+      
+      // Try to get the ID token and store in cookie
+      try {
+        const idToken = await userCredential.user.getIdToken();
+        
+        await fetch('/api/auth/session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ token: idToken }),
+        });
+      } catch (sessionError) {
+        console.error("Error saving session for Google login (continuing):", sessionError);
+      }
+      
+      return userCredential;
+    } catch (error) {
+      console.error("Google sign-in error:", error.code, error.message);
+      throw error;
+    }
+  };
+
+  const resetPassword = async (email) => {
+    return await sendPasswordResetEmail(auth, email);
+  };
+
+  return (
+    <AuthContext.Provider 
+      value={{ 
+        user, 
+        login, 
+        signup, 
+        logout, 
+        signInWithGoogle, 
+        resetPassword,
+        loading
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+};

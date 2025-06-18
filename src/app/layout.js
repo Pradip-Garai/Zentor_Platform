@@ -1,14 +1,13 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
 import Header from "@/components/header";
 import { ThemeProvider } from "next-themes";
-import { neobrutalism } from "@clerk/themes";
 import { DotBackground } from "@/components/ui/DotBackground";
 import Image from "next/image";
 import Link from "next/link";
 import { Toaster } from "@/components/ui/sonner";
 import { FadeInContent } from "@/components/ui/animation-elements";
+import { AuthContextProvider } from "@/context/AuthContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,34 +33,30 @@ export default function RootLayout({ children }) {
   ];
 
   return (
-    <ClerkProvider appearance={{
-      baseTheme: neobrutalism,
-      signIn: {
-          baseTheme: neobrutalism,
-      }
-    }}>
-      <html lang="en" suppressHydrationWarning>
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-gradient-to-b from-background to-background/90`}
-        >
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-gradient-to-b from-background to-background/90`}
+      >
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
             enableSystem
             disableTransitionOnChange
           >
-            {/* Background elements */}
-            <div className="fixed inset-0 -z-10">
-              <DotBackground className="opacity-50" />
-              <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-3xl"></div>
-            </div>
-            
-            {/* Toast notifications */}
-            <Toaster position="top-right" />
+            {/* Add AuthContextProvider to wrap the entire app */}
+            <AuthContextProvider>
+              {/* Background elements */}
+              <div className="fixed inset-0 -z-10">
+                <DotBackground className="opacity-50" />
+                <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-3xl"></div>
+                <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-3xl"></div>
+              </div>
+              
+              {/* Toast notifications */}
+              <Toaster position="top-right" />
 
-            {/* Header */}
-            <Header />
+              {/* Header */}
+              <Header />
 
             {/* Main content */}
             <main className="relative z-10 flex-1 mt-20 w-full">
@@ -158,9 +153,9 @@ export default function RootLayout({ children }) {
                 </div>
               </div>
             </footer>
+            </AuthContextProvider>
           </ThemeProvider>
         </body>
       </html>
-    </ClerkProvider>
   );
 }
