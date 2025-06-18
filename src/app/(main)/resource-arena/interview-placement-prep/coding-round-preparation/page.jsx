@@ -135,38 +135,90 @@ const videos = [
 
 const paidResources = [
   {
-    title: "LeetCode Premium",
-    description: "Access premium coding interview problems, company-specific questions, and detailed solutions",
-    url: "https://leetcode.com/subscribe/"
-  },
-  {
-    title: "AlgoExpert",
-    description: "160+ hand-picked coding interview questions with detailed video explanations",
-    url: "https://www.algoexpert.io/product"
-  },
-  {
-    title: "Interview Cake",
-    description: "Comprehensive programming interview preparation with practice questions and in-depth solutions",
-    url: "https://www.interviewcake.com/"
-  }
+  title: "LeetCode Premium",
+  description: "Access premium coding interview problems, company-specific questions, and detailed solutions",
+  url: "https://leetcode.com/subscribe/"
+},
+{
+  title: "AlgoExpert",
+  description: "160+ hand-picked coding interview questions with detailed video explanations",
+  url: "https://www.algoexpert.io/product"
+},
+{
+  title: "Interview Cake",
+  description: "Comprehensive programming interview preparation with practice questions and in-depth solutions",
+  url: "https://www.interviewcake.com/"
+},
+{
+  title: "Educative – Grokking the Coding Interview",
+  description: "Interactive in-browser coding lessons covering patterns for solving common coding problems",
+  url: "https://www.educative.io/courses/grokking-the-coding-interview"
+},
+{
+  title: "Scaler Academy",
+  description: "Structured coding interview prep and DSA mastery with live classes, mentorship, and mock interviews",
+  url: "https://www.scaler.com/academy/"
+},
+{
+  title: "Codeforces Gym (Paid Contests)",
+  description: "Premium competitive programming contests and problem sets for advanced coders",
+  url: "https://codeforces.com/gyms"
+},
+{
+  title: "CodeChef Pro",
+  description: "Access to exclusive coding contests, advanced editorials, and curated learning paths",
+  url: "https://www.codechef.com/pro"
+},
+{
+  title: "Coding Ninjas Premium Courses",
+  description: "Paid courses on DSA, development, competitive programming with mentorship and placement help",
+  url: "https://www.codingninjas.com/"
+}
+
 ];
 
 const practiceResources = [
   {
-    title: "HackerRank",
-    description: "Practice coding challenges and prepare for technical interviews across multiple domains",
-    url: "https://www.hackerrank.com/"
-  },
-  {
-    title: "LeetCode",
-    description: "Enhance your skills with 2000+ problems and weekly coding contests",
-    url: "https://leetcode.com/"
-  },
-  {
-    title: "CodeSignal",
-    description: "Practice coding assessments similar to those used by top companies",
-    url: "https://codesignal.com/"
-  }
+  title: "HackerRank",
+  description: "Practice coding challenges and prepare for technical interviews across multiple domains",
+  url: "https://www.hackerrank.com/"
+},
+{
+  title: "LeetCode",
+  description: "Enhance your skills with 2000+ problems and weekly coding contests",
+  url: "https://leetcode.com/"
+},
+{
+  title: "CodeSignal",
+  description: "Practice coding assessments similar to those used by top companies",
+  url: "https://codesignal.com/"
+},
+{
+  title: "Codeforces",
+  description: "Participate in live contests and solve thousands of problems for competitive programming",
+  url: "https://codeforces.com/"
+},
+{
+  title: "AtCoder",
+  description: "A Japanese competitive programming site with regular contests and editorial support",
+  url: "https://atcoder.jp/"
+},
+{
+  title: "GeeksforGeeks – Practice",
+  description: "Free coding practice with categorized problems in DSA, system design, and core CS subjects",
+  url: "https://practice.geeksforgeeks.org/"
+},
+{
+  title: "CodingBat",
+  description: "Free practice problems in Java and Python for basic coding logic and recursion",
+  url: "https://codingbat.com/"
+},
+{
+  title: "CS50 – Harvard's Introduction to Computer Science",
+  description: "Comprehensive free course with programming assignments in C, Python, and web development",
+  url: "https://cs50.harvard.edu/x/"
+}
+
 ];
 
 export default function CodingPage() {
