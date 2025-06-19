@@ -9,12 +9,11 @@ export async function POST(request) {
     if (!token) {
       console.error('Session creation failed: No token provided');
       return NextResponse.json({ error: 'Token is required' }, { status: 400 });
-    }
-
-    console.log('Creating session with token length:', token.length);
+    }    console.log('Creating session with token length:', token.length);
 
     // Set the auth token as an HTTP-only cookie
-    cookies().set({
+    const cookieStore = await cookies();
+    cookieStore.set({
       name: 'auth_token',
       value: token,
       httpOnly: true,
@@ -39,7 +38,8 @@ export async function POST(request) {
 // GET /api/auth/session - Check if user is authenticated
 export async function GET() {
   try {
-    const token = cookies().get('auth_token')?.value;
+    const cookieStore = await cookies();
+    const token = cookieStore.get('auth_token')?.value;
     
     if (!token) {
       console.log('No auth token found in cookies');

@@ -2,10 +2,10 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
 // POST /api/auth/logout - Clear the user session
-export async function POST() {
-  try {
+export async function POST() {  try {
     // Delete the auth cookie
-    cookies().delete('auth_token');
+    const cookieStore = await cookies();
+    cookieStore.delete('auth_token');
     
     return NextResponse.json({ success: true });
   } catch (error) {

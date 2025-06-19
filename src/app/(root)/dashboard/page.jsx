@@ -20,6 +20,9 @@ const DashboardContent = () => {
           </AlertDescription>
         </Alert>
       )}
+      <div className="flex container justify-center items-center min-h-screen mx-auto px-4 py-8 w-90 -mt-20">
+        <h1>Dashboard</h1>
+      </div>
     </div>
   )
 }
