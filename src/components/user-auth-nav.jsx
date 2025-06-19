@@ -25,6 +25,7 @@ export default function UserAuthNav() {
       console.error('Failed to logout', error);
     }
   };
+
   // Get the user's initials for avatar fallback
   const getInitials = () => {
     if (!user) return 'U'; // Default if no user
@@ -54,14 +55,14 @@ export default function UserAuthNav() {
 
   if (!user) {
     return (
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2">
         <Link href="/auth/signin">
-          <Button variant="ghost" size="sm">
+          <Button variant="ghost" size="sm" className="text-sm">
             Sign In
           </Button>
         </Link>
         <Link href="/auth/signup">
-          <Button size="sm">Sign Up</Button>
+          <Button size="sm" className="text-sm">Sign Up</Button>
         </Link>
       </div>
     );
@@ -70,10 +71,11 @@ export default function UserAuthNav() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+        <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
           <ProfileImage user={user} size="md" />
         </Button>
-      </DropdownMenuTrigger>      <DropdownMenuContent className="w-56" align="end" forceMount>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium">
@@ -88,6 +90,9 @@ export default function UserAuthNav() {
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/profile">Profile</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/settings">Settings</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>

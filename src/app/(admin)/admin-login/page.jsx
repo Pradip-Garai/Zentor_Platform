@@ -1,17 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, Suspense } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 const ADMIN_EMAIL = "zentor2026@gmail.com"; // Fixed the typo (was .comm)
 
-export default function AdminLogin() {
+// Create a separate component to use searchParams
+function AdminLoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -43,6 +43,58 @@ export default function AdminLogin() {
       setLoading(false);
     }
   };
+
+  return (
+    <form className="space-y-6" onSubmit={handleAdminLogin}>
+      {error && (
+        <Alert variant="destructive" className="border-red-500/50 bg-red-900/20">
+          <AlertTitle className="text-red-400">Access Denied</AlertTitle>
+          <AlertDescription className="text-red-300">{error}</AlertDescription>
+        </Alert>
+      )}
+      <div>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Enter your email"
+        />
+      </div>
+      <div>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Enter your password"
+        />
+      </div>
+      <Button type="submit" className="w-full mt-6 bg-red-600/80 hover:bg-red-700/70 text-white" disabled={loading}>
+        {loading ? "Logging in..." : "Login as Admin"}
+      </Button>
+    </form>
+  );
+}
+
+// Loading component that appears during suspense
+function LoginFormLoader() {
+  return (
+    <div className="space-y-6 animate-pulse">
+      <div className="h-10 bg-gray-700/50 rounded"></div>
+      <div className="h-10 bg-gray-700/50 rounded"></div>
+      <div className="h-10 bg-gray-700/50 rounded mt-6"></div>
+    </div>
+  );
+}
+
+export default function AdminLogin() {
   return (
     <div className="flex min-h-screen -mt-10 items-center justify-center bg-gradient-to-br from-black to-gray-900 p-4">
       <Card className="w-full max-w-md border border-red-800/50 bg-background/60 backdrop-blur-sm shadow-2xl">
@@ -53,40 +105,9 @@ export default function AdminLogin() {
           <p className="text-red-400 text-sm">Restricted Area - Authorized Personnel Only</p>
         </CardHeader>
         <CardContent className="space-y-6">
-          {error && (
-            <Alert variant="destructive" className="border-red-500/50 bg-red-900/20">
-              <AlertTitle className="text-red-400">Access Denied</AlertTitle>
-              <AlertDescription className="text-red-300">{error}</AlertDescription>
-            </Alert>
-          )}<form className="space-y-6" onSubmit={handleAdminLogin}>
-            <div>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-              />
-            </div>
-            <div>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-              />
-            </div>
-            <Button type="submit" className="w-full mt-6 bg-red-600/80 hover:bg-red-700/70 text-white" disabled={loading}>
-              {loading ? "Logging in..." : "Login as Admin"}
-            </Button>
-          </form>
+          <Suspense fallback={<LoginFormLoader />}>
+            <AdminLoginForm />
+          </Suspense>
         </CardContent>
       </Card>
     </div>
