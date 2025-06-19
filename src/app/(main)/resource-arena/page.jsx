@@ -1,13 +1,44 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { DotBackground } from '@/components/ui/DotBackground';
 import ProtectedRoute from '@/components/protected-route';
+import { useAuth } from '@/context/AuthContext';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import { industries } from '@/data/industries';
 
 const ResourceArenaPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  const [userProfile, setUserProfile] = useState(null);
+  const { user, checkProfileCompletion } = useAuth();
+  
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (user?.uid) {
+        try {
+          const userRef = doc(db, "users", user.uid);
+          const userDoc = await getDoc(userRef);
+          
+          if (userDoc.exists()) {
+            setUserProfile(userDoc.data());
+            
+            // Double-check profile completion
+            if (!userDoc.data().profileCompleted) {
+              // Redirect to onboarding if somehow user reached here without completed profile
+              window.location.href = '/onboarding';
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching user profile:", error);
+        }
+      }
+    };
+    
+    fetchUserProfile();
+  }, [user]);
   
   const resourceCategories = [
     {
@@ -84,19 +115,58 @@ const ResourceArenaPage = () => {
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
       
-      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">
-        <motion.div
+      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">        <motion.div
           className="text-center mb-12"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-        >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
-            Resource Arena
-          </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
-            Access our comprehensive resource library to accelerate your learning and career growth
-          </p>
+        >          {userProfile ? (
+            <>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+                Welcome, {userProfile.displayName || user?.displayName || 'there'}!
+              </h1>
+              <p className="text-lg text-gray-300 max-w-2xl mx-auto mb-2">
+                {userProfile.specialization ? `${userProfile.specialization} Specialist` : 'Professional'}
+                {userProfile.yearsOfExperience ? ` with ${userProfile.yearsOfExperience} years of experience` : ''}
+              </p>
+              
+              {/* Education & Employment Info */}
+              <div className="flex flex-wrap justify-center gap-x-6 max-w-2xl mx-auto mb-2 text-sm">
+                {userProfile.collegeName && (
+                  <p className="text-gray-300">
+                    <span className="text-primary">📚</span> {userProfile.collegeName}
+                    {userProfile.degree && ` • ${userProfile.degree}`}
+                    {userProfile.graduationYear && ` (${userProfile.graduationYear})`}
+                  </p>
+                )}
+                  {userProfile.employmentStatus === 'fresher' ? (
+                  <p className="text-gray-300">
+                    <span className="text-primary">🚀</span> Fresher
+                    {userProfile.jobTitle && ` • Targeting: ${userProfile.jobTitle}`}
+                  </p>
+                ) : userProfile.companyName && (
+                  <p className="text-gray-300">
+                    <span className="text-primary">💼</span> {userProfile.companyName}
+                    {userProfile.jobTitle && ` • ${userProfile.jobTitle}`}
+                  </p>
+                )}
+              </div>
+              
+              <p className="text-md text-gray-400 max-w-2xl mx-auto mb-8">
+                Your personalized resource hub for {userProfile.industry && 
+                  industries.find(i => i.id === userProfile.industry)?.name || 'your industry'}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+                Resource Arena
+              </h1>
+              <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
+                Access our comprehensive resource library to accelerate your learning and career growth
+              </p>
+            </>
+          )}
         </motion.div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
@@ -157,7 +227,7 @@ const ResourceArenaPage = () => {
 
 const ProtectedResourceArenaPage = () => {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute requireProfile={true}>
       <ResourceArenaPage />
     </ProtectedRoute>
   );

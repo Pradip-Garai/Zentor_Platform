@@ -11,20 +11,27 @@ import { Separator } from '@/components/ui/separator';
 export default function SignIn() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');  const [loading, setLoading] = useState(false);
   
-  const { login, signInWithGoogle } = useAuth();
+  const { login, signInWithGoogle, checkProfileCompletion } = useAuth();
   const router = useRouter();
-
   const handleSignIn = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
     try {
-      await login(email, password);
-      router.push('/resource-arena');
+      const userCredential = await login(email, password);
+      
+      // Check if user has completed profile
+      const profileComplete = await checkProfileCompletion(userCredential.user.uid);
+      
+      // Redirect based on profile completion status
+      if (profileComplete) {
+        router.push('/resource-arena');
+      } else {
+        router.push('/onboarding');
+      }
     } catch (error) {
       console.error('Error signing in:', error);
       setError('Failed to sign in. Please check your credentials.');
@@ -32,14 +39,21 @@ export default function SignIn() {
       setLoading(false);
     }
   };
-
   const handleGoogleSignIn = async () => {
     setError('');
     setLoading(true);
-
     try {
-      await signInWithGoogle();
-      router.push('/resource-arena');
+      const userCredential = await signInWithGoogle();
+      
+      // Check if user has completed profile
+      const profileComplete = await checkProfileCompletion(userCredential.user.uid);
+      
+      // Redirect based on profile completion status
+      if (profileComplete) {
+        router.push('/resource-arena');
+      } else {
+        router.push('/onboarding');
+      }
     } catch (error) {
       console.error('Error signing in with Google:', error);
       setError('Failed to sign in with Google.');

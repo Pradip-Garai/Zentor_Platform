@@ -13,10 +13,9 @@ export default function SignUp() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');  const [loading, setLoading] = useState(false);
   
-  const { signup, signInWithGoogle } = useAuth();
+  const { signup, signInWithGoogle, checkProfileCompletion } = useAuth();
   const router = useRouter();
 
   const handleSignUp = async (e) => {
@@ -35,11 +34,11 @@ export default function SignUp() {
       return;
     }
 
-    setLoading(true);
-
-    try {
-      await signup(email, password, displayName);
-      router.push('/resource-arena');
+    setLoading(true);    try {
+      const userCredential = await signup(email, password, displayName);
+      
+      // After signup, redirect directly to onboarding
+      router.push('/onboarding');
     } catch (error) {
       console.error('Error signing up:', error);
       
@@ -58,11 +57,17 @@ export default function SignUp() {
 
   const handleGoogleSignUp = async () => {
     setError('');
-    setLoading(true);
-
-    try {
-      await signInWithGoogle();
-      router.push('/resource-arena');
+    setLoading(true);    try {
+      const userCredential = await signInWithGoogle();
+      
+      // Check if user has completed profile
+      const profileComplete = await checkProfileCompletion(userCredential.user.uid);
+      
+      if (profileComplete) {
+        router.push('/resource-arena');
+      } else {
+        router.push('/onboarding');
+      }
     } catch (error) {
       console.error('Error signing up with Google:', error);
       setError('Failed to sign up with Google.');

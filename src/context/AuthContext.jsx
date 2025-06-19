@@ -21,6 +21,7 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isProfileComplete, setIsProfileComplete] = useState(false);
   // Create a new user document in Firestore with better error handling
   const createUserDocument = async (user) => {
     if (!user || !db) {
@@ -49,7 +50,9 @@ export const AuthContextProvider = ({ children }) => {
       const maxAttempts = 3;
       
       while (attempts < maxAttempts) {
-        try {
+        try {          
+          // Ensure we store the complete full name, not just the first part
+          console.log("Creating document with displayName:", user.displayName);
           await setDoc(userRef, {
             uid: user.uid,
             email: user.email,
@@ -85,6 +88,8 @@ export const AuthContextProvider = ({ children }) => {
   };  useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
+        console.log("Auth state changed: User logged in", user.displayName);
+        
         // Initial user object with Firebase Auth data
         const userData = {
           uid: user.uid,
@@ -123,14 +128,22 @@ export const AuthContextProvider = ({ children }) => {
           if (userDoc.exists()) {
             const firestoreData = userDoc.data();
             
-            // If displayName is missing in auth but exists in Firestore, use that
-            if (!userData.displayName && firestoreData.displayName) {
+            // Check if profile is completed
+            if (firestoreData.profileCompleted) {
+              setIsProfileComplete(true);
+            } else {
+              setIsProfileComplete(false);
+            }            // Always use Firestore displayName if it exists
+            if (firestoreData.displayName) {
+              // Set for the local user state to ensure UI displays correctly
               userData.displayName = firestoreData.displayName;
               
-              // Also update the Firebase Auth profile for future sessions
+              // Force update the Firebase Auth profile for consistency
               try {
-                await updateProfile(user, { displayName: firestoreData.displayName });
-                console.log("Updated auth profile with Firestore displayName");
+                if (user.displayName !== firestoreData.displayName) {
+                  await updateProfile(user, { displayName: firestoreData.displayName });
+                  console.log("Updated auth profile with Firestore displayName:", firestoreData.displayName);
+                }
               } catch (profileError) {
                 console.error("Failed to update auth profile:", profileError);
               }
@@ -141,8 +154,7 @@ export const AuthContextProvider = ({ children }) => {
               userData.photoURL = firestoreData.photoURL;
             }
           }
-          
-          // Update user document with latest login
+            // Update user document with latest login and ensure we're using the most accurate data
           await setDoc(userRef, {
             lastLogin: new Date(),
             ...userData
@@ -178,9 +190,11 @@ export const AuthContextProvider = ({ children }) => {
         } catch (tokenError) {
           console.error("Error setting auth token during auth state change:", tokenError);
         }
-        
+          // Ensure we're using the latest data from either Auth or Firestore
+        console.log("Setting user state with:", userData);
         setUser(userData);
       } else {
+        console.log("Auth state changed: User logged out");
         setUser(null);
         
         // Clear auth cookie when user is null
@@ -196,17 +210,17 @@ export const AuthContextProvider = ({ children }) => {
     });
 
     return () => unsubscribe();
-  }, []);
-    const signup = async (email, password, displayName) => {
+  }, []);    const signup = async (email, password, displayName) => {
     try {
       // Log to check if auth is initialized properly
       console.log("Firebase auth status:", auth ? "initialized" : "not initialized");
       
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      
-      // Update profile to include displayName
+        // Update profile to include displayName
+      // Make sure we're using the complete full name, not just the first part
       // Use either the provided displayName or generate one from the email
-      const userDisplayName = displayName || email.split('@')[0];
+      const userDisplayName = (displayName && displayName.trim()) ? displayName.trim() : email.split('@')[0];
+      console.log("Signup with full name:", userDisplayName);
       
       try {
         // Generate default profile picture URL (using UI Avatars API or similar)
@@ -225,13 +239,30 @@ export const AuthContextProvider = ({ children }) => {
         console.error("Error updating profile:", profileError);
         // Continue with the sign-up process even if profile update fails
       }
-      
-      // Try to create user document in Firestore, but don't let it fail the entire signup
+        // Create user document in Firestore with complete information
       try {
-        await createUserDocument({
+        // Force set the displayName in the userCredential object to ensure consistency
+        // Make sure we're using the complete full name (including first name and surname)
+        const updatedUserCredential = {
           ...userCredential.user,
+          displayName: userDisplayName, // This should now contain the full name
+          photoURL: userCredential.user.photoURL || avatarUrl || ''
+        };
+        
+        console.log("Creating user document with full name:", userDisplayName);
+        
+        // Create user document with additional metadata
+        await createUserDocument({
+          ...updatedUserCredential,
+          lastLogin: new Date(),
+        });
+        
+        // Update local state
+        setUser({
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
           displayName: userDisplayName,
-          photoURL: userCredential.user.photoURL || ''
+          photoURL: userCredential.user.photoURL || avatarUrl || ''
         });
       } catch (firestoreError) {
         console.error("Error saving user to Firestore (continuing with signup):", firestoreError);
@@ -296,13 +327,19 @@ export const AuthContextProvider = ({ children }) => {
         const userRef = doc(db, "users", userCredential.user.uid);
         const userDoc = await getDoc(userRef);
         
-        if (userDoc.exists()) {
-          // If the user doesn't have a displayName in Firebase Auth but has one in Firestore
-          // update their profile to include it
-          if (!userCredential.user.displayName && userDoc.data().displayName) {
-            await updateProfile(userCredential.user, { 
-              displayName: userDoc.data().displayName 
-            });
+        if (userDoc.exists()) {          // Always use the Firestore displayName if it exists
+          const firestoreDisplayName = userDoc.data().displayName;
+          
+          // If Firestore has a displayName, make sure auth profile is updated with it
+          if (firestoreDisplayName && userCredential.user.displayName !== firestoreDisplayName) {
+            try {
+              await updateProfile(userCredential.user, { 
+                displayName: firestoreDisplayName 
+              });
+              console.log("Updated Firebase Auth displayName from Firestore:", firestoreDisplayName);
+            } catch (error) {
+              console.error("Failed to update auth profile with Firestore name:", error);
+            }
           }
           
           // Update the lastLogin timestamp and other user details
@@ -311,7 +348,8 @@ export const AuthContextProvider = ({ children }) => {
             // Ensure all essential user fields exist
             uid: userCredential.user.uid,
             email: userCredential.user.email,
-            displayName: userCredential.user.displayName || userDoc.data().displayName || email.split('@')[0],
+            // Always preserve the Firestore displayName if it exists
+            displayName: firestoreDisplayName || userCredential.user.displayName || email.split('@')[0],
             photoURL: userCredential.user.photoURL || userDoc.data().photoURL || '',
           }, { merge: true });
         } else {
@@ -342,10 +380,35 @@ export const AuthContextProvider = ({ children }) => {
           // Even if session creation fails, we continue with login
         } else {
           console.log("Session created successfully");
-        }
-      } catch (sessionError) {
+        }      } catch (sessionError) {
         console.error("Error saving session (continuing with login):", sessionError);
         // Continue with login even if session creation fails
+      }
+      
+      // Immediately update the user state in React to ensure the UI displays the correct information
+      // This solves the issue where the wrong name shows until reload
+      try {
+        // Get the latest user data from Firestore to ensure we have the correct displayName
+        const userRef = doc(db, "users", userCredential.user.uid);
+        const userDoc = await getDoc(userRef);
+        
+        // Create a user object with the most accurate data
+        const updatedUserData = {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+          // Prioritize Firestore displayName
+          displayName: userDoc.exists() && userDoc.data().displayName 
+            ? userDoc.data().displayName 
+            : userCredential.user.displayName || email.split('@')[0],
+          photoURL: userCredential.user.photoURL || (userDoc.exists() ? userDoc.data().photoURL : '')
+        };
+        
+        console.log("Login complete - updating user state with:", updatedUserData.displayName);
+        
+        // Update the local user state
+        setUser(updatedUserData);
+      } catch (stateError) {
+        console.error("Error updating user state after login:", stateError);
       }
       
       return userCredential;
@@ -375,12 +438,13 @@ export const AuthContextProvider = ({ children }) => {
       
       // Then sign out from Firebase
       await signOut(auth);
-      
-    } catch (error) {
+        } catch (error) {
       console.error('Logout error:', error);
       throw error;
     }
-  };const signInWithGoogle = async () => {
+  };
+  
+  const signInWithGoogle = async () => {
     try {
       const provider = new GoogleAuthProvider();
       // Request additional profile information
@@ -391,29 +455,40 @@ export const AuthContextProvider = ({ children }) => {
       
       // Log the photoURL to help with debugging
       console.log("Google login photoURL:", userCredential.user.photoURL);
-      
-      // Update the local user state immediately to ensure the UI has access to the photoURL
-      setUser({
-        uid: userCredential.user.uid,
-        email: userCredential.user.email,
-        displayName: userCredential.user.displayName || '',
-        photoURL: userCredential.user.photoURL || ''
-      });
-      
-      // Try to create/update user document in Firestore with the profile info
+        // We'll update the user state AFTER checking Firestore to ensure we use the correct name
+        // Try to create/update user document in Firestore with the profile info
       try {
         // Get the Google profile data
         const userRef = doc(db, "users", userCredential.user.uid);
+        
+        // Check if the user document already exists
+        const userDoc = await getDoc(userRef);
+        
+        // Preserve existing Firestore displayName if it exists
+        let displayNameToUse = userCredential.user.displayName || '';
+        if (userDoc.exists() && userDoc.data().displayName) {
+          displayNameToUse = userDoc.data().displayName;
+          
+          // If Firestore has a different displayName than Auth, update Auth to match
+          if (displayNameToUse !== userCredential.user.displayName) {
+            try {
+              await updateProfile(userCredential.user, { displayName: displayNameToUse });
+              console.log("Updated Google Auth profile with Firestore displayName:", displayNameToUse);
+            } catch (error) {
+              console.error("Failed to update Google Auth profile:", error);
+            }
+          }
+        }
         
         // Update or create the user document with all profile data
         await setDoc(userRef, {
           uid: userCredential.user.uid,
           email: userCredential.user.email,
-          displayName: userCredential.user.displayName || '',
+          displayName: displayNameToUse,
           photoURL: userCredential.user.photoURL || '',
           provider: 'google',
           lastLogin: new Date(),
-          createdAt: serverTimestamp(),
+          createdAt: userDoc.exists() ? userDoc.data().createdAt : new Date(),
         }, { merge: true });
         
       } catch (firestoreError) {
@@ -437,9 +512,33 @@ export const AuthContextProvider = ({ children }) => {
           // Even if session creation fails, we continue with login
         } else {
           console.log("Google login session created successfully");
-        }
-      } catch (sessionError) {
+        }      } catch (sessionError) {
         console.error("Error saving session for Google login (continuing):", sessionError);
+      }
+      
+      // Now that we've updated Firestore and Auth, update the local React state with the most accurate data
+      try {
+        // Get the latest user data from Firestore
+        const userRef = doc(db, "users", userCredential.user.uid);
+        const userDoc = await getDoc(userRef);
+        
+        // Create a user object with the most accurate data
+        const updatedUserData = {
+          uid: userCredential.user.uid,
+          email: userCredential.user.email,
+          // Prioritize Firestore displayName, then Auth displayName
+          displayName: userDoc.exists() && userDoc.data().displayName 
+            ? userDoc.data().displayName 
+            : userCredential.user.displayName || '',
+          photoURL: userCredential.user.photoURL || (userDoc.exists() ? userDoc.data().photoURL : '')
+        };
+        
+        console.log("Google login complete - updating user state with:", updatedUserData.displayName);
+        
+        // Update the local user state
+        setUser(updatedUserData);
+      } catch (stateError) {
+        console.error("Error updating user state after Google login:", stateError);
       }
       
       return userCredential;
@@ -452,7 +551,6 @@ export const AuthContextProvider = ({ children }) => {
   const resetPassword = async (email) => {
     return await sendPasswordResetEmail(auth, email);
   };
-
   // Function to update user profile
   const updateUserProfile = async (data) => {
     try {
@@ -460,24 +558,30 @@ export const AuthContextProvider = ({ children }) => {
         throw new Error("User not authenticated");
       }
       
+      // Make sure we preserve the full display name (including surname)
+      const fullDisplayName = data.displayName ? data.displayName.trim() : auth.currentUser.displayName;
+      console.log("Updating profile with full name:", fullDisplayName);
+      
       // Update Firebase Auth profile
       await updateProfile(auth.currentUser, {
-        displayName: data.displayName || auth.currentUser.displayName,
+        displayName: fullDisplayName,
         photoURL: data.photoURL || auth.currentUser.photoURL
       });
       
       // Update user in Firestore
       const userRef = doc(db, "users", auth.currentUser.uid);
       await setDoc(userRef, {
-        displayName: data.displayName || auth.currentUser.displayName,
+        fullName: fullDisplayName, // Store as fullName field
+        displayName: fullDisplayName, // Also store as displayName for compatibility
         photoURL: data.photoURL || auth.currentUser.photoURL,
         updatedAt: new Date()
       }, { merge: true });
-      
-      // Update the local user state
+        
+      // Update the local user state with the full name
       setUser(prev => ({
         ...prev,
-        displayName: data.displayName || prev.displayName,
+        fullName: fullDisplayName,
+        displayName: fullDisplayName,
         photoURL: data.photoURL || prev.photoURL
       }));
       
@@ -485,6 +589,45 @@ export const AuthContextProvider = ({ children }) => {
     } catch (error) {
       console.error("Error updating profile:", error);
       throw error;
+    }
+  };
+  // Function to check if user profile is complete
+  const checkProfileCompletion = async (userId) => {
+    if (!userId) return false;
+    
+    try {
+      const userRef = doc(db, "users", userId);
+      const userDoc = await getDoc(userRef);
+      
+      if (userDoc.exists() && userDoc.data().profileCompleted) {
+        // Update local state
+        setIsProfileComplete(true);
+        
+        // Also update the user object to include the profileCompleted flag
+        setUser(prev => ({
+          ...prev,
+          profileCompleted: true,
+          ...userDoc.data() // Include all user data from Firestore to ensure we have everything
+        }));
+        
+        return true;
+      } else {
+        setIsProfileComplete(false);
+        
+        // Update the user object to mark profile as not completed
+        if (user) {
+          setUser(prev => ({
+            ...prev,
+            profileCompleted: false
+          }));
+        }
+        
+        return false;
+      }
+    } catch (error) {
+      console.error("Error checking profile completion:", error);
+      setIsProfileComplete(false);
+      return false;
     }
   };
 
@@ -498,7 +641,9 @@ export const AuthContextProvider = ({ children }) => {
         signInWithGoogle,
         resetPassword,
         updateUserProfile,
-        loading
+        loading,
+        isProfileComplete,
+        checkProfileCompletion
       }}
     >
       {children}

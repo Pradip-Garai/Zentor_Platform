@@ -63,7 +63,8 @@ export default function RootLayout({ children }) {
               {children}
             </main>
 
-            {/* Footer */}            <footer className="relative z-10 border-t border-gray-800 bg-black/90 backdrop-blur-xl">
+            {/* Footer */}            
+            <footer className="relative z-10 border-t border-gray-800 bg-black/90 backdrop-blur-xl">
               <div className="container mx-auto px-4 -mt-4">                <div className="max-w-7xl mx-auto">
                 <div className="flex flex-col md:flex-row justify-center items-center py-8">
                   {/* Logo and description */}
