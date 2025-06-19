@@ -89,9 +89,31 @@ export const AuthContextProvider = ({ children }) => {
         const userData = {
           uid: user.uid,
           email: user.email,
-          displayName: user.displayName,
+          displayName: user.displayName || (user.email ? user.email.split('@')[0] : ''),
           photoURL: user.photoURL
         };
+        
+        // If displayName is missing in auth, update it with email prefix
+        if (!user.displayName && user.email) {
+          const generatedName = user.email.split('@')[0];
+          try {
+            // Generate an avatar based on the email
+            const encodedName = encodeURIComponent(generatedName);
+            const avatarUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=random&color=fff&size=200`;
+            
+            await updateProfile(user, {
+              displayName: generatedName,
+              photoURL: user.photoURL || avatarUrl
+            });
+            
+            userData.displayName = generatedName;
+            userData.photoURL = user.photoURL || avatarUrl;
+            
+            console.log("Updated auth profile with generated name from email");
+          } catch (profileError) {
+            console.error("Failed to update auth profile with email name:", profileError);
+          }
+        }
         
         // Try to get additional user info from Firestore
         try {
@@ -183,40 +205,40 @@ export const AuthContextProvider = ({ children }) => {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       
       // Update profile to include displayName
-      if (displayName) {
-        try {
-          await updateProfile(userCredential.user, { displayName });
-          
-          // Generate default profile picture URL (using UI Avatars API or similar)
-          // This creates a profile image based on initials
-          const encodedName = encodeURIComponent(displayName);
-          const avatarUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=random&color=fff&size=200`;
-          
-          // Update the profile with the generated avatar
-          await updateProfile(userCredential.user, { 
-            displayName, 
-            photoURL: avatarUrl
-          });
-          
-          console.log("Updated user profile with name and generated avatar");
-        } catch (profileError) {
-          console.error("Error updating profile:", profileError);
-          // Continue with the sign-up process even if profile update fails
-        }
+      // Use either the provided displayName or generate one from the email
+      const userDisplayName = displayName || email.split('@')[0];
+      
+      try {
+        // Generate default profile picture URL (using UI Avatars API or similar)
+        // This creates a profile image based on initials
+        const encodedName = encodeURIComponent(userDisplayName);
+        const avatarUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=random&color=fff&size=200`;
+        
+        // Update the profile with the displayName and generated avatar
+        await updateProfile(userCredential.user, { 
+          displayName: userDisplayName, 
+          photoURL: avatarUrl
+        });
+        
+        console.log("Updated user profile with name and generated avatar");
+      } catch (profileError) {
+        console.error("Error updating profile:", profileError);
+        // Continue with the sign-up process even if profile update fails
       }
       
       // Try to create user document in Firestore, but don't let it fail the entire signup
       try {
         await createUserDocument({
           ...userCredential.user,
-          displayName: displayName || '',
+          displayName: userDisplayName,
           photoURL: userCredential.user.photoURL || ''
         });
       } catch (firestoreError) {
         console.error("Error saving user to Firestore (continuing with signup):", firestoreError);
         // We'll continue the signup process even if Firestore operations fail
       }
-        // Store token in cookie - critical for middleware
+      
+      // Store token in cookie - critical for middleware
       try {
         const idToken = await userCredential.user.getIdToken();
         
@@ -249,6 +271,25 @@ export const AuthContextProvider = ({ children }) => {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       
+      // Set a displayName from email if one doesn't exist
+      if (!userCredential.user.displayName) {
+        const generatedName = email.split('@')[0];
+        try {
+          // Generate an avatar based on the email
+          const encodedName = encodeURIComponent(generatedName);
+          const avatarUrl = `https://ui-avatars.com/api/?name=${encodedName}&background=random&color=fff&size=200`;
+          
+          await updateProfile(userCredential.user, {
+            displayName: generatedName,
+            photoURL: userCredential.user.photoURL || avatarUrl
+          });
+          
+          console.log("Updated user profile with generated name from email");
+        } catch (profileError) {
+          console.error("Error updating profile during login:", profileError);
+        }
+      }
+      
       // Try to check/update user document on login, but don't fail login if it doesn't work
       try {
         // Get user document to ensure we have the most up-to-date user information
@@ -270,12 +311,15 @@ export const AuthContextProvider = ({ children }) => {
             // Ensure all essential user fields exist
             uid: userCredential.user.uid,
             email: userCredential.user.email,
-            displayName: userCredential.user.displayName || userDoc.data().displayName || '',
+            displayName: userCredential.user.displayName || userDoc.data().displayName || email.split('@')[0],
             photoURL: userCredential.user.photoURL || userDoc.data().photoURL || '',
           }, { merge: true });
         } else {
           // If user document doesn't exist, create it
-          await createUserDocument(userCredential.user);
+          await createUserDocument({
+            ...userCredential.user,
+            displayName: userCredential.user.displayName || email.split('@')[0]
+          });
         }
       } catch (firestoreError) {
         console.error("Error updating user document (continuing with login):", firestoreError);

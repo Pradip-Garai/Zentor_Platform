@@ -25,7 +25,6 @@ export default function UserAuthNav() {
       console.error('Failed to logout', error);
     }
   };
-
   // Get the user's initials for avatar fallback
   const getInitials = () => {
     if (!user) return 'U'; // Default if no user
@@ -34,18 +33,23 @@ export default function UserAuthNav() {
     if (!user.displayName || user.displayName.trim() === '') {
       if (user.email) {
         const emailPrefix = user.email.split('@')[0];
-        return emailPrefix.substring(0, 2).toUpperCase();
+        // Get first 2 characters of email prefix, or the whole prefix if it's just 1 character
+        return emailPrefix.length >= 2 
+          ? emailPrefix.substring(0, 2).toUpperCase() 
+          : emailPrefix.toUpperCase();
       }
       return 'U';
     }
 
     // For users with display names, use first letter of each word
-    return user.displayName
+    const initials = user.displayName
       .split(' ')
       .map(name => name[0])
       .join('')
-      .toUpperCase()
-      .substring(0, 2);
+      .toUpperCase();
+      
+    // Return up to 2 characters, but at least 1
+    return initials.length > 0 ? initials.substring(0, 2) : 'U';
   };
 
   if (!user) {
@@ -69,11 +73,12 @@ export default function UserAuthNav() {
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <ProfileImage user={user} size="md" />
         </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
+      </DropdownMenuTrigger>      <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium">{user.displayName}</p>
+            <p className="text-sm font-medium">
+              {user.displayName ? user.displayName : user.email ? user.email.split('@')[0] : 'User'}
+            </p>
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </DropdownMenuLabel>
@@ -83,9 +88,6 @@ export default function UserAuthNav() {
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/profile">Profile</Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link href="/settings">Settings</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>

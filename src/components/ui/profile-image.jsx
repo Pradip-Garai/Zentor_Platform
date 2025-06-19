@@ -8,15 +8,27 @@ export function ProfileImage({ user, size = 'md', className = '' }) {
     if (!name) return '';
     const encodedName = encodeURIComponent(name);
     return `https://ui-avatars.com/api/?name=${encodedName}&background=random&color=fff&size=200`;
-  };
-  const getInitials = (name) => {
-    if (!name) return 'U';
-    return name
+  };  const getInitials = (name) => {
+    // If no name is provided, try to use the email
+    if (!name) {
+      if (user?.email) {
+        const emailPrefix = user.email.split('@')[0];
+        return emailPrefix.length >= 2 
+          ? emailPrefix.substring(0, 2).toUpperCase()
+          : emailPrefix.toUpperCase();
+      }
+      return 'U';
+    }
+    
+    // For users with names, get initials
+    const initials = name
       .split(' ')
       .map(part => part[0])
       .join('')
-      .toUpperCase()
-      .substring(0, 2);
+      .toUpperCase();
+      
+    // Return up to 2 characters, but at least 1
+    return initials.length > 0 ? initials.substring(0, 2) : 'U';
   };
 
   // Define sizes
@@ -29,9 +41,10 @@ export function ProfileImage({ user, size = 'md', className = '' }) {
   };
 
   const sizeClass = sizeClasses[size] || sizeClasses.md;
-
   // Determine the photo URL to use
-  const photoURL = user?.photoURL || (user?.displayName ? generateAvatarUrl(user?.displayName) : '');
+  const photoURL = user?.photoURL || 
+                  (user?.displayName ? generateAvatarUrl(user?.displayName) : 
+                   user?.email ? generateAvatarUrl(user.email.split('@')[0]) : '');
 
   return (
     <Avatar className={`${sizeClass} ${className}`}>
