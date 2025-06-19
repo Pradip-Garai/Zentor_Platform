@@ -36,3 +36,16 @@ export async function getSession() {
   
   return { token };
 }
+
+// Added auth function to support server components
+export async function auth() {
+  const session = await getSession();
+  
+  if (!session) {
+    return { userId: null };
+  }
+  
+  // For now, we're using the token itself as the userId
+  // In a real application, you would verify the token and extract the actual userId
+  return { userId: session.token };
+}
