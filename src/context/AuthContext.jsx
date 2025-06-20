@@ -632,10 +632,25 @@ export const AuthContextProvider = ({ children }) => {
       throw error;
     }
   };
-
   const resetPassword = async (email) => {
-    return await sendPasswordResetEmail(auth, email);
-  };  // Function to update user profile
+    try {
+      // Add more detailed configuration for better UX
+      await sendPasswordResetEmail(auth, email, {
+        // URL to redirect to after user resets their password (should match Firebase console settings)
+        // Fallback to a generic URL if needed in the configuration
+        url: window.location.origin + '/auth/signin',
+        handleCodeInApp: false, // Set to true if you want to handle password reset in the app
+      });
+      
+      console.log("Password reset email sent to:", email);
+      return true;
+    } catch (error) {
+      console.error("Error sending password reset email:", error.code, error.message);
+      throw error;
+    }
+  };
+  
+  // Function to update user profile
   const updateUserProfile = async (data) => {
     try {
       if (!auth.currentUser) {

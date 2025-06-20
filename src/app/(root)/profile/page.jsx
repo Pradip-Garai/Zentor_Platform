@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, deleteDoc } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import { industries } from '@/data/industries';
-import { updatePassword } from 'firebase/auth';
+import { updatePassword, deleteUser, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,8 +68,14 @@ export default function ProfilePage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordError, setPasswordError] = useState('');  
   const [passwordSuccess, setPasswordSuccess] = useState('');
-  const [changingPassword, setChangingPassword] = useState(false);
-  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  
+  // Account deletion states
+  const [deletionPassword, setDeletionPassword] = useState('');
+  const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
+  const [deletionError, setDeletionError] = useState('');
+  const [confirmationDialogOpen, setConfirmationDialogOpen] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   
   // Handle switching between user types for showing different fields
   const handleUserTypeChange = (value) => {
@@ -236,6 +242,54 @@ export default function ProfilePage() {
       setChangingPassword(false);
     }  };
 
+  // Handle account deletion
+  const handleDeleteAccount = async () => {
+    setDeletingAccount(true);
+    setDeletionError('');
+    
+    try {
+      if (!auth.currentUser) {
+        throw new Error("You must be logged in to delete your account");
+      }
+      
+      // Reauthenticate the user first (required for sensitive operations)
+      const credential = EmailAuthProvider.credential(
+        auth.currentUser.email,
+        deletionPassword
+      );
+      
+      await reauthenticateWithCredential(auth.currentUser, credential);
+      
+      // First delete the user document from Firestore
+      await deleteDoc(doc(db, "users", auth.currentUser.uid));
+      
+      // Then delete the Firebase Auth account
+      await deleteUser(auth.currentUser);
+      
+      // Close dialogs and redirect to home page
+      setDeletionDialogOpen(false);
+      setConfirmationDialogOpen(false);
+      
+      // The auth state change listener in AuthContext will handle redirecting to home
+      // and cleaning up the local user state and cookie
+    } catch (error) {
+      console.error("Error deleting account:", error);
+      let errorMessage = "Failed to delete account. Please try again.";
+      
+      if (error.code === 'auth/wrong-password') {
+        errorMessage = "Incorrect password. Please try again.";
+      } else if (error.code === 'auth/too-many-requests') {
+        errorMessage = "Too many unsuccessful attempts. Please try again later.";
+      } else if (error.code === 'auth/requires-recent-login') {
+        errorMessage = "For security, please sign out and sign in again before deleting your account.";
+      }
+      
+      setDeletionError(errorMessage);
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
   // Generate avatar from name if no photo URL
   const generateAvatarUrl = (name) => {
     if (!name) return '';
@@ -313,7 +367,7 @@ export default function ProfilePage() {
         <TabsContent value="profile" className="space-y-6">
           {/* Profile Overview Card */}
           <Card className="overflow-hidden border-none shadow-md">
-            <div className="relative -mt-7 h-32 bg-gradient-to-r from-primary/20 via-primary/10 to-background">
+            <div className="relative -mt-7 h-32 bg-gradient-to-r from-primary/90 to-secondary">
               <div className="absolute -bottom-16 left-8">
                 <div className="ring-4 ring-background rounded-full">
                   <ProfileImage 
@@ -898,94 +952,123 @@ export default function ProfilePage() {
             </Card>
           </div>
         </TabsContent>
-        
-        <TabsContent value="settings" className="space-y-6">
+          <TabsContent value="settings" className="space-y-6">
           <Card>
             <CardHeader>
               <CardTitle>Account Settings</CardTitle>
-              <CardDescription>Manage your account preferences</CardDescription>
+              <CardDescription>Manage your account</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-lg font-medium mb-4">Communication Preferences</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="font-medium">Email Notifications</Label>
-                        <p className="text-sm text-muted-foreground">Receive email about account updates and resource recommendations</p>
-                      </div>
-                      <input 
-                        type="checkbox" 
-                        className="h-6 w-6 rounded-md border border-input"
-                        defaultChecked 
-                      />
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="font-medium">Marketing Communications</Label>
-                        <p className="text-sm text-muted-foreground">Receive information about new features and special offers</p>
-                      </div>
-                      <input 
-                        type="checkbox" 
-                        className="h-6 w-6 rounded-md border border-input"
-                        defaultChecked 
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div>
-                  <h3 className="text-lg font-medium mb-4">Privacy Settings</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="font-medium">Public Profile</Label>
-                        <p className="text-sm text-muted-foreground">Allow your profile to be viewed by other users</p>
-                      </div>
-                      <input 
-                        type="checkbox" 
-                        className="h-6 w-6 rounded-md border border-input"
-                        defaultChecked 
-                      />
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="font-medium">Activity Tracking</Label>
-                        <p className="text-sm text-muted-foreground">Allow us to track your learning activities to provide better recommendations</p>
-                      </div>
-                      <input 
-                        type="checkbox" 
-                        className="h-6 w-6 rounded-md border border-input"
-                        defaultChecked 
-                      />
-                    </div>
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div>
                   <h3 className="text-lg font-medium mb-4">Account Actions</h3>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-sm text-muted-foreground mb-2">Delete your account and all associated data. This action cannot be undone.</p>
-                      <Button variant="destructive" className="mr-2">Delete Account</Button>
-                    </div>
-                    
-                    <div>
-                      <p className="text-sm text-muted-foreground mb-2">Download a copy of all your personal data.</p>
-                      <Button variant="outline">Export Data</Button>
+                      <div className="flex items-start space-x-2">
+                        <AlertCircle className="h-5 w-5 text-destructive mt-0.5" />
+                        <div>
+                          <h4 className="font-medium">Delete Your Account</h4>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Delete your account and all associated data permanently.
+                            This action cannot be undone.
+                          </p>
+                        </div>
+                      </div>
+                      <Button 
+                        variant="destructive" 
+                        onClick={() => setConfirmationDialogOpen(true)}
+                      >
+                        Delete Account
+                      </Button>
                     </div>
                   </div>
                 </div>
               </div>
             </CardContent>
           </Card>
+          
+          {/* First confirmation dialog */}
+          <Dialog open={confirmationDialogOpen} onOpenChange={setConfirmationDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Are you sure?</DialogTitle>
+                <DialogDescription>
+                  This action cannot be undone. This will permanently delete your account
+                  and remove all your data from our servers.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex items-center space-x-2">
+                <AlertCircle className="h-5 w-5 text-destructive" />
+                <p className="text-sm text-destructive">All your profile data will be permanently deleted</p>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setConfirmationDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button variant="destructive" onClick={() => {
+                  setConfirmationDialogOpen(false);
+                  setDeletionDialogOpen(true);
+                }}>
+                  Yes, delete my account
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+          
+          {/* Password verification dialog */}
+          <Dialog open={deletionDialogOpen} onOpenChange={setDeletionDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Confirm with your password</DialogTitle>
+                <DialogDescription>
+                  For security, please enter your current password to delete your account
+                </DialogDescription>
+              </DialogHeader>
+              
+              {deletionError && (
+                <Alert variant="destructive">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle>Error</AlertTitle>
+                  <AlertDescription>{deletionError}</AlertDescription>
+                </Alert>
+              )}
+              
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="current-password">Current Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="current-password"
+                      type={showCurrentPassword ? "text" : "password"}
+                      value={deletionPassword}
+                      onChange={(e) => setDeletionPassword(e.target.value)}
+                      disabled={deletingAccount}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                      className="absolute right-2 top-2.5 text-muted-foreground"
+                    >
+                      {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setDeletionDialogOpen(false)} disabled={deletingAccount}>
+                  Cancel
+                </Button>
+                <Button 
+                  variant="destructive" 
+                  onClick={handleDeleteAccount} 
+                  disabled={!deletionPassword || deletingAccount}
+                >
+                  {deletingAccount ? "Deleting..." : "Confirm Deletion"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </TabsContent>
       </Tabs>
     </div>
