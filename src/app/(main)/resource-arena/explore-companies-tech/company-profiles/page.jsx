@@ -209,7 +209,7 @@ export default function CompanyList() {
             >
               <Card className="p-6 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-900 to-black border-gray-800 hover:border-gray-500 border-2 hover:shadow-lg hover:shadow-gray-800/20">
                 <div className="flex flex-col items-center justify-center min-h-[200px]">
-                  <div className="w-32 h-32 relative mb-4 bg-gray-900/50 rounded-md overflow-hidden">
+                  <div className="w-32 h-32 relative mb-4 rounded-md overflow-hidden">
                     <Image
                       src={company.logo}
                       alt={`${company.name} logo`}
