@@ -55,12 +55,11 @@ export default function UserAuthNav() {
     // Return up to 2 characters, but at least 1
     return initials.length > 0 ? initials.substring(0, 2) : 'U';
   };
-
   // Show loading state while checking authentication
   if (loading) {
     return (
       <div className="flex items-center gap-2">
-        <div className="h-9 w-9 rounded-full bg-gray-700 animate-pulse"></div>
+        <div className="h-9 w-9 rounded-full border-2 border-t-primary border-r-transparent border-b-primary border-l-transparent animate-spin"></div>
       </div>
     );
   }

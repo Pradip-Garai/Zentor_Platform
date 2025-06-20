@@ -8,6 +8,7 @@ import { db } from "@/lib/firebase";
 import { collection, doc, getDoc, setDoc, query, where, getDocs } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Loader2 } from "lucide-react";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 const IndustryInsightsPage = () => {
   const [insights, setInsights] = useState(null);
@@ -152,15 +153,8 @@ const IndustryInsightsPage = () => {
   const handleRefresh = () => {
     fetchInsights(true);
   };
-
   if (loading && !insights) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center">
-        <Loader2 size={40} className="text-primary animate-spin mb-4" />
-        <p className="text-xl font-medium">Loading industry insights...</p>
-        <p className="text-muted-foreground mt-2">This may take a moment</p>
-      </div>
-    );
+    return <LoadingScreen message="Loading industry insights..." />;
   }
 
   return (

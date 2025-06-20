@@ -3,6 +3,7 @@
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { LoadingScreen } from '@/components/ui/loading-screen';
 
 export default function ProtectedRoute({ children, requireProfile = true }) {
   const { user, loading, isProfileComplete, checkProfileCompletion } = useAuth();
@@ -102,17 +103,9 @@ export default function ProtectedRoute({ children, requireProfile = true }) {
       checkAuthAndProfile();
     }
   }, [user, loading, router, requireProfile, checkProfileCompletion]);
-
   // Show loading state while checking authentication
   if (loading || isChecking) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-full border-4 border-t-primary border-r-transparent border-b-primary border-l-transparent animate-spin"></div>
-          <p className="text-gray-400">Verifying authentication...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Verifying authentication..." />;
   }
 
   // If authenticated, render children

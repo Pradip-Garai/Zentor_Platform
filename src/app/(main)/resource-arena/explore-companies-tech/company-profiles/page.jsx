@@ -7,6 +7,7 @@ import { useEffect, useState, useCallback } from "react";
 import { db } from "@/lib/firebase";
 import { collection, getDocs, query, limit } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 // Cache for storing fetched companies
 const CACHE_KEY = "zentor_companies_cache";
@@ -113,31 +114,8 @@ export default function CompanyList() {
       </div>
     </Card>
   );
-
   if (loading) {
-    return (
-      <div className="min-h-screen -mt-7 bg-black/95 px-4 py-8">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-4xl font-bold text-center mb-2 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
-            Choose Your Dream Company
-          </h1>
-          <p className="text-gray-400 text-center mb-6 flex items-center justify-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading company profiles...
-          </p>
-          
-          <div className="max-w-md mx-auto mb-8">
-            <div className="w-full h-10 rounded-lg bg-gray-900 animate-pulse"></div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <CompanySkeleton key={index} />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Loading company profiles..." />;
   }
   
   // Error state

@@ -10,6 +10,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { industries } from '@/data/industries';
 import { userCache } from '@/lib/utils';
+import { LoadingScreen } from '@/components/ui/loading-screen';
 
 const ResourceArenaPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -143,15 +144,7 @@ const ResourceArenaPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-        >
-          {isLoading ? (
-            // Skeleton loader for the welcome message
-            <>
-              <div className="h-12 md:h-14 w-3/4 mx-auto bg-gray-700 animate-pulse rounded mb-4"></div>
-              <div className="h-5 w-1/2 mx-auto bg-gray-700 animate-pulse rounded mb-2"></div>
-              <div className="h-4 w-2/3 mx-auto bg-gray-700 animate-pulse rounded mb-8"></div>
-            </>
-          ) : userProfile ? (
+        >          {!isLoading && userProfile ? (
             <>
               <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
                 Welcome, {userProfile.displayName || user?.displayName || 'there'}!
@@ -199,33 +192,8 @@ const ResourceArenaPage = () => {
             </>
           )}
         </motion.div>
-        
-        {isLoading ? (
-          <div className="text-center py-16">
-            <svg
-              className="animate-spin h-10 w-10 mx-auto mb-4 text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              ></circle>
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v16a8 8 0 01-8-8z"
-              ></path>
-            </svg>
-            <p className="text-lg text-gray-400">
-              Loading your profile and resources...
-            </p>
-          </div>
+          {isLoading ? (
+          <LoadingScreen message="Loading your profile and resources..." />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {filteredResources.map((resource, index) => {

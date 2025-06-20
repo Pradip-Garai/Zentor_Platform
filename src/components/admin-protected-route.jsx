@@ -3,6 +3,7 @@
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { LoadingScreen } from '@/components/ui/loading-screen';
 
 const ADMIN_EMAIL = "zentor2026@gmail.com";
 
@@ -21,17 +22,9 @@ export default function AdminProtectedRoute({ children }) {
       }
     }
   }, [user, loading, router]);
-
   // Show loading state while checking authentication
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-full border-4 border-t-red-500 border-r-transparent border-b-red-500 border-l-transparent animate-spin"></div>
-          <p className="text-gray-400">Verifying admin access...</p>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Verifying admin access..." />;
   }
 
   // Check if user is admin

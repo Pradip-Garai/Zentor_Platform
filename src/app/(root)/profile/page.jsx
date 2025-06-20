@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { LoadingScreen } from '@/components/ui/loading-screen';
 
 export default function ProfilePage() {
   const { user, loading, updateUserProfile } = useAuth();
@@ -327,22 +328,8 @@ export default function ProfilePage() {
       expertise
     });
   };
-
   if (loading) {
-    return (
-      <div className="flex min-h-[80vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="relative h-16 w-16">
-            <div className="absolute inset-0 h-16 w-16 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-            <div className="absolute inset-0 h-16 w-16 animate-pulse opacity-50 rounded-full border-4 border-primary/30"></div>
-          </div>
-          <div className="text-center">
-            <p className="text-lg font-medium animate-pulse">Loading your profile...</p>
-            <p className="text-sm text-muted-foreground mt-1">Please wait a moment</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <LoadingScreen message="Loading your profile..." />;
   }
   
   return (
