@@ -192,7 +192,8 @@ const Page = () => {
               </Button>
             </form>
           </div>
-        </motion.div>        {/* Multi-step loader */}
+        </motion.div>        
+        {/* Multi-step loader */}
         <MultiStepLoader
           loadingStates={loadingStates}
           loading={loading}
