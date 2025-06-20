@@ -96,6 +96,7 @@ export default function AddCompanyPage() {
 
       // 2. Prepare data for Firestore
       const companyData = {
+        cid: form.companyId,
         name: form.name,
         logo: logoUrl || "", // Ensure it's never undefined
         sections: {
