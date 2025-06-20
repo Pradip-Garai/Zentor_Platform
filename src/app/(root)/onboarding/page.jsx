@@ -3,21 +3,28 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { doc, setDoc } from 'firebase/firestore';
+import { db, auth } from '@/lib/firebase';
 import { industries } from '@/data/industries';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { doc, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function OnboardingPage() {
     const router = useRouter();
-    const { user, updateUserProfile } = useAuth(); const [activeTab, setActiveTab] = useState('student');
+    const { user, updateUserProfile, setUser } = useAuth();
+    const [activeTab, setActiveTab] = useState('student');
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
-    const [errorMessage, setErrorMessage] = useState('');    // Student form state
+    const [errorMessage, setErrorMessage] = useState('');
+    
+    // Get technology industry and specializations
+    const techIndustry = industries.find(industry => industry.id === 'tech');
+    const techSpecializations = techIndustry ? techIndustry.subIndustries : [];
+
+    // Student form state
     const [studentData, setStudentData] = useState({
         college: '',
         degree: '',
@@ -26,25 +33,29 @@ export default function OnboardingPage() {
         currentYear: '',
         skills: '',
         bio: '',
-        industry: '',
+        industry: 'tech', // Default to tech industry
         specialization: '',
-    });    // Professional form state
+    });
+
+    // Professional form state
     const [professionalData, setProfessionalData] = useState({
         company: '',
         position: '',
         yearsOfExperience: '',
         isFresher: false,
-        industry: '',
+        industry: 'tech', // Default to tech industry
         specialization: '',
         skills: '',
         bio: '',
-    });    // Freelancer form state
+    });
+
+    // Freelancer form state
     const [freelancerData, setFreelancerData] = useState({
         yearsOfExperience: '',
         expertise: '',
         skills: '',
         bio: '',
-        industry: '',
+        industry: 'tech', // Default to tech industry
         specialization: '',
     });
     // Redirect if not logged in or if profile is already complete
@@ -101,11 +112,7 @@ export default function OnboardingPage() {
         setSuccessMessage('');
     };    const validateForm = (data, userType) => {
         // Required fields for all types
-        const requiredFields = ['skills', 'bio'];
-        
-        if (userType !== 'freelancer') {
-            requiredFields.push('industry', 'specialization');
-        }
+        const requiredFields = ['skills', 'bio', 'specialization'];
         
         // Add specific required fields based on user type
         if (userType === 'student') {
@@ -148,7 +155,9 @@ export default function OnboardingPage() {
                 setErrorMessage('You must be logged in to complete your profile');
                 setLoading(false);
                 return;
-            } let formData;
+            } 
+            
+            let formData;
             let userType;
 
             // Determine which form data to use based on active tab
@@ -175,7 +184,9 @@ export default function OnboardingPage() {
                 userType,
                 profileCompleted: true,
                 updatedAt: new Date(),
-            };            // Update user profile if needed (keeping existing displayName)
+            };
+            
+            // Update user profile if needed (keeping existing displayName)
             if (user?.displayName) {
                 await updateUserProfile({
                     displayName: user.displayName,
@@ -184,7 +195,32 @@ export default function OnboardingPage() {
 
             // Then update Firestore document with all profile data
             const userRef = doc(db, "users", user.uid);
-            await setDoc(userRef, profileData, { merge: true });
+            await setDoc(userRef, profileData, { merge: true });            // Force refresh the auth token to include updated claims/profile status
+            if (auth.currentUser) {
+                await auth.currentUser.getIdToken(true);
+                
+                // Update session on server-side
+                try {
+                    const idToken = await auth.currentUser.getIdToken();
+                    await fetch('/api/auth/session', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ token: idToken }),
+                        credentials: 'include',
+                    });
+                    
+                    // Update local user object via updateUserProfile instead of using setUser directly
+                    await updateUserProfile({
+                        ...user,
+                        profileCompleted: true,
+                        ...profileData
+                    });
+                } catch (sessionError) {
+                    console.error("Error updating session:", sessionError);
+                }
+            }
 
             setSuccessMessage('Profile completed successfully!');
 
@@ -199,33 +235,10 @@ export default function OnboardingPage() {
         } finally {
             setLoading(false);
         }
-    };
-
-    // Get all industry options
-    const industryOptions = industries.map(industry => (
-        <option key={industry.id} value={industry.id}>{industry.name}</option>
+    };    // Generate technology specialization options
+    const techSpecializationOptions = techSpecializations.map((spec, index) => (
+        <option key={index} value={spec}>{spec}</option>
     ));
-
-    // Get specialization options based on selected industry
-    const getSpecializationOptions = (industryId) => {
-        const selectedIndustry = industries.find(ind => ind.id === industryId);
-        if (!selectedIndustry) return [];
-
-        return selectedIndustry.subIndustries.map((spec, index) => (
-            <option key={index} value={spec}>{spec}</option>
-        ));
-    };
-    // Get student specializations
-    const studentSpecializations = studentData.industry ?
-        getSpecializationOptions(studentData.industry) : [];
-
-    // Get professional specializations
-    const professionalSpecializations = professionalData.industry ?
-        getSpecializationOptions(professionalData.industry) : [];
-
-    // Get freelancer specializations
-    const freelancerSpecializations = freelancerData.industry ?
-        getSpecializationOptions(freelancerData.industry) : [];
 
     return (
         <div className="flex min-h-screen p-4 md:p-8">
@@ -322,29 +335,9 @@ export default function OnboardingPage() {
                                             <option value="3">3rd Year</option>
                                             <option value="4">4th Year</option>
                                             <option value="5">5th Year</option>
-                                            <option value="6">6th Year</option>
-                                            <option value="7">7th Year</option>
-                                            <option value="8">8th Year</option>
                                         </select>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="student-industry">Industry of Interest</Label>
-                                        <select
-                                            id="student-industry"
-                                            name="industry"
-                                            value={studentData.industry}
-                                            onChange={handleStudentChange}
-                                            className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm"
-                                            required
-                                        >
-                                            <option value="">Select Industry</option>
-                                            {industryOptions}
-                                        </select>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="student-specialization">Specialization</Label>
+                                    </div>                                    <div className="space-y-2">
+                                        <Label htmlFor="student-specialization">Technology Specialization</Label>
                                         <select
                                             id="student-specialization"
                                             name="specialization"
@@ -352,10 +345,9 @@ export default function OnboardingPage() {
                                             onChange={handleStudentChange}
                                             className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm"
                                             required
-                                            disabled={!studentData.industry}
                                         >
-                                            <option value="">Select Specialization</option>
-                                            {studentSpecializations}
+                                            <option value="">Select Technology Specialization</option>
+                                            {techSpecializationOptions}
                                         </select>
                                     </div>
 
@@ -368,6 +360,7 @@ export default function OnboardingPage() {
                                             onChange={handleStudentChange}
                                             placeholder="e.g., Python, JavaScript, Project Management"
                                             required
+                                            className="xl:w-207 w-full"
                                         />
                                         <p className="text-xs text-muted-foreground">Separate multiple skills with commas</p>
                                     </div>
@@ -443,25 +436,8 @@ export default function OnboardingPage() {
                                             required
                                             disabled={professionalData.isFresher}
                                         />
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="prof-industry">Industry</Label>
-                                        <select
-                                            id="prof-industry"
-                                            name="industry"
-                                            value={professionalData.industry}
-                                            onChange={handleProfessionalChange}
-                                            className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm"
-                                            required
-                                        >
-                                            <option value="">Select Industry</option>
-                                            {industryOptions}
-                                        </select>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="prof-specialization">Specialization</Label>
+                                    </div>                                    <div className="space-y-2">
+                                        <Label htmlFor="prof-specialization">Technology Specialization</Label>
                                         <select
                                             id="prof-specialization"
                                             name="specialization"
@@ -469,10 +445,9 @@ export default function OnboardingPage() {
                                             onChange={handleProfessionalChange}
                                             className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm"
                                             required
-                                            disabled={!professionalData.industry}
                                         >
-                                            <option value="">Select Specialization</option>
-                                            {professionalSpecializations}
+                                            <option value="">Select Technology Specialization</option>
+                                            {techSpecializationOptions}
                                         </select>
                                     </div>
 
@@ -485,6 +460,7 @@ export default function OnboardingPage() {
                                             onChange={handleProfessionalChange}
                                             placeholder="e.g., Python, React, DevOps, Leadership"
                                             required
+                                            className="xl:w-207 w-full"
                                         />
                                         <p className="text-xs text-muted-foreground">Separate multiple skills with commas</p>
                                     </div>
@@ -535,26 +511,8 @@ export default function OnboardingPage() {
                                             placeholder="e.g., Web Development, Graphic Design, Content Writing"
                                             required
                                         />
-                                    </div>
-
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="freelancer-industry">Industry Focus</Label>
-                                        <select
-                                            id="freelancer-industry"
-                                            name="industry"
-                                            value={freelancerData.industry}
-                                            onChange={handleFreelancerChange}
-                                            className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm"
-                                            required
-                                        >
-                                            <option value="">Select Industry</option>
-                                            {industryOptions}
-                                        </select>
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <Label htmlFor="freelancer-specialization">Specialization</Label>
+                                    </div>                                    <div className="space-y-2">
+                                        <Label htmlFor="freelancer-specialization">Technology Specialization</Label>
                                         <select
                                             id="freelancer-specialization"
                                             name="specialization"
@@ -562,10 +520,9 @@ export default function OnboardingPage() {
                                             onChange={handleFreelancerChange}
                                             className="w-full rounded-md border border-input bg-card px-3 py-2.5 text-sm"
                                             required
-                                            disabled={!freelancerData.industry}
                                         >
-                                            <option value="">Select Specialization</option>
-                                            {freelancerData.industry ? getSpecializationOptions(freelancerData.industry) : null}
+                                            <option value="">Select Technology Specialization</option>
+                                            {techSpecializationOptions}
                                         </select>
                                     </div>
                                     <div className="space-y-2">

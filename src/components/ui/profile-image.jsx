@@ -40,15 +40,14 @@ export function ProfileImage({ user, size = 'md', className = '' }) {
     '2xl': 'h-32 w-32',
   };
 
-  const sizeClass = sizeClasses[size] || sizeClasses.md;
-  // Determine the photo URL to use
+  const sizeClass = sizeClasses[size] || sizeClasses.md;  // Determine the photo URL to use
   const photoURL = user?.photoURL || 
                   (user?.displayName ? generateAvatarUrl(user?.displayName) : 
-                   user?.email ? generateAvatarUrl(user.email.split('@')[0]) : '');
+                   user?.email ? generateAvatarUrl(user.email.split('@')[0]) : null);
 
   return (
     <Avatar className={`${sizeClass} ${className}`}>
-      <AvatarImage src={photoURL} alt={user?.displayName || 'User'} />
+      {photoURL && <AvatarImage src={photoURL} alt={user?.displayName || 'User'} />}
       <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
     </Avatar>
   );

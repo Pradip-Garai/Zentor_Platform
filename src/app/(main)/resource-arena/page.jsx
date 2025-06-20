@@ -9,31 +9,53 @@ import { useAuth } from '@/context/AuthContext';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { industries } from '@/data/industries';
+import { userCache } from '@/lib/utils';
 
 const ResourceArenaPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [userProfile, setUserProfile] = useState(null);
-  const { user, checkProfileCompletion } = useAuth();
+  const [isLoading, setIsLoading] = useState(true);
+  const { user, loading } = useAuth();
   
   useEffect(() => {
     const fetchUserProfile = async () => {
+      // Show loading state only if no cached data is available
+      const hasCache = userCache.getProfile(user?.uid);
+      setIsLoading(!hasCache);
+      
       if (user?.uid) {
         try {
+          // Try to get cached profile data first if available
+          const cachedProfile = userCache.getProfile(user.uid);
+          if (cachedProfile) {
+            setUserProfile(cachedProfile);
+            setIsLoading(false);
+          }
+          
+          // Still fetch from Firestore to ensure data is up to date
           const userRef = doc(db, "users", user.uid);
           const userDoc = await getDoc(userRef);
           
           if (userDoc.exists()) {
-            setUserProfile(userDoc.data());
+            const profileData = userDoc.data();
+            setUserProfile(profileData);
+            
+            // Cache the profile data
+            userCache.setProfile(user.uid, profileData);
             
             // Double-check profile completion
-            if (!userDoc.data().profileCompleted) {
+            if (!profileData.profileCompleted) {
               // Redirect to onboarding if somehow user reached here without completed profile
               window.location.href = '/onboarding';
             }
           }
         } catch (error) {
           console.error("Error fetching user profile:", error);
+        } finally {
+          setIsLoading(false);
         }
+      } else {
+        setIsLoading(false);
       }
     };
     
@@ -115,12 +137,21 @@ const ResourceArenaPage = () => {
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
       
-      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">        <motion.div
+      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">
+        <motion.div
           className="text-center mb-12"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-        >          {userProfile ? (
+        >
+          {isLoading ? (
+            // Skeleton loader for the welcome message
+            <>
+              <div className="h-12 md:h-14 w-3/4 mx-auto bg-gray-700 animate-pulse rounded mb-4"></div>
+              <div className="h-5 w-1/2 mx-auto bg-gray-700 animate-pulse rounded mb-2"></div>
+              <div className="h-4 w-2/3 mx-auto bg-gray-700 animate-pulse rounded mb-8"></div>
+            </>
+          ) : userProfile ? (
             <>
               <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
                 Welcome, {userProfile.displayName || user?.displayName || 'there'}!
@@ -169,7 +200,34 @@ const ResourceArenaPage = () => {
           )}
         </motion.div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        {isLoading ? (
+          <div className="text-center py-16">
+            <svg
+              className="animate-spin h-10 w-10 mx-auto mb-4 text-white"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              ></circle>
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8v16a8 8 0 01-8-8z"
+              ></path>
+            </svg>
+            <p className="text-lg text-gray-400">
+              Loading your profile and resources...
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {filteredResources.map((resource, index) => {
             return (
               <motion.div
@@ -220,6 +278,7 @@ const ResourceArenaPage = () => {
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );

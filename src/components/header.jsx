@@ -1,14 +1,12 @@
 "use client";
 
 import Link from 'next/link';
-import React from 'react';
-import { useEffect, useState } from 'react';
-import { Button } from './ui/button';
-import Image from 'next/image';
-import { ModeToggle } from './ui/modeToggle';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import UserAuthNav from './user-auth-nav';
+import { useAuth } from '@/context/AuthContext';
 
 const NavLink = ({ href, children, isMobile, onClick }) => {
     return (
@@ -26,6 +24,14 @@ const NavLink = ({ href, children, isMobile, onClick }) => {
 };
 
 const Header = () => {
+    const { user } = useAuth();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    
+    // Verify authentication status on mount and when user changes
+    useEffect(() => {
+        setIsAuthenticated(!!user);
+    }, [user]);
 
     const navigationItems = [
         // for now nothing

@@ -25,11 +25,13 @@ const ADMIN_EMAIL = "zentor2026@gmail.com";
 async function verifyToken(token) {
   try {
     if (!token || typeof token !== 'string') {
+      console.log('Invalid token format');
       return false;
     }
     
     const parts = token.split('.');
     if (parts.length !== 3) {
+      console.log('Token does not have 3 parts');
       return false;
     }
     
@@ -38,11 +40,19 @@ async function verifyToken(token) {
       const currentTime = Math.floor(Date.now() / 1000);
       
       if (payload.exp && payload.exp < currentTime) {
+        console.log('Token expired');
+        return false;
+      }
+      
+      // Additional basic verification - ensure we have basic required fields
+      if (!payload.uid || !payload.sub || !payload.auth_time) {
+        console.log('Missing required fields in token');
         return false;
       }
       
       return true;
     } catch (decodeError) {
+      console.log('Failed to decode token', decodeError);
       return false;
     }
   } catch (error) {
@@ -105,15 +115,22 @@ export async function middleware(request) {
   );
 
   const authCookie = request.cookies.get('auth_token')?.value;
+  const cookieValid = authCookie ? await verifyToken(authCookie) : false;
 
-  console.log(`Middleware: ${path}, Protected: ${isProtectedRoute}, Admin Protected: ${isAdminProtectedRoute}, Public: ${isPublicRoute}, Has Token: ${!!authCookie}`);
+  console.log(`Middleware: ${path}, Protected: ${isProtectedRoute}, Admin Protected: ${isAdminProtectedRoute}, Public: ${isPublicRoute}, Has Token: ${!!authCookie}, Token Valid: ${cookieValid}`);
+  
   // Handle admin protected routes
   if (isAdminProtectedRoute && !isPublicRoute) {
     if (!authCookie || !(await verifyToken(authCookie))) {
       console.log(`Redirecting to admin-login: No valid token for admin route ${path}`);
-      const redirectUrl = new URL('/admin-login', request.url);
-      redirectUrl.searchParams.set('callbackUrl', path);
-      return NextResponse.redirect(redirectUrl);
+      
+      // Clear any invalid cookies
+      const response = NextResponse.redirect(new URL('/admin-login', request.url));
+      if (authCookie && !cookieValid) {
+        response.cookies.delete('auth_token');
+      }
+      
+      return response;
     }
     
     // Additional check: verify admin access
@@ -129,9 +146,14 @@ export async function middleware(request) {
   if (isProtectedRoute && !isPublicRoute) {
     if (!authCookie || !(await verifyToken(authCookie))) {
       console.log(`Redirecting to signin: No valid token for protected route ${path}`);
-      const redirectUrl = new URL('/auth/signin', request.url);
-      redirectUrl.searchParams.set('callbackUrl', path);
-      return NextResponse.redirect(redirectUrl);
+      
+      // Clear any invalid cookies
+      const response = NextResponse.redirect(new URL('/auth/signin', request.url));
+      if (authCookie && !cookieValid) {
+        response.cookies.delete('auth_token');
+      }
+      
+      return response;
     }
   }
 
@@ -141,6 +163,7 @@ export async function middleware(request) {
     console.log(`Redirecting authenticated user from auth page ${path} to resource-arena`);
     return NextResponse.redirect(new URL('/resource-arena', request.url));
   }
+  
   // Handle authenticated users trying to access admin-login
   if (path.startsWith('/admin-login') && authCookie && (await verifyToken(authCookie))) {
     // Only redirect if the user is actually an admin
@@ -154,6 +177,14 @@ export async function middleware(request) {
       redirectUrl.searchParams.set('error', 'admin-access-denied');
       return NextResponse.redirect(redirectUrl);
     }
+  }
+  
+  // Force logout for any page if there's an invalid auth cookie
+  if (authCookie && !cookieValid && !isAuthPage) {
+    console.log("Found invalid auth cookie, forcing logout");
+    const response = NextResponse.redirect(new URL('/auth/signin', request.url));
+    response.cookies.delete('auth_token');
+    return response;
   }
 
   return NextResponse.next();

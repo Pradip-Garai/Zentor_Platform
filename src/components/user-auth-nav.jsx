@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -15,14 +15,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export default function UserAuthNav() {
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
     try {
+      setIsLoggingOut(true);
       await logout();
-      // No need to redirect here, the middleware will handle it
+      // The logout function now handles redirection
     } catch (error) {
       console.error('Failed to logout', error);
+      setIsLoggingOut(false);
     }
   };
 
@@ -52,6 +55,24 @@ export default function UserAuthNav() {
     // Return up to 2 characters, but at least 1
     return initials.length > 0 ? initials.substring(0, 2) : 'U';
   };
+
+  // Show loading state while checking authentication
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2">
+        <div className="h-9 w-9 rounded-full bg-gray-700 animate-pulse"></div>
+      </div>
+    );
+  }
+
+  // Show logout in progress
+  if (isLoggingOut) {
+    return (
+      <div className="flex items-center gap-2">
+        <div className="h-9 w-9 rounded-full border-2 border-t-primary border-r-transparent border-b-primary border-l-transparent animate-spin"></div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (
@@ -92,8 +113,12 @@ export default function UserAuthNav() {
           <Link href="/profile">Profile</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleLogout}>
-          Sign out
+        <DropdownMenuItem 
+          onClick={isLoggingOut ? undefined : handleLogout} 
+          disabled={isLoggingOut}
+          className={isLoggingOut ? 'opacity-50 cursor-not-allowed' : ''}
+        >
+          {isLoggingOut ? 'Signing out...' : 'Sign out'}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
