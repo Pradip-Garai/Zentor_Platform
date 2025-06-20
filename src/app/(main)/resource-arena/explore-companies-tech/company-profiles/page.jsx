@@ -98,22 +98,10 @@ export default function CompanyList() {
 
   const filteredCompanies = companies.filter((company) =>
     company.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-  // Function to retry loading when there's an error
+  );  // Function to retry loading when there's an error
   const handleRetry = () => {
     setRetryCount(prev => prev + 1);
   };
-
-  // Skeleton loading component
-  const CompanySkeleton = () => (
-    <Card className="p-6 bg-gradient-to-br from-gray-900 to-black border-gray-800 border-2">
-      <div className="flex flex-col items-center justify-center min-h-[200px]">
-        <div className="w-32 h-32 bg-gray-800 rounded-md animate-pulse mb-4"></div>
-        <div className="h-6 w-32 bg-gray-800 rounded-md animate-pulse mb-4"></div>
-        <div className="h-4 w-40 bg-gray-800 rounded-md animate-pulse"></div>
-      </div>
-    </Card>
-  );
   if (loading) {
     return <LoadingScreen message="Loading company profiles..." />;
   }

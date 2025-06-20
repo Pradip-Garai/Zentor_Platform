@@ -4,6 +4,7 @@ import React, { Suspense } from 'react'
 import ProtectedRoute from '@/components/protected-route'
 import { useSearchParams } from 'next/navigation'
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
+import { LoadingScreen } from '@/components/ui/loading-screen'
 
 // Component that uses searchParams
 const DashboardContent = () => {
@@ -30,9 +31,7 @@ const DashboardContent = () => {
 // Loading component
 const DashboardLoader = () => {
   return (
-    <div className="flex container justify-center items-center min-h-screen mx-auto px-4 py-8 w-90 -mt-20">
-      <div className="animate-pulse w-full h-24 bg-gray-800/50 rounded-md"></div>
-    </div>
+    <LoadingScreen message="Loading dashboard..." />
   )
 }
 

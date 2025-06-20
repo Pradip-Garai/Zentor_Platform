@@ -1,9 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { NextResponse } from 'next/server';
+import { geminiApiKeyManager } from '@/lib/utils';
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_API_KEY, {
-  apiVersion: 'v1'
-});
+// Will initialize genAI instance with a key from the rotation system
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -43,14 +42,33 @@ export async function POST(req) {
         { status: 400 }
       );
     }
-
-    const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 2048,
-      },
-    });
+    
+    // Get all available API keys
+    const apiKeys = geminiApiKeyManager.getAllKeys();
+    if (apiKeys.length === 0) {
+      throw new Error("No Gemini API keys configured");
+    }
+    
+    // Try API keys until one succeeds or all fail
+    let lastError = null;
+    for (let attempt = 0; attempt < apiKeys.length; attempt++) {
+      // Get the next API key to try
+      const currentKey = geminiApiKeyManager.getNextKey();
+      console.log(`Trying API key ${currentKey.substring(0, 10)}... for roadmap generation`);
+      
+      try {
+        // Initialize Gemini with the current key
+        const genAI = new GoogleGenerativeAI(currentKey, {
+          apiVersion: 'v1'
+        });
+        
+        const model = genAI.getGenerativeModel({
+          model: "gemini-1.5-flash",
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 2048,
+          },
+        });
 
     const prompt = `Create a learning roadmap for ${topic}.
 Return ONLY a JSON array following this EXACT structure - no other text:
@@ -91,53 +109,63 @@ Requirements:
    - 2 project
 3. Use valid URLs
 4. Keep descriptions concise
-5. Return ONLY the JSON array`;
+5. Return ONLY the JSON array`;        let retryError;
+        for (let retry = 0; retry < 3; retry++) {
+          try {
+            if (retry > 0) {
+              await delay(Math.pow(2, retry) * 1000);
+            }
 
-    let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        if (attempt > 0) {
-          await delay(Math.pow(2, attempt) * 1000);
-        }
+            const result = await model.generateContent({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }]
+            });
 
-        const result = await model.generateContent({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }]
-        });
+            const response = await result.response;
+            const text = response.text();
+            
+            console.log('Raw response start:', text.substring(0, 100));
 
-        const response = await result.response;
-        const text = response.text();
-        
-        console.log('Raw response start:', text.substring(0, 100));
+            const cleanedJson = cleanJSONString(text);
+            const roadmap = JSON.parse(cleanedJson);
 
-        const cleanedJson = cleanJSONString(text);
-        const roadmap = JSON.parse(cleanedJson);
+            if (!Array.isArray(roadmap)) {
+              throw new Error('Response is not an array');
+            }
 
-        if (!Array.isArray(roadmap)) {
-          throw new Error('Response is not an array');
-        }
+            if (roadmap.length !== 4) {
+              throw new Error(`Expected 4 stages, got ${roadmap.length}`);
+            }
 
-        if (roadmap.length !== 4) {
-          throw new Error(`Expected 4 stages, got ${roadmap.length}`);
-        }
+            roadmap.forEach((stage, index) => {
+              if (!stage.stage || !stage.description || !stage.duration ||
+                  !Array.isArray(stage.topics) || stage.topics.length < 3 ||
+                  !Array.isArray(stage.resources) || stage.resources.length < 3 ||
+                  !Array.isArray(stage.projects) || stage.projects.length < 1) {
+                throw new Error(`Invalid content in stage ${index + 1}`);
+              }
+            });
 
-        roadmap.forEach((stage, index) => {
-          if (!stage.stage || !stage.description || !stage.duration ||
-              !Array.isArray(stage.topics) || stage.topics.length < 3 ||
-              !Array.isArray(stage.resources) || stage.resources.length < 3 ||
-              !Array.isArray(stage.projects) || stage.projects.length < 1) {
-            throw new Error(`Invalid content in stage ${index + 1}`);
+            return NextResponse.json({ roadmap });
+          } catch (error) {
+            console.error(`Retry ${retry + 1} failed:`, error);
+            retryError = error;
           }
-        });
-
-        return NextResponse.json({ roadmap });
+        }
+        
+        // If all retries failed with this API key, mark it as failed and try next key
+        geminiApiKeyManager.markKeyAsFailed(currentKey);
+        lastError = retryError || new Error("Failed to generate content with this key");
       } catch (error) {
-        console.error(`Attempt ${attempt + 1} failed:`, error);
+        // Mark the current key as failed
+        geminiApiKeyManager.markKeyAsFailed(currentKey);
+        console.error(`API key ${currentKey.substring(0, 10)}... failed:`, error.message);
         lastError = error;
       }
     }
-
+    
+    // All API keys failed
     return NextResponse.json(
-      { error: `Failed to generate valid roadmap after 3 attempts: ${lastError.message}` },
+      { error: `Failed to generate valid roadmap with any API key: ${lastError?.message}` },
       { status: 500 }
     );
   } catch (error) {

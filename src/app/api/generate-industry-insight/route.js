@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { geminiApiKeyManager } from "@/lib/utils";
 
 // Sample industry insights for fallback
 const FALLBACK_INSIGHTS = {
@@ -43,33 +44,47 @@ async function verifyAuth() {
 }
 
 export async function POST(request) {
-  try {
-    await verifyAuth();
+  try {    await verifyAuth();
     
     const { industry } = await request.json();
     
-    // Check if API key is available
-    const apiKey = process.env.GOOGLE_API_KEY || process.env.NEXT_PUBLIC_GOOGLE_API_KEY;
-    
-    if (!apiKey) {
-      console.error("No Gemini API key available");
+    // Get all available API keys
+    const apiKeys = geminiApiKeyManager.getAllKeys();
+    if (apiKeys.length === 0) {
+      console.error("No Gemini API keys configured");
       return NextResponse.json(FALLBACK_INSIGHTS, { status: 200 });
     }
     
-    try {
-      // Initialize Gemini
-      const genAI = new GoogleGenerativeAI(apiKey);
-      const model = genAI.getGenerativeModel({
-        model: "gemini-1.5-flash"
-      });
+    // Try API keys until one succeeds or all fail
+    let lastError = null;
+    for (let attempt = 0; attempt < apiKeys.length; attempt++) {
+      // Get the next API key to try
+      const currentKey = geminiApiKeyManager.getNextKey();
+      console.log(`Trying API key ${currentKey.substring(0, 10)}... for industry insights`);
       
-      // Generate insights with Gemini
-      const insights = await generateAIInsights(model, industry);
-      return NextResponse.json(insights, { status: 200 });
-    } catch (aiError) {
-      console.error("Error with Gemini AI:", aiError);
-      return NextResponse.json(FALLBACK_INSIGHTS, { status: 200 });
+      try {
+        // Initialize Gemini with the current key
+        const genAI = new GoogleGenerativeAI(currentKey);
+        const model = genAI.getGenerativeModel({
+          model: "gemini-1.5-flash"
+        });
+        
+        // Generate insights with Gemini
+        const insights = await generateAIInsights(model, industry);
+        console.log("Successfully generated industry insights");
+        return NextResponse.json(insights, { status: 200 });
+      } catch (aiError) {
+        // Mark the current key as failed
+        geminiApiKeyManager.markKeyAsFailed(currentKey);
+        console.error(`API key ${currentKey.substring(0, 10)}... failed for industry insights:`, aiError.message);
+        
+        // Store the error to return if all keys fail
+        lastError = aiError;
+      }
     }
+      // If all API keys failed, use fallback
+    console.error("All API keys failed for industry insights. Using fallback data.");
+    return NextResponse.json(FALLBACK_INSIGHTS, { status: 200 });
   } catch (error) {
     console.error("API route error:", error);
     return NextResponse.json(

@@ -11,8 +11,57 @@ import { Toaster, toast } from "sonner";
 import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 
-// Cache for domain content
+// In-memory cache that lives only for the current session
 const domainCache = new Map();
+
+// Helper functions for persistent caching
+const CACHE_REFRESH_DAYS = 7; // Number of days before cached content is considered stale
+
+const getFromPersistentCache = (domainId) => {
+  if (typeof window === 'undefined') return null;
+  try {
+    // Store all domain content together instead of separate keys
+    const cachedData = localStorage.getItem(`zentor_domain_${domainId}`);
+    
+    if (!cachedData) return null;
+    
+    const parsedData = JSON.parse(cachedData);
+    
+    // Check if cached content is older than CACHE_REFRESH_DAYS
+    if (parsedData.generatedAt) {
+      const cachedDate = new Date(parsedData.generatedAt);
+      const currentDate = new Date();
+      const daysDifference = (currentDate - cachedDate) / (1000 * 60 * 60 * 24);
+      
+      // If content is older than CACHE_REFRESH_DAYS, return null to trigger refresh
+      if (daysDifference > CACHE_REFRESH_DAYS) {
+        console.log(`Cache for ${domainId} is ${Math.floor(daysDifference)} days old, refreshing...`);
+        return null;
+      }
+    }
+    
+    return parsedData;
+  } catch (error) {
+    console.error('Error reading from localStorage:', error);
+    return null;
+  }
+};
+
+const saveToPersistentCache = (domainId, allContent) => {
+  if (typeof window === 'undefined') return;
+  try {
+    // Ensure the content has a timestamp
+    const contentToSave = {
+      ...allContent,
+      generatedAt: allContent.generatedAt || new Date().toISOString()
+    };
+    
+    // Store all domain content together instead of separate keys
+    localStorage.setItem(`zentor_domain_${domainId}`, JSON.stringify(contentToSave));
+  } catch (error) {
+    console.error('Error saving to localStorage:', error);
+  }
+};
 
 export default function DomainPage() {
     const params = useParams(); 
@@ -21,10 +70,11 @@ export default function DomainPage() {
         resources: [],
         projects: [],
         interview: [],
-        about: null
+        about: null,
+        loadedDomainId: null  // Track which domain's content we have
     });
     const [loading, setLoading] = useState(true);
-    const [activeTab, setActiveTab] = useState("roadmap");
+    const [activeTab, setActiveTab] = useState("about"); // Start with About tab for best UX
     const domainId = params.domainId; 
     
     // Loading states for multi-step loader
@@ -47,88 +97,175 @@ export default function DomainPage() {
         {
             text: "Finalizing your personalized learning experience...",
         }
-    ];    async function fetchContent(contentType) {
-        // Create a cache key for this domain and content type
-        const cacheKey = `${domainId}:${contentType}`;
+    ];    // Centralized function to fetch all domain content at once
+    async function fetchAllDomainContent(shouldForceRefresh = false) {
+        // Create a stable identifier for this domain
+        const stableDomainId = domainId.toLowerCase().trim();
         
-        // Check if we have cached data
-        if (domainCache.has(cacheKey)) {
-            console.log(`Using cached ${contentType} for ${domainId}`);
-            return domainCache.get(cacheKey);
+        // Check if there's already a fetch in progress for this domain
+        if (window._activeFetches && window._activeFetches[stableDomainId]) {
+            console.log(`Fetch already in progress for ${stableDomainId}, waiting for result...`);
+            try {
+                // Wait for the existing fetch to complete
+                return await window._activeFetches[stableDomainId];
+            } catch (error) {
+                console.error(`Error waiting for existing fetch: ${error.message}`);
+                // Continue with a new fetch attempt
+            }
         }
         
-        try {
-            console.log(`Fetching ${contentType} for ${domainId}...`);
-            const response = await fetch("/api/generate-domain-content", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ domainId, contentType }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Failed to generate content");
-            }
-
-            if (!data.content) {
-                throw new Error("No content received from the server");
+        // First check if we have cached data for this domain (unless forcing a refresh)
+        if (!shouldForceRefresh) {
+            // Check in-memory cache first for maximum stability
+            if (domainCache.has(stableDomainId)) {
+                console.log(`Using memory-cached content for ${stableDomainId}`);
+                return domainCache.get(stableDomainId);
             }
             
-            // Cache the fetched content
-            domainCache.set(cacheKey, data.content);
-            console.log(`Successfully fetched ${contentType} and added to cache`);
-            return data.content;
-        } catch (error) {
-            console.error(`Error fetching ${contentType}:`, error);
-            toast.error(`Failed to load ${contentType}`, {
-                description: error.message || "Please try refreshing the page.",
-                duration: 5000,
-            });
-            return contentType === "about" ? null : [];
-        }
-    }// Store the domainId to prevent regeneration when it hasn't changed
-    const [processedDomainId, setProcessedDomainId] = useState(null);
-      // Use a ref to track if data has been loaded
-    const dataLoadedRef = React.useRef(false);
-    
-    useEffect(() => {
-        async function generateContent() {
-            // If the domain hasn't changed and we've already processed it, don't fetch again
-            if (domainId === processedDomainId && dataLoadedRef.current) {
+            // Then check localStorage
+            const cachedDomainData = getFromPersistentCache(stableDomainId);
+            if (cachedDomainData) {
+                console.log(`Using localStorage-cached content for ${stableDomainId}`);
+                // Update in-memory cache too
+                domainCache.set(stableDomainId, cachedDomainData);
+                return cachedDomainData;
+            }
+        }        // If we need to fetch fresh data
+        console.log(`No cached data found for ${stableDomainId}, fetching from API...`);
+        
+        // Create a promise for this fetch and store it globally to prevent duplicate fetches
+        if (!window._activeFetches) window._activeFetches = {};
+        
+        // Create a new promise for this domain fetch
+        const fetchPromise = (async () => {
+            try {
+                // Make a single API call that returns ALL content at once
+                console.log(`API request started for ${stableDomainId}`);
+                const response = await fetch("/api/generate-all-domain-content", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ domainId: stableDomainId }),
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch content: ${data.message || "Unknown error"}`);
+                }
+                
+                if (!data.content) {
+                    throw new Error(`No content received from the API`);
+                }
+                
+                console.log(`API response received for ${stableDomainId}`);
+                
+                // The response will contain all content sections already
+                const allDomainContent = data.content;
+              // Validate the structure to ensure we got all required sections
+            const requiredSections = ['roadmap', 'resources', 'projects', 'interview', 'about'];
+            const missingSections = requiredSections.filter(section => !allDomainContent[section]);
+            
+            if (missingSections.length > 0) {
+                console.warn(`API response missing sections: ${missingSections.join(', ')}`);
+                // Fill in any missing sections with empty data
+                missingSections.forEach(section => {
+                    if (section === 'about') {
+                        allDomainContent[section] = null;
+                    } else {
+                        allDomainContent[section] = [];
+                    }
+                });
+            }
+                
+            // Add timestamp to track when this content was generated (hidden from UI)
+            const contentWithMeta = {
+                ...allDomainContent,
+                generatedAt: new Date().toISOString(),
+            };
+            
+            // Store the complete domain content in both memory and localStorage
+            domainCache.set(stableDomainId, contentWithMeta);
+            saveToPersistentCache(stableDomainId, contentWithMeta);
+            
+            console.log(`Successfully fetched all content for ${stableDomainId} and stored in cache`);
+            
+            // Return the content
+            return contentWithMeta;
+                
+            } catch (error) {
+                console.error(`Error fetching content for ${stableDomainId}:`, error);
+                toast.error(`Failed to load content`, {
+                    description: error.message || "Please try again later.",
+                    duration: 5000,
+                });
+                
+                // Return empty content in case of error
+                return {
+                    roadmap: [],
+                    resources: [],
+                    projects: [],
+                    interview: [],
+                    about: null
+                };
+            } finally {
+                // Clean up the active fetch reference
+                if (window._activeFetches && window._activeFetches[stableDomainId]) {
+                    delete window._activeFetches[stableDomainId]; 
+                }
+            }
+        })();
+        
+        // Store the promise so other components can wait for it
+        window._activeFetches[stableDomainId] = fetchPromise;
+        
+        // Wait for the fetch to complete and return the result
+        return await fetchPromise;
+    }    useEffect(() => {
+        // Create a stable domain identifier
+        const stableDomainId = domainId.toLowerCase().trim();
+        
+        // Track if component is still mounted
+        let isMounted = true;
+        
+        async function loadDomainContent() {
+            // Skip if we already have content for this exact domain
+            if (stableDomainId === content.loadedDomainId) {
                 console.log("Content already loaded for this domain, skipping fetch");
+                setLoading(false);
                 return;
             }
             
             setLoading(true);
+            
             try {
-                console.log("Fetching content for domain:", domainId);
-                const [roadmap, resources, projects, interview, about] = await Promise.all([
-                    fetchContent("roadmap"),
-                    fetchContent("resources"),
-                    fetchContent("projects"),
-                    fetchContent("interview"),
-                    fetchContent("about"),
-                ]); 
+                // Fetch all content in a single function call (with auto-refresh after 7 days)
+                const domainContent = await fetchAllDomainContent(false); // Never force refresh from UI
                 
-                // Store the content and mark this domainId as processed
-                setContent({
-                    roadmap,
-                    resources,
-                    projects,
-                    interview,
-                    about
-                });
-                setProcessedDomainId(domainId);
-                dataLoadedRef.current = true;
-                setLoading(false);
+                // Only update state if component is still mounted
+                if (isMounted) {
+                    // Update state with all content at once
+                    setContent({
+                        ...domainContent,
+                        loadedDomainId: stableDomainId // Track which domain this content is for
+                    });
+                    setLoading(false);
+                }
             } catch (error) {
-                console.error("Error generating content:", error);
-                setLoading(false);
+                console.error("Error loading domain content:", error);
+                if (isMounted) {
+                    setLoading(false);
+                    toast.error("Something went wrong while loading content");
+                }
             }
-        }        
-        generateContent();
-    }, [domainId, processedDomainId]);
+        }
+        
+        loadDomainContent();
+        
+        // Cleanup function to prevent state updates after unmount
+        return () => {
+            isMounted = false;
+        };
+    }, [domainId]);
     return (
         <>
             <div className="min-h-screen -mt-10 bg-background py-15 px-4 sm:px-6 lg:px-8">
@@ -159,8 +296,10 @@ export default function DomainPage() {
                             transition={{ duration: 0.7, delay: 0.4 }}
                         >
                             Master {domainId.replace(/-/g, " ")} with our comprehensive learning path and resources
-                        </motion.p>                    </motion.div>
-                      {/* Only show the MultiStepLoader when loading */}                    {loading && (
+                        </motion.p>                        {/* Content indicators and refresh button removed as requested */}
+                        </motion.div>
+                      {/* Only show the MultiStepLoader when loading */}                    
+                      {loading && (
                         <>
                             <MultiStepLoader
                                 loadingStates={loadingStates}
