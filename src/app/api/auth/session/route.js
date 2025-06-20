@@ -1,18 +1,34 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
+// Validate the token structure
+function isValidToken(token) {
+  if (!token || typeof token !== 'string') return false;
+  
+  // Simple validation - check if it's a JWT format
+  const parts = token.split('.');
+  return parts.length === 3;
+}
+
 // POST /api/auth/session - Create a new session after successful login
 export async function POST(request) {
   try {
     const { token } = await request.json();
     
-    if (!token) {
-      console.error('Session creation failed: No token provided');
-      return NextResponse.json({ error: 'Token is required' }, { status: 400 });
-    }    console.log('Creating session with token length:', token.length);
+    if (!token || !isValidToken(token)) {
+      console.error('Session creation failed: Invalid token format');
+      return NextResponse.json({ error: 'Valid token is required' }, { status: 400 });
+    }
+      console.log('Creating session with token length:', token.length);
 
     // Set the auth token as an HTTP-only cookie
+    // Make sure to await the cookies() call
     const cookieStore = await cookies();
+    
+    // Clear any existing auth_token first to avoid conflicts
+    cookieStore.delete('auth_token');
+    
+    // Set the new auth token
     cookieStore.set({
       name: 'auth_token',
       value: token,
@@ -38,15 +54,18 @@ export async function POST(request) {
 // GET /api/auth/session - Check if user is authenticated
 export async function GET() {
   try {
+    // Make sure to await the cookies() call
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
     
-    if (!token) {
-      console.log('No auth token found in cookies');
+    if (!token || !isValidToken(token)) {
+      console.log('No valid auth token found in cookies');
       return NextResponse.json({ authenticated: false });
     }
     
-    console.log('Auth token found, length:', token.length);
+    // Here you could add more validation of the token if needed
+    
+    console.log('Auth token found and validated, length:', token.length);
     return NextResponse.json({ authenticated: true });
   } catch (error) {
     console.error('Session check error:', error);

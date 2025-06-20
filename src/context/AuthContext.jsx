@@ -13,6 +13,7 @@ import {
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { userCache } from '@/lib/utils';
 
 const AuthContext = createContext({});
 
@@ -22,6 +23,7 @@ export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isProfileComplete, setIsProfileComplete] = useState(false);
+  const [userPreloaded, setUserPreloaded] = useState(false);
   // Create a new user document in Firestore with better error handling
   const createUserDocument = async (user) => {
     if (!user || !db) {
@@ -86,9 +88,53 @@ export const AuthContextProvider = ({ children }) => {
       return null;
     }
   };  useEffect(() => {
+    // Preload user data from localStorage if available
+    const preloadedUser = userCache.getUser();
+    if (preloadedUser) {
+      setUser(preloadedUser);
+      setUserPreloaded(true);
+      console.log("Preloaded user from localStorage:", preloadedUser.displayName);
+    }
+
+    let ignoreAuthChange = false;
+
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      // Skip if we're in the middle of a logout operation
+      if (ignoreAuthChange) {
+        console.log("Ignoring auth state change due to ongoing logout");
+        return;
+      }
+      
       if (user) {
         console.log("Auth state changed: User logged in", user.displayName);
+        
+        // Check if our session is still valid on the server
+        try {
+          const sessionResponse = await fetch('/api/auth/session', {
+            method: 'GET',
+            credentials: 'include',
+          });
+          
+          const sessionData = await sessionResponse.json();
+          
+          // If server says we're not authenticated but Firebase says we are,
+          // we need to create a new session
+          if (!sessionData.authenticated) {
+            console.log("Server session invalid, creating new session");
+            const idToken = await user.getIdToken(true); // Force refresh the token
+            
+            await fetch('/api/auth/session', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ token: idToken }),
+              credentials: 'include',
+            });
+          }
+        } catch (sessionError) {
+          console.error("Error checking session:", sessionError);
+        }
         
         // Initial user object with Firebase Auth data
         const userData = {
@@ -193,17 +239,39 @@ export const AuthContextProvider = ({ children }) => {
           // Ensure we're using the latest data from either Auth or Firestore
         console.log("Setting user state with:", userData);
         setUser(userData);
+        
+        // Store user data in localStorage for preloading on subsequent visits
+        userCache.setUser(userData);
       } else {
         console.log("Auth state changed: User logged out");
-        setUser(null);
         
-        // Clear auth cookie when user is null
+        // Clean up local state
+        setUser(null);
+        setIsProfileComplete(false);
+        
+        // Clear stored user data
+        userCache.clearAll();
+        
+        // Check and clear server-side session when Firebase reports logout
         try {
-          await fetch('/api/auth/logout', {
-            method: 'POST',
+          const sessionResponse = await fetch('/api/auth/session', {
+            method: 'GET',
+            credentials: 'include',
           });
-        } catch (logoutError) {
-          console.error("Error clearing session during auth state change:", logoutError);
+          
+          const sessionData = await sessionResponse.json();
+          
+          // If server still thinks we're authenticated but Firebase says we're not, 
+          // we need to clear the server session
+          if (sessionData.authenticated) {
+            console.log("Clearing orphaned server session");
+            await fetch('/api/auth/logout', {
+              method: 'POST',
+              credentials: 'include',
+            });
+          }
+        } catch (sessionError) {
+          console.error("Error checking/clearing session on logout:", sessionError);
         }
       }
       setLoading(false);
@@ -419,26 +487,43 @@ export const AuthContextProvider = ({ children }) => {
   };
   const logout = async () => {
     try {
-      setUser(null);
+      console.log("Starting logout process");
       
-      // Clear auth cookie first
+      // First sign out from Firebase (important to do this first)
+      await signOut(auth);
+      console.log("Firebase signOut completed");
+      
+      // Clear local user state
+      setUser(null);
+      setIsProfileComplete(false);
+      
+      // Clear cached user data
+      userCache.clearAll();
+      console.log("Local state and cache cleared");
+      
+      // Finally clear auth cookie
       try {
         const response = await fetch('/api/auth/logout', {
           method: 'POST',
+          credentials: 'include', // Important for cookie operations
         });
         
         if (!response.ok) {
           console.error("Failed to clear auth cookie:", response.status, response.statusText);
+          throw new Error("Failed to clear auth cookie");
         } else {
           console.log("Auth cookie cleared successfully");
         }
       } catch (cookieError) {
         console.error("Error clearing auth cookie:", cookieError);
+        throw cookieError;
       }
       
-      // Then sign out from Firebase
-      await signOut(auth);
-        } catch (error) {
+      // Force a page reload to ensure all state is cleared
+      window.location.href = '/';
+      
+      return true;
+    } catch (error) {
       console.error('Logout error:', error);
       throw error;
     }
@@ -550,8 +635,7 @@ export const AuthContextProvider = ({ children }) => {
 
   const resetPassword = async (email) => {
     return await sendPasswordResetEmail(auth, email);
-  };
-  // Function to update user profile
+  };  // Function to update user profile
   const updateUserProfile = async (data) => {
     try {
       if (!auth.currentUser) {
@@ -562,28 +646,61 @@ export const AuthContextProvider = ({ children }) => {
       const fullDisplayName = data.displayName ? data.displayName.trim() : auth.currentUser.displayName;
       console.log("Updating profile with full name:", fullDisplayName);
       
-      // Update Firebase Auth profile
+      // Update Firebase Auth profile - only updateProfile supports certain fields
       await updateProfile(auth.currentUser, {
         displayName: fullDisplayName,
         photoURL: data.photoURL || auth.currentUser.photoURL
       });
       
-      // Update user in Firestore
-      const userRef = doc(db, "users", auth.currentUser.uid);
-      await setDoc(userRef, {
+      // Prepare data for Firestore update
+      const firestoreData = {
         fullName: fullDisplayName, // Store as fullName field
         displayName: fullDisplayName, // Also store as displayName for compatibility
         photoURL: data.photoURL || auth.currentUser.photoURL,
         updatedAt: new Date()
-      }, { merge: true });
+      };
+      
+      // Copy relevant profile fields from provided data
+      const profileFields = [
+        'profileCompleted', 'userType', 'bio', 'skills', 'industry', 
+        'specialization', 'college', 'degree', 'field', 
+        'gradYear', 'currentYear', 'company', 'position', 
+        'yearsOfExperience', 'expertise'
+      ];
+      
+      // Add any profile fields that exist in the data
+      profileFields.forEach(field => {
+        if (data[field] !== undefined) {
+          firestoreData[field] = data[field];
+        }
+      });
+      
+      // Update user in Firestore
+      const userRef = doc(db, "users", auth.currentUser.uid);
+      await setDoc(userRef, firestoreData, { merge: true });
+      
+      // Get fresh ID token with updated claims
+      await auth.currentUser.getIdToken(true);
+      
+      // Update the local user state with all fields
+      setUser(prev => {
+        // Start with previous user data
+        const updatedUser = { ...prev };
         
-      // Update the local user state with the full name
-      setUser(prev => ({
-        ...prev,
-        fullName: fullDisplayName,
-        displayName: fullDisplayName,
-        photoURL: data.photoURL || prev.photoURL
-      }));
+        // Update basic profile fields
+        updatedUser.fullName = fullDisplayName;
+        updatedUser.displayName = fullDisplayName;
+        updatedUser.photoURL = data.photoURL || prev?.photoURL || null;
+        
+        // Update profile fields from the provided data
+        profileFields.forEach(field => {
+          if (data[field] !== undefined) {
+            updatedUser[field] = data[field];
+          }
+        });
+        
+        return updatedUser;
+      });
       
       return true;
     } catch (error) {
@@ -631,10 +748,49 @@ export const AuthContextProvider = ({ children }) => {
     }
   };
 
+  // Function to refresh the authentication token
+  const refreshToken = async () => {
+    if (!auth.currentUser) return null;
+    
+    try {
+      // Force refresh the token
+      const newToken = await auth.currentUser.getIdToken(true);
+      
+      // Update server session with new token
+      const response = await fetch('/api/auth/session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({ token: newToken }),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update session with refreshed token');
+      }
+      
+      return newToken;
+    } catch (error) {
+      console.error("Error refreshing token:", error);
+      return null;
+    }
+  };
+
+  // Set up a periodic token refresh
+  useEffect(() => {
+    if (!user) return;
+    
+    // Refresh token every 30 minutes to ensure it doesn't expire
+    const tokenRefreshInterval = setInterval(refreshToken, 30 * 60 * 1000);
+    
+    return () => clearInterval(tokenRefreshInterval);
+  }, [user]);
   return (
     <AuthContext.Provider 
       value={{ 
         user, 
+        setUser, // Add setUser to the context
         login, 
         signup, 
         logout, 
@@ -643,7 +799,8 @@ export const AuthContextProvider = ({ children }) => {
         updateUserProfile,
         loading,
         isProfileComplete,
-        checkProfileCompletion
+        checkProfileCompletion,
+        refreshToken
       }}
     >
       {children}
