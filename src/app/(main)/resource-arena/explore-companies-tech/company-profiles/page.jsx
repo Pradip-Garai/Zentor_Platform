@@ -3,30 +3,37 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { useState } from "react";
-
-const companies = [
-  { id: 1, name: "ACCENTURE", logo: "/companies_Logo/accenture.png" },
-  { id: 2, name: "AMAZON", logo: "/companies_Logo/amazon.png" },
-  { id: 3, name: "CAPGEMINI", logo: "/companies_Logo/Capgemini.png" },
-  { id: 4, name: "COGNIZANT", logo: "/companies_Logo/cognizant.png" },
-  { id: 5, name: "DELOITTE", logo: "/companies_Logo/deloitte.png" },
-  { id: 6, name: "GOOGLE", logo: "/companies_Logo/google.png" },
-  { id: 7, name: "HCL", logo: "/companies_Logo/HCL.png" },
-  { id: 8, name: "IBM", logo: "/companies_Logo/ibm.png" },
-  { id: 9, name: "INFOSYS", logo: "/companies_Logo/infosys.png" },
-  { id: 10, name: "LTI MINDTREE", logo: "/companies_Logo/lti-mind.png" },
-  { id: 11, name: "MICROSOFT", logo: "/companies_Logo/microsoft.png" },
-  { id: 12, name: "TECH MAHINDRA", logo: "/companies_Logo/tech-mahindra.png" },
-  { id: 13, name: "TCS", logo: "/companies_Logo/tcs.png" },
-  { id: 14, name: "WIPRO", logo: "/companies_Logo/wipro.png" },
-  { id: 15, name: "PAYPAL", logo: "/companies_Logo/Paypal-02.png" },
-  { id: 16, name: "GOLDMAN SACHS", logo: "/companies_Logo/goldman.png" },
-].sort((a, b) => a.name.localeCompare(b.name));
+import { useEffect, useState } from "react";
+import { db } from "@/lib/firebase";
+import { collection, getDocs } from "firebase/firestore";
 
 export default function CompanyList() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+  const [companies, setCompanies] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCompanies = async () => {
+      try {
+        const querySnapshot = await getDocs(collection(db, "Companies"));
+        const companiesData = querySnapshot.docs.map((doc) => {
+          const data = doc.data();
+          return {
+            id: data.cid || doc.id,
+            name: data.name,
+            logo: data.logo,
+          };
+        });
+        setCompanies(companiesData.sort((a, b) => a.name.localeCompare(b.name)));
+      } catch (error) {
+        console.error("Error fetching companies:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCompanies();
+  }, []);
 
   const handleCompanyClick = (companyName) => {
     router.push(
@@ -37,6 +44,14 @@ export default function CompanyList() {
   const filteredCompanies = companies.filter((company) =>
     company.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-black/95">
+        <span className="text-white text-xl">Loading companies...</span>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-black/95 px-4 py-8">
