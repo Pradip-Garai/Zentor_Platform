@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,10 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Brain, BookOpen, Code2, FileQuestion, Target, Sparkles } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { MultiStepLoader } from "@/components/ui/multi-step-loader";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+
+// Cache for domain content
+const domainCache = new Map();
 
 export default function DomainPage() {
     const params = useParams(); 
@@ -43,9 +47,16 @@ export default function DomainPage() {
         {
             text: "Finalizing your personalized learning experience...",
         }
-    ];
-
-    async function fetchContent(contentType) {
+    ];    async function fetchContent(contentType) {
+        // Create a cache key for this domain and content type
+        const cacheKey = `${domainId}:${contentType}`;
+        
+        // Check if we have cached data
+        if (domainCache.has(cacheKey)) {
+            console.log(`Using cached ${contentType} for ${domainId}`);
+            return domainCache.get(cacheKey);
+        }
+        
         try {
             console.log(`Fetching ${contentType} for ${domainId}...`);
             const response = await fetch("/api/generate-domain-content", {
@@ -63,8 +74,10 @@ export default function DomainPage() {
             if (!data.content) {
                 throw new Error("No content received from the server");
             }
-
-            console.log(`Successfully fetched ${contentType}`);
+            
+            // Cache the fetched content
+            domainCache.set(cacheKey, data.content);
+            console.log(`Successfully fetched ${contentType} and added to cache`);
             return data.content;
         } catch (error) {
             console.error(`Error fetching ${contentType}:`, error);
@@ -74,18 +87,22 @@ export default function DomainPage() {
             });
             return contentType === "about" ? null : [];
         }
-    }    // Store the domainId to prevent regeneration when it hasn't changed
+    }// Store the domainId to prevent regeneration when it hasn't changed
     const [processedDomainId, setProcessedDomainId] = useState(null);
+      // Use a ref to track if data has been loaded
+    const dataLoadedRef = React.useRef(false);
     
     useEffect(() => {
         async function generateContent() {
-            // Only generate content if the domainId has changed or we haven't loaded content yet
-            if (domainId === processedDomainId && content.about !== null) {
+            // If the domain hasn't changed and we've already processed it, don't fetch again
+            if (domainId === processedDomainId && dataLoadedRef.current) {
+                console.log("Content already loaded for this domain, skipping fetch");
                 return;
             }
             
             setLoading(true);
             try {
+                console.log("Fetching content for domain:", domainId);
                 const [roadmap, resources, projects, interview, about] = await Promise.all([
                     fetchContent("roadmap"),
                     fetchContent("resources"),
@@ -103,13 +120,15 @@ export default function DomainPage() {
                     about
                 });
                 setProcessedDomainId(domainId);
+                dataLoadedRef.current = true;
                 setLoading(false);
             } catch (error) {
                 console.error("Error generating content:", error);
                 setLoading(false);
             }
-        }        generateContent();
-    }, [domainId, processedDomainId, content.about]);
+        }        
+        generateContent();
+    }, [domainId, processedDomainId]);
     return (
         <>
             <div className="min-h-screen -mt-10 bg-background py-15 px-4 sm:px-6 lg:px-8">
@@ -141,19 +160,21 @@ export default function DomainPage() {
                         >
                             Master {domainId.replace(/-/g, " ")} with our comprehensive learning path and resources
                         </motion.p>                    </motion.div>
-                      {/* Only show the MultiStepLoader when loading */}
-                    <MultiStepLoader
-                        loadingStates={loadingStates}
-                        loading={loading}
-                        duration={2500}
-                        loop={true}
-                    />
+                      {/* Only show the MultiStepLoader when loading */}                    {loading && (
+                        <>
+                            <MultiStepLoader
+                                loadingStates={loadingStates}
+                                loading={loading}
+                                duration={2500}
+                                loop={true}
+                            />
+                            <div className="flex justify-center items-center min-h-[400px]">
+                                {/* No additional loader needed as MultiStepLoader is already showing */}
+                            </div>
+                        </>
+                    )}
 
-                    {loading ? (
-                        <div className="flex justify-center items-center min-h-[400px]">
-                            {/* No additional loader needed as MultiStepLoader is already showing */}
-                        </div>
-                    ) : (
+                    {!loading && (
                         <Tabs defaultValue="about" className="w-full">
                             <TabsList className="grid w-full grid-cols-1 md:grid-cols-5 sm:grid-cols-5 xl:grid-cols-5 h-full mb-8 relative bg-gradient-to-b from-gray-900/50 to-gray-900/30 backdrop-blur-xl border border-gray-800/50 rounded-lg p-1">
                                 <motion.div
@@ -424,13 +445,11 @@ export default function DomainPage() {
                                         </>
                                     )}
                                 </CardContent>
-                            </Card>
-                            </TabsContent>
+                            </Card>                            </TabsContent>
                         </Tabs>
                     )}      
                     </div>
             </div>
-            <Toaster richColors closeButton position="top-center" expand={true} />
         </>
     );
 }

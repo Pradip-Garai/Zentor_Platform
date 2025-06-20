@@ -22,7 +22,7 @@ const domainData = [
 			"Master MongoDB, Express.js, React.js, and Node.js for full-stack web development",
 		icon: Code2,
 		gradient: "from-blue-600 to-cyan-600",
-		link: "/domain/mern",
+		link: "tech-stacks/mern",
 	},
 	{
 		title: "Cyber Security",
@@ -30,7 +30,7 @@ const domainData = [
 			"Learn network security, cryptography, ethical hacking, and security frameworks",
 		icon: ShieldCheck,
 		gradient: "from-red-600 to-pink-600",
-		link: "/domain/cybersecurity",
+		link: "tech-stacks/cybersecurity",
 	},
 	{
 		title: "Java Spring Boot",
@@ -38,7 +38,7 @@ const domainData = [
 			"Build enterprise applications with Java Spring Boot framework and microservices",
 		icon: Coffee,
 		gradient: "from-green-600 to-emerald-600",
-		link: "/domain/java",
+		link: "tech-stacks/java",
 	},
 	{
 		title: "System Design",
@@ -46,7 +46,7 @@ const domainData = [
 			"Design scalable systems, microservices architecture, and distributed systems",
 		icon: Network,
 		gradient: "from-orange-600 to-yellow-600",
-		link: "/domain/system-design",
+		link: "tech-stacks/system-design",
 	},
 	{
 		title: "DSA",
@@ -54,7 +54,7 @@ const domainData = [
 			"Master Data Structures, Algorithms, and Problem-Solving techniques",
 		icon: Binary,
 		gradient: "from-violet-600 to-purple-600",
-		link: "/domain/dsa",
+		link: "tech-stacks/dsa",
 	},
 	{
 		title: "Competitive Programming",
@@ -62,7 +62,7 @@ const domainData = [
 			"Excel in coding competitions, algorithmic problems, and optimization",
 		icon: Trophy,
 		gradient: "from-pink-600 to-rose-600",
-		link: "/domain/competitive",
+		link: "tech-stacks/competitive",
 	},
 	{
 		title: "Programming Languages",
@@ -70,7 +70,7 @@ const domainData = [
 			"Learn Python, Java, C++, JavaScript, and other popular languages",
 		icon: Languages,
 		gradient: "from-teal-600 to-cyan-600",
-		link: "/domain/programming",
+		link: "tech-stacks/programming",
 	},
 	{
 		title: "Cloud Computing",
@@ -78,7 +78,7 @@ const domainData = [
 			"Learn AWS, Azure, Google Cloud, and cloud-native development practices",
 		icon: Cloud,
 		gradient: "from-sky-600 to-blue-600",
-		link: "/domain/cloud",
+		link: "tech-stacks/cloud",
 	},
 	{
 		title: "DevOps",
@@ -86,7 +86,7 @@ const domainData = [
 			"Master CI/CD, container orchestration, infrastructure as code, and automation",
 		icon: GitBranch,
 		gradient: "from-indigo-600 to-purple-600",
-		link: "/domain/devops",
+		link: "tech-stacks/devops",
 	},
 	{
 		title: "Mobile Development",
@@ -94,7 +94,7 @@ const domainData = [
 			"Build native and cross-platform mobile applications with React Native and Flutter",
 		icon: Smartphone,
 		gradient: "from-emerald-600 to-green-600",
-		link: "/domain/mobile",
+		link: "tech-stacks/mobile",
 	},
 	{
 		title: "Data Science",
@@ -102,7 +102,7 @@ const domainData = [
 			"Learn data analysis, visualization, statistical modeling, and big data processing",
 		icon: LineChart,
 		gradient: "from-blue-600 to-indigo-600",
-		link: "/domain/data-science",
+		link: "tech-stacks/data-science",
 	},
 	{
 		title: "Blockchain",
@@ -110,7 +110,7 @@ const domainData = [
 			"Explore cryptocurrency, smart contracts, DApps, and blockchain architecture",
 		icon: Boxes,
 		gradient: "from-yellow-600 to-orange-600",
-		link: "/domain/blockchain",
+		link: "tech-stacks/blockchain",
 	},
 	{
 		title: "Project Management",
@@ -118,7 +118,7 @@ const domainData = [
 			"Learn Agile, Scrum, project planning, and team management methodologies",
 		icon: GanttChartSquare,
 		gradient: "from-cyan-600 to-teal-600",
-		link: "/domain/project-management",
+		link: "tech-stacks/project-management",
 	},
 ];
 
