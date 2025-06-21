@@ -121,6 +121,90 @@
   }
 }
 
+/* MDEditor and Markdown Preview Overrides */
+.wmde-markdown {
+  background-color: transparent !important;
+  font-family: 'Georgia', serif !important;
+}
+
+.wmde-markdown ul {
+  list-style: disc !important;
+  padding-left: 1.5rem !important;
+}
+
+.wmde-markdown ol {
+  list-style: decimal !important;
+  padding-left: 1.5rem !important;
+}
+
+.wmde-markdown h1, .wmde-markdown h2, .wmde-markdown h3, 
+.wmde-markdown h4, .wmde-markdown h5, .wmde-markdown h6 {
+  border-bottom: none !important;
+  margin-top: 1rem !important;
+  margin-bottom: 0.75rem !important;
+  color: inherit !important;
+}
+
+.wmde-markdown p {
+  margin-bottom: 1rem !important;
+  line-height: 1.7 !important;
+}
+
+.wmde-markdown-color {
+  color: inherit !important;
+}
+
+.w-md-editor {
+  box-shadow: none !important;
+}
+
+.w-md-editor-show-edit {
+  box-shadow: none !important;
+}
+
+.w-md-editor-text {
+  color: inherit !important;
+}
+
+
+/* Cover Letter Content Styles */
+.cover-letter-content {
+  font-family: 'Georgia', serif;
+  line-height: 1.7;
+}
+
+.cover-letter-content h1 {
+  font-size: 1.75rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+.cover-letter-content h2 {
+  font-size: 1.5rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.875rem;
+  font-weight: 600;
+}
+
+.cover-letter-content h3 {
+  font-size: 1.25rem;
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.cover-letter-content p {
+  margin-bottom: 1rem;
+}
+
+.cover-letter-content strong {
+  font-weight: 700;
+}
+
+.cover-letter-content em {
+  font-style: italic;
+}
 
 .grid-background{
   position: fixed;
@@ -174,17 +258,17 @@
   /* box-shadow: 0 10px 30px rgba(0,0,0,0.2); */
 }
 
-@theme inline {
-  --animate-scroll: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
-
-  @keyframes scroll {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(calc(-50%));
-    }
+@keyframes scroll {
+  from {
+    transform: translateX(0);
   }
+  to {
+    transform: translateX(calc(-50%));
+  }
+}
+
+.animate-scroll {
+  animation: scroll var(--animation-duration, 40s) var(--animation-direction, forwards) linear infinite;
 }
 
 @keyframes fadeIn {
@@ -200,4 +284,29 @@
 
 .animate-fadeIn {
   animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* Loading portal styling */
+#zentor-loading-portal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999999;
+  pointer-events: none; /* Default to none, components will set to auto when needed */
+}
+
+/* For when pointer-events need to be reset after erroneous states */
+body.loading-portal-active {
+  pointer-events: none;
+}
+
+body:not(.loading-portal-active) #zentor-loading-portal {
+  pointer-events: none !important;
+}
+
+/* Ensure proper stacking context */
+#__next {
+  isolation: isolate;
 }

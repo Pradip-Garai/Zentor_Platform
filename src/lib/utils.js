@@ -132,3 +132,61 @@ export const geminiApiKeyManager = {
     geminiApiKeyManager.failedKeys.clear();
   }
 };
+
+// Loading portal utilities
+export const loadingPortal = {
+  // Reset the loading portal state (stop blocking UI)
+  reset: () => {
+    if (typeof document === 'undefined') return;
+    
+    const portal = document.getElementById('zentor-loading-portal');
+    if (portal) {
+      portal.style.pointerEvents = 'none';
+      portal.style.display = 'none';
+      
+      // Re-enable after a tiny delay to ensure proper cleanup
+      setTimeout(() => {
+        portal.style.display = '';
+      }, 10);
+    }
+    
+    // Enable body scrolling and interactions
+    document.body.style.overflow = '';
+    document.body.classList.remove('loading-portal-active');
+    
+    console.log('Loading portal reset (utils)');
+  },
+  
+  // Force reset all loading states and portals, emergency use
+  forceReset: () => {
+    if (typeof document === 'undefined') return;
+    
+    document.body.style.overflow = '';
+    document.body.classList.remove('loading-portal-active');
+    
+    // Find and reset any loading portal
+    const portal = document.getElementById('zentor-loading-portal');
+    if (portal) {
+      portal.style.pointerEvents = 'none';
+      portal.style.zIndex = '-1';
+      
+      // Reset and restore proper z-index
+      setTimeout(() => {
+        portal.style.zIndex = '999999';
+      }, 500);
+    }
+    
+    // Find any other elements that might be blocking and reset them
+    const blockers = document.querySelectorAll('.fixed, .absolute');
+    blockers.forEach(el => {
+      if (getComputedStyle(el).zIndex > 100) {
+        el.style.pointerEvents = 'none';
+        setTimeout(() => {
+          el.style.pointerEvents = '';
+        }, 1000);
+      }
+    });
+    
+    console.log('Loading portal force reset');
+  }
+};

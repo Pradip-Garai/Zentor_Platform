@@ -87,8 +87,10 @@ export default function RootLayout({ children }) {
                     </p>
                   </div>
                 </div>
-              </div>
-            </footer>
+              </div>            </footer>
+            
+            {/* Emergency reset script for loading portal issues */}
+            <script src="/reset-loading.js" async></script>
           </AuthContextProvider>
         </ThemeProvider>
       </body>
