@@ -1,7 +1,4 @@
 "use client";
-import { db } from "@/utils/db";
-import { UserAnswer } from "@/utils/schema";
-import { eq } from "drizzle-orm";
 import React, { useEffect, useState } from "react";
 import {
   Collapsible,
@@ -15,34 +12,43 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { db } from "@/lib/firebase";
+import { collection, query, where, getDocs } from "firebase/firestore";
 
 function Feedback({ params }) {
   const router = useRouter();
-  const Params = React.use(params);
+  const interviewId = params.interviewId;
   const [feedbackList, setFeedbackList] = useState([]);
   const [averageRating, setAverageRating] = useState(null);
 
   useEffect(() => {
     GetFeedback();
+    // eslint-disable-next-line
   }, []);
 
   const GetFeedback = async () => {
-    const result = await db
-      .select()
-      .from(UserAnswer)
-      .where(eq(UserAnswer.mockIdRef, Params.interviewId))
-      .orderBy(UserAnswer.id);
-
-    setFeedbackList(result);
-    if (result && result.length > 0) {
-      const sum = result.reduce(
-        (acc, item) => acc + (Number(item.rating) || 0),
-        0
+    try {
+      const q = query(
+        collection(db, "UserAnswer"),
+        where("mockIdRef", "==", interviewId)
       );
-      const avg = sum / result.length;
-      setAverageRating(avg.toFixed(1));
-    } else {
+      const querySnapshot = await getDocs(q);
+      const result = querySnapshot.docs.map((doc) => doc.data());
+      setFeedbackList(result);
+      if (result && result.length > 0) {
+        const sum = result.reduce(
+          (acc, item) => acc + (Number(item.rating) || 0),
+          0
+        );
+        const avg = sum / result.length;
+        setAverageRating(avg.toFixed(1));
+      } else {
+        setAverageRating(null);
+      }
+    } catch (error) {
+      setFeedbackList([]);
       setAverageRating(null);
+      console.error("Error fetching feedback:", error);
     }
   };
 

@@ -3,29 +3,30 @@
 import { Button } from "@/components/ui/button";
 import { db } from "@/utils/db";
 import { MockInterview } from "@/utils/schema";
-
 import { eq } from "drizzle-orm";
 import { Lightbulb, WebcamIcon } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import Webcam from "react-webcam";
+import { useParams } from "next/navigation";
 
-function Interview({ params }) {
-  const Params = React.use(params); // keeping as you mentioned
-
-  const [interviewData, setInterviewData] = useState();
+export default function Interview() {
+  const Params = useParams();
+  const [interviewData, setInterviewData] = useState(null);
   const [webCamEnabled, setWebCamEnabled] = useState(false);
 
   useEffect(() => {
-    console.log(Params.interviewId);
-    GetInterviewDetails();
-  }, []);
+    if (Params?.interviewId) {
+      GetInterviewDetails();
+    }
+  }, [Params]);
 
   const GetInterviewDetails = async () => {
     const result = await db
       .select()
       .from(MockInterview)
       .where(eq(MockInterview.mockId, Params.interviewId));
+
     setInterviewData(result[0]);
   };
 
@@ -102,12 +103,12 @@ function Interview({ params }) {
 
       {/* Start Button */}
       <div className="flex justify-end mt-8 md:col-span-2">
-        <Link href={`/dashboard/interview/${Params.interviewId}/start`}>
+        <Link
+          href={`/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/${Params.interviewId}/start`}
+        >
           <Button>Start Interview</Button>
         </Link>
       </div>
     </div>
   );
 }
-
-export default Interview;
