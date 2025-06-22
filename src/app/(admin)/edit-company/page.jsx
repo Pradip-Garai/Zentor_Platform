@@ -177,7 +177,7 @@ export default function EditCompanyPage() {
               </tbody>
             </table>
           </div>
-        )}
+        )} 
 
         {/* Edit Company Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
