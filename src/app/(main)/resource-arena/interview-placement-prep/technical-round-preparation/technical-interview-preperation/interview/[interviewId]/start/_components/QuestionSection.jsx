@@ -4,11 +4,11 @@ import React, { useEffect } from "react";
 function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
   useEffect(() => {
     console.log(mockInterviewQuestion);
-  });
+  }, [mockInterviewQuestion]); // Only log when questions change
 
   const textToSpeach = (text) => {
-    if ("speechSynthesis" in window) {
-      const speech = new SpeechSynthesisUtterance(text);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const speech = new window.SpeechSynthesisUtterance(text);
       window.speechSynthesis.speak(speech);
     } else {
       alert("Sorry your browser does not support text to Speech");
@@ -28,8 +28,7 @@ function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
                   "bg-primary text-white shadow-gray-600 shadow-md"
                 }`}
               >
-                {" "}
-                Question #{index + 1}
+                {`Question #${index + 1}`}
               </h2>
             ))}
         </div>
@@ -40,6 +39,7 @@ function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
           onClick={() =>
             textToSpeach(mockInterviewQuestion[activeQuestionIndex]?.question)
           }
+          className="cursor-pointer inline-block ml-2 text-primary hover:text-blue-600"
         />
 
         <div className="border rounded-2xl p-5 bg-blue-100 mt-20">
@@ -48,7 +48,8 @@ function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
             <strong>Note:</strong>
           </h2>
           <h2 className="text-primary text-sm my-2">
-            {process.env.NEXT_PUBLIC_QUESTION_NOTE}
+            {process.env.NEXT_PUBLIC_QUESTION_NOTE ||
+              "Think out loud and explain your reasoning for each answer."}
           </h2>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import React from "react";
 import AddNewInterview from "./_components/AddNewInterview";
 import InterviewList from "./_components/InterviewList";
-import { DotBackground } from "@/components/ui/DotBackground";
 
 function Dashboard() {
   return (

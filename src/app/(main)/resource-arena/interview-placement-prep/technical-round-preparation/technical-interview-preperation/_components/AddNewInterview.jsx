@@ -53,23 +53,24 @@ function AddNewInterview() {
     console.log(JSON.parse(MockJsonResp));
     setJsonResponse(MockJsonResp);
     if (MockJsonResp) {
-      try {
-        const docRef = await addDoc(collection(db, "mockInterview"), {
-          mockId: uuidv4(),
-          jsonMockResp: MockJsonResp,
-          jobPosition: jobPosition,
-          jobDesc: jobDescription,
-          jobExperience: jobExperience,
-          createdBy: user?.email,
-          createdAt: new Date().toLocaleDateString("en-GB"), // Use native JS date
-        });
-        console.log("inserted ID ", docRef.id);
-        if (docRef.id) {
-          setOpenDialog(false);
-          router.push("/dashboard/interview/" + docRef.id);
-        }
-      } catch (error) {
-        console.error("Error adding document: ", error);
+      const newMockId = uuidv4();
+      const docRef = await addDoc(collection(db, "mockInterview"), {
+        mockId: newMockId,
+        jsonMockResp: MockJsonResp,
+        jobPosition: jobPosition,
+        jobDesc: jobDescription,
+        jobExperience: jobExperience,
+        createdBy: user?.email,
+        createdAt: new Date().toLocaleDateString("en-GB"),
+      });
+      console.log("inserted ID ", docRef.id);
+      if (docRef) {
+        setOpenDialog(false);
+        // Use absolute path for redirect
+        router.push(
+          "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/" +
+            newMockId
+        );
       }
     }
     setLoading(false);
