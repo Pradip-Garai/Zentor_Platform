@@ -6,13 +6,6 @@ import { Trash2 } from "lucide-react";
 function InterviewItemCard({ interview, onDelete }) {
   const router = useRouter();
 
-  const onStart = () => {
-    router.push(
-      "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
-        interview?.mockId
-    );
-  };
-
   const OnFeedbackPress = () => {
     router.push(
       "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
@@ -42,13 +35,10 @@ function InterviewItemCard({ interview, onDelete }) {
         <Button
           size="sm"
           variant="outline"
-          className="w-[47%]"
+          className="w-full"
           onClick={OnFeedbackPress}
         >
           Feedback
-        </Button>
-        <Button size="sm" className="w-[47%]" onClick={onStart}>
-          Start
         </Button>
       </div>
     </div>

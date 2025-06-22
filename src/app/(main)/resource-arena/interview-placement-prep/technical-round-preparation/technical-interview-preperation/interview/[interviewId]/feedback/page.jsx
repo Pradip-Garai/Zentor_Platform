@@ -54,7 +54,7 @@ function Feedback({ params }) {
   };
 
   return (
-    <div className="bg-black/80 min-h-screen w-full p-10">
+    <div className="bg-black/80 min-h-screen w-full p-10 mt-8">
       {feedbackList?.length == 0 ? (
         <h2 className="font-bold text-2xl text-gray-500">
           No interview record found
@@ -108,7 +108,14 @@ function Feedback({ params }) {
             ))}
         </>
       )}
-      <Button className="mt-7" onClick={() => router.replace("/dashboard")}>
+      <Button
+        className="mt-7"
+        onClick={() =>
+          router.replace(
+            "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation"
+          )
+        }
+      >
         Go Home
       </Button>
     </div>

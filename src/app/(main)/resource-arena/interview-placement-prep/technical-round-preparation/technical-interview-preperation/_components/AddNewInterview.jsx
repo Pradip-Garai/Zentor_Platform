@@ -24,6 +24,7 @@ function AddNewInterview() {
   const [jobPosition, setJobPosition] = useState();
   const [jobDescription, setJobDescription] = useState();
   const [jobExperience, setJobExperience] = useState();
+  const [numQuestions, setNumQuestions] = useState(5); // Default to 5 questions
   const [loading, setLoading] = useState(false);
   const [jsonResponse, setJsonResponse] = useState([]);
   const router = useRouter();
@@ -34,18 +35,9 @@ function AddNewInterview() {
     e.preventDefault();
     console.log(jobDescription, jobExperience, jobPosition);
 
-    const InputPrompt =
-      "Job Position: " +
-      jobPosition +
-      ", Job Description: " +
-      jobDescription +
-      ", Years Of Experince: " +
-      jobExperience +
-      ",Depends on this information Give me " +
-      process.env.NEXT_PUBLIC_INTERVIEW_QUESTION_COUNT +
-      " Interview question with answers in json format,Give quesions and answers as field in JSON";
+    const prompt = `You are a technical interviewer conducting an interview for a ${jobPosition} position. Create ${numQuestions} technical interview questions based on the following job description and experience level:\n\nJob Description: ${jobDescription}\n\nRequired Experience: ${jobExperience}\n\nProvide the response in the following JSON format:\n{\n  \"interviewQuestions\": [\n    {\n      \"question\": \"question text\",\n      \"expectedAnswer\": \"brief expected answer or key points\"\n    }\n  ]\n}`;
 
-    const result = await chatSession.sendMessage(InputPrompt);
+    const result = await chatSession.sendMessage(prompt);
     const MockJsonResp = result.response
       .text()
       .replace("```json", "")
@@ -124,6 +116,16 @@ function AddNewInterview() {
                         min="0"
                         required
                         onChange={(e) => setJobExperience(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <label className="block mb-2">Number Of Questions</label>
+                      <Input
+                        placeholder="eg. 5"
+                        type="number"
+                        min="1"
+                        value={numQuestions}
+                        onChange={(e) => setNumQuestions(e.target.value)}
                       />
                     </div>
                   </div>
