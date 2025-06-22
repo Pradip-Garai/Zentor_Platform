@@ -27,22 +27,38 @@ const Header = () => {
     const { user } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [headerHeight, setHeaderHeight] = useState(0);
     
     // Verify authentication status on mount and when user changes
     useEffect(() => {
         setIsAuthenticated(!!user);
     }, [user]);
+    
+    // Set header height CSS variable for use in padding calculations
+    useEffect(() => {
+        const updateHeaderHeight = () => {
+            const headerElement = document.querySelector('header');
+            if (headerElement) {
+                const height = headerElement.offsetHeight;
+                document.documentElement.style.setProperty('--header-height', `${height}px`);
+                setHeaderHeight(height);
+            }
+        };
+        
+        // Run after mount and on resize
+        updateHeaderHeight();
+        window.addEventListener('resize', updateHeaderHeight);
+        return () => window.removeEventListener('resize', updateHeaderHeight);
+    }, []);
 
     const navigationItems = [
         // for now nothing
-    ];
-
-    return (
+    ];    return (
         <header className={cn(
-            'fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2',
-        )}>            
-            <div className='container mx-auto px-4 sm:px-6'>
-                <nav className='flex items-center justify-between'>
+            'fixed top-0 w-full z-50 transition-all duration-300 bg-black/90 dark:bg-black/50 shadow-sm backdrop-blur-md py-3 sm:py-2 left-0 right-0',
+        )}>
+            <div className='w-full max-w-[2000px] mx-auto px-4 sm:px-6'>
+                <nav className='flex items-center justify-between flex-wrap w-full'>
                     <div className="flex items-center">
                         <Link href='/' className='flex-shrink-0 relative z-20'>
                             <div className="flex items-center gap-2">

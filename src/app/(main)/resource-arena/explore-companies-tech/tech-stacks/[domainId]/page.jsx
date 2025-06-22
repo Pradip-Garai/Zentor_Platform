@@ -296,9 +296,8 @@ export default function DomainPage() {
                             transition={{ duration: 0.7, delay: 0.4 }}
                         >
                             Master {domainId.replace(/-/g, " ")} with our comprehensive learning path and resources
-                        </motion.p>                        {/* Content indicators and refresh button removed as requested */}
+                        </motion.p>          
                         </motion.div>
-                      {/* Only show the MultiStepLoader when loading */}                    
                       {loading && (
                         <>
                             <MultiStepLoader
