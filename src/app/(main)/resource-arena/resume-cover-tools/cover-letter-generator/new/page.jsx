@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import CoverLetterGenerator from "@/components/cover-letter-generator";
 import { useAuth } from "@/context/AuthContext";
 import { useEffect } from "react";
@@ -20,19 +17,16 @@ export default function NewCoverLetterPage() {
       router.push("/auth/signin");
     }
   }, [user, loading, router]);
-  
-  // Add back button to return to cover letters list
-  return (
-    <div className="container bg-black/50 -mt-5 px-3 mx-auto py-6">
-      <div className="flex ml-3 flex-col space-y-2">   
-        <div className="pb-6 mx-auto flex flex-col items-center">
-          <h2 className="text-3xl font-bold bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-transparent bg-clip-text">
-            Create Cover Letter
-          </h2>
-          <p className="text-muted-foreground text-md mt-2">
-            Generate a tailored cover letter for your job application
-          </p>
-        </div>
+    return (
+    <div className="container mt-6 bg-gradient-to-b from-black/70 to-black/90 px-4 mx-auto py-8">
+      <div className="pb-8 mx-auto flex flex-col items-center">
+        <h2 className="text-4xl font-bold bg-primary
+       text-transparent bg-clip-text">
+          Create Cover Letter
+        </h2>
+        <p className="text-gray-300 text-lg mt-3 max-w-md text-center">
+          Generate a tailored cover letter for your job application using AI
+        </p>
       </div>
 
       <CoverLetterGenerator />

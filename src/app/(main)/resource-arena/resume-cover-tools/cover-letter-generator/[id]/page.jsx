@@ -128,7 +128,7 @@ const CoverLetter = ({ params }) => {
     }    if (error) {
       // Display the not-found component directly instead of using notFound()
       return (
-        <div className="relative min-h-screen py-8 overflow-hidden">
+        <div className="relative bg-black/90  mt-10 min-h-screen py-8 overflow-hidden">
           <DotBackground className="opacity-30" />
           
           <div className="max-w-7xl mx-auto relative z-10 px-4 sm:px-6">
@@ -142,9 +142,9 @@ const CoverLetter = ({ params }) => {
             </div>
 
             <div className="max-w-lg mx-auto">
-              <Card className="border-2 border-gray-200 dark:border-gray-700 transition-all duration-300 shadow-lg bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm">
+              <Card className="border-1 border-card-foreground transition-all duration-300 shadow-lg bg-card backdrop-blur-sm">
                 <CardHeader className="text-center pb-2">
-                  <div className="mx-auto mb-4 p-6 rounded-full bg-gray-50 dark:bg-gray-800/20">
+                  <div className="mx-auto mb-4 p-6 rounded-full bg-card">
                     <FileX className="h-12 w-12 text-gray-500 dark:text-gray-400" />
                   </div>
                   <CardTitle className="text-2xl font-bold bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-transparent bg-clip-text">
@@ -169,7 +169,7 @@ const CoverLetter = ({ params }) => {
                   </Link>
                   
                   <Link href="/resource-arena/resume-cover-tools/cover-letter-generator/new">
-                    <Button className="bg-gradient-to-r from-gray-600 to-gray-800 hover:from-gray-700 hover:to-gray-900">
+                    <Button className="bg-primary hover:from-gray-700 hover:to-gray-900">
                       Create New Cover Letter
                     </Button>
                   </Link>
@@ -236,7 +236,7 @@ const CoverLetter = ({ params }) => {
         </div>
       );
     }return (
-      <div className="relative bg-black/50 -mt-6 min-h-screen py-8 overflow-hidden">
+      <div className="relative bg-black/50 mt-5 min-h-screen py-8 overflow-hidden">
         <DotBackground className="opacity-30" />
         
         <div className="max-w-7xl mx-auto relative z-10 px-4 sm:px-6">
@@ -253,7 +253,7 @@ const CoverLetter = ({ params }) => {
               <CardHeader className="border-b border-gray-100 dark:border-gray-800">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>                    
-                    <CardTitle className="text-2xl font-bold bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-transparent bg-clip-text">
+                    <CardTitle className="text-2xl font-bold bg-primary text-transparent bg-clip-text">
                       {coverLetter.jobTitle} at {coverLetter.companyName}
                     </CardTitle>
                     <CardDescription className="mt-1 flex items-center">

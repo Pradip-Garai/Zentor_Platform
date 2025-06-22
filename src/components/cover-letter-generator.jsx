@@ -26,15 +26,13 @@ import { db } from "@/lib/firebase";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { FadeInContent } from "@/components/ui/animation-elements";
 import { MultiStepLoader } from "@/components/ui/multi-step-loader";
-import { LoadingScreen } from "@/components/ui/loading-screen";
 import { cn } from "@/lib/utils";
 
-export default function CoverLetterGenerator() {
-  const router = useRouter();
-  const { user } = useAuth();
+export default function CoverLetterGenerator() {  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   
-  console.log("CoverLetterGenerator rendered, user:", user?.uid);
+  console.log("CoverLetterGenerator rendered, user:", user?.uid, "authLoading:", authLoading);
 
   const {
     register,
@@ -47,7 +45,7 @@ export default function CoverLetterGenerator() {
     loading: generating,
     fn: generateLetterFn,
     data: generatedLetter,
-  } = useFetch(generateCoverLetter);// Update content when letter is generated
+  } = useFetch(generateCoverLetter);  // Update content when letter is generated
   useEffect(() => {
     if (generatedLetter) {
       console.log("Generated letter data received in useEffect:", {
@@ -58,8 +56,6 @@ export default function CoverLetterGenerator() {
       });
           // Ensure loader is dismissed first to avoid UI glitches
       setIsLoading(false);
-      
-      // Force cleanup of any portal-based loading screens
       
       // Small delay to ensure animations complete smoothly
       const redirectTimeout = setTimeout(() => {
@@ -88,21 +84,28 @@ export default function CoverLetterGenerator() {
       
       return () => clearTimeout(redirectTimeout);
     }
-  }, [generatedLetter, router, reset]);
-  
-  // Check if user is authenticated
+  }, [generatedLetter, router, reset]);  // Check if user is authenticated
   useEffect(() => {
-    if (!user && !user?.uid) {
+    // Wait until auth state is determined
+    if (!authLoading && !user) {
+      console.log("User not authenticated, redirecting to sign in");
       toast.error("Please sign in to generate cover letters");
       router.push('/auth/signin');
     }
-  }, [user, router]);  const onSubmit = async (data) => {
+  }, [user, router, authLoading]);  const onSubmit = async (data) => {
     setIsLoading(true);
     try {
-      await generateCoverLetter({
-        ...data,
-        userId: user.uid
-      });
+      if (!user || !user.uid) {
+        console.error("No user authenticated when submitting form");
+        toast.error("You must be logged in to generate cover letters");
+        router.push('/auth/signin');
+        return;
+      }
+      
+      console.log("Submitting cover letter generation with user ID:", user.uid);
+      
+      // Pass user.uid as second parameter to match the API expectation
+      await generateLetterFn(data, user.uid);
     } catch (error) {
       console.error('Error generating cover letter:', error);
       toast.error('Failed to generate cover letter');
@@ -119,8 +122,7 @@ export default function CoverLetterGenerator() {
     { text: "Crafting professional closing..." },
     { text: "Formatting and polishing..." },
     { text: "Finalizing your cover letter..." }
-  ];
-  // Update loader state when generation status changes
+  ];  // Update loader state when generation status changes
   useEffect(() => {
     // Only show loader when actually generating
     setIsLoading(generating);
@@ -129,25 +131,24 @@ export default function CoverLetterGenerator() {
     if (!generating && isLoading) {
       // Small delay to ensure any pending state updates complete
       setTimeout(() => {
-        
+        setIsLoading(false);
       }, 100);
     }
     
     // Clean up when component unmounts
     return () => {
       setIsLoading(false);
-      
     };
   }, [generating, isLoading]);
-  
-  return (
-    <>
-      <AnimatePresence>
-        {isLoading && (
-          <LoadingScreen message="Generating your cover letter..." />
-        )}
-      </AnimatePresence>
-
+    return (
+    <>      {/* Show multi-step loader as an overlay when generating */}
+      <MultiStepLoader
+        loadingStates={loadingStates}
+        loading={isLoading}
+        duration={2500}
+        loop={false}
+      />
+      
       <motion.div
         className="min-h-screen w-full bg-black/80"
         initial={{ opacity: 0 }}
@@ -155,14 +156,6 @@ export default function CoverLetterGenerator() {
         transition={{ duration: 0.5 }}
       >
         <div className="relative">
-          {/* Show multi-step loader as an overlay when generating */}
-          <MultiStepLoader
-            loadingStates={loadingStates}
-            loading={isLoading}
-            duration={2500}
-            loop={false}
-          />
-          
           <DotBackground className="opacity-20" />
           <div className="relative z-10 py-6 px-2 max-w-6xl mx-auto">
             <FadeInContent>

@@ -11,16 +11,18 @@ import { getCoverLetters } from "@/app/api/generate-cover-letter/route";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { LoadingScreen } from "@/components/ui/loading-screen";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { FadeInContent } from "@/components/ui/animation-elements";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 import { cn } from "@/lib/utils";
 
 export default function CoverLetterPage() {  const { user, loading } = useAuth();
   const router = useRouter();
   const [coverLetters, setCoverLetters] = useState([]);
   const [isLoading, setIsLoading] = useState(false);const [isRefreshing, setIsRefreshing] = useState(false);
-    // Memoize the loadCoverLetters function with stable dependencies
+    // Memoize the loadCoverLetters function with stable dependencies  // Declare timeoutId at component scope so we can access it from multiple places
+  let timeoutId;
+
   const loadCoverLetters = useCallback(async (showRefreshState = false) => {
     try {
       // Set appropriate loading state
@@ -97,10 +99,16 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
         if (showRefreshState) {
           toast.error("Failed to refresh cover letters. Please try again.");
         }
-      }
-    } finally {      setIsLoading(false);
+      }    } finally {
+      setIsLoading(false);
       setIsRefreshing(false);
-    }  }, [user]);  
+      
+      // Clear the timeout when loading completes (successfully or with error)
+      if (timeoutId) {
+        console.log("Clearing loading timeout as operation completed");
+        clearTimeout(timeoutId);
+      }
+    }}, [user]);  
     useEffect(() => {
     // Skip effect if auth is still loading
     if (loading) return;
@@ -128,10 +136,8 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
     const reloadTimeoutId = setTimeout(() => {
       console.log("Performing delayed reload to catch new documents");
       loadCoverLetters(false);
-    }, 3000);
-    
-    // Add a timeout in case loading takes too long
-    const timeoutId = setTimeout(() => {
+    }, 3000);    // Setup a timeout to detect if loading takes too long
+    timeoutId = setTimeout(() => {
       if (isLoading) {
         console.log("Loading cover letters timed out");
         setIsLoading(false);
@@ -157,12 +163,11 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
         console.log(`Auto-refresh conditions not met: visible=${document.visibilityState === 'visible'}, refreshing=${isRefreshing}`);
       }
     }, refreshInterval);
-    
-    // Cleanup function
+      // Cleanup function
     return () => {
       console.log("Cleaning up interval and timeouts");
       clearInterval(intervalId);
-      clearTimeout(timeoutId);
+      if (timeoutId) clearTimeout(timeoutId);
       clearTimeout(reloadTimeoutId);
     };
   }, [user, loading, router, loadCoverLetters]);
@@ -181,52 +186,53 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
     show: { y: 0, opacity: 1, transition: { duration: 0.5 } },
-  };
-  return (
-    <div className="relative bg-black/50 -mt-5 min-h-screen py-8 px-6 overflow-hidden">
+  };  return (
+    <div className="relative mt-8 bg-gradient-to-b from-black/60 to-black/80 min-h-screen py-8 px-6 overflow-hidden">
       <DotBackground className="opacity-30" />
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div 
           variants={containerVariants}
           initial="hidden"
           animate="show"
-          className="text-center mb-10"
+          className="text-center mb-12"
         >          
         <motion.h1 
             variants={itemVariants}
-            className="bg-gradient-to-b from-gray-400 via-gray-200 to-gray-600 text-3xl sm:text-5xl font-extrabold tracking-tighter text-transparent bg-clip-text pb-2"
+            className="bg-primary text-3xl sm:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text pb-2"
           >
             Cover Letter Generator
           </motion.h1>
           
           <motion.p 
             variants={itemVariants} 
-            className="text-gray-500 dark:text-gray-400 max-w-2xl mx-auto mt-4"
+            className="text-gray-300 max-w-2xl mx-auto mt-4 text-md sm:text-lg"
           >
             Create personalized cover letters tailored to your skills and job applications
-          </motion.p>          <motion.div 
+          </motion.p>          
+          <motion.div 
             variants={itemVariants}
-            className="flex flex-wrap items-center justify-center gap-3 mt-6"
+            className="flex flex-wrap items-center justify-center gap-3 mt-8"
           >                              
             <Link href="/resource-arena/resume-cover-tools/cover-letter-generator/new">
               <Button 
                 variant="default"
-                size="sm"
-                className="h-8"
+                size="lg"
+                className="bg-primary hover:bg-primary/80 shadow-lg hover:shadow-blue-500/30 transition-all duration-300 font-medium"
               >
-                <FilePlus2 className="h-4 w-4 mr-2" />
-                Create New
+                <FilePlus2 className="h-5 w-5 mr-2" />
+                Create New Cover Letter
               </Button>
             </Link>
-          </motion.div>
-        </motion.div>        
-        {isLoading ? (
-          <LoadingScreen message="Loading your cover letters..." />
-        ) : (
-          <FadeInContent delay={0.3}>
-            <CoverLetterList coverLetters={coverLetters} />
-          </FadeInContent>
-        )}
+          </motion.div>        </motion.div>
+          
+          {isLoading ? (
+            <LoadingScreen message="Loading your cover letters..." />
+          ) : (
+            <FadeInContent delay={0.3}>
+              <CoverLetterList coverLetters={coverLetters} />
+            </FadeInContent>
+          )}
+        
       </div>
     </div>
   );

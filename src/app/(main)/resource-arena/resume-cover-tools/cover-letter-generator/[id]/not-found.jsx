@@ -16,7 +16,7 @@ import { motion } from "framer-motion";
 
 export default function NotFound() {
   return (
-    <div className="relative bg-black/50 min-h-screen py-8 overflow-hidden">
+    <div className="relative bg-black/90 min-h-screen py-8 overflow-hidden">
       <DotBackground className="opacity-30" />
       
       <div className="max-w-7xl mx-auto relative z-10 px-4 sm:px-6">
