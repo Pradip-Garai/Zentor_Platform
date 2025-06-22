@@ -1,9 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { db } from "@/utils/db";
-import { MockInterview } from "@/utils/schema";
-import { eq } from "drizzle-orm";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase"; // Assuming firebase config is here
 import { Lightbulb, WebcamIcon } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -22,12 +21,21 @@ export default function Interview() {
   }, [Params]);
 
   const GetInterviewDetails = async () => {
-    const result = await db
-      .select()
-      .from(MockInterview)
-      .where(eq(MockInterview.mockId, Params.interviewId));
+    try {
+      // Fetch document from Firestore based on interviewId
+      const docRef = doc(db, "mockInterviews", Params.interviewId);
+      const docSnap = await getDoc(docRef);
 
-    setInterviewData(result[0]);
+      if (docSnap.exists()) {
+        setInterviewData(docSnap.data());
+      } else {
+        console.log("No such document!");
+        // Handle case where interview data is not found, maybe redirect or show error
+      }
+    } catch (error) {
+      console.error("Error fetching interview details:", error);
+      // Handle error, e.g., show a toast message
+    }
   };
 
   return (
