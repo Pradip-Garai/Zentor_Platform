@@ -9,9 +9,8 @@ export function Footer() {
         { icon: "instagram", href: "#", label: "Instagram" },
     ];
 
-    return (
-        <footer className="py-6 md:px-8 bg-background md:py-0">
-            <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
+    return (        <footer className="py-6 md:px-8 bg-background md:py-0 w-full overflow-hidden">
+            <div className="container max-w-screen-xl mx-auto px-4 flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
                 <div className="flex flex-col items-center gap-4 px-8 md:flex-row md:gap-2 md:px-0">
                     <Image
                         src="/zentor2.svg"

@@ -21,13 +21,13 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: "Zentor",
   description: "A calm and focused guide on your journey to success",
+  viewport: "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col bg-gradient-to-b from-background to-background/90`}
+    <html lang="en" suppressHydrationWarning>      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col w-full bg-gradient-to-b from-background to-background/90 overflow-x-hidden`}
       >
         <ThemeProvider
           attribute="class"
@@ -47,18 +47,21 @@ export default function RootLayout({ children }) {
             <Toaster position="top-right" />
 
             {/* Header */}
-            <Header />
-
-            {/* Main content */}
-            <main className="relative z-10 flex-1 w-full">
-              {children}
+            <Header />            {/* Main content */}
+            <main className="relative z-10 flex-1 w-full max-w-[100vw] overflow-x-hidden">
+              <div className="mx-auto w-full px-4 sm:px-6">
+                {children}
+              </div>
             </main>
 
             {/* Footer */}
             <FooterWrapper />
             
-            {/* Emergency reset script for loading portal issues */}
+            {/* Emergency reset scripts for loading portal and layout issues */}
+            <script src="/loading-portal-init.js" async></script>
             <script src="/reset-loading.js" async></script>
+            <script src="/mobile-fix.js" async></script>
+            <script src="/header-fix.js" async></script>
           </AuthContextProvider>
         </ThemeProvider>
       </body>

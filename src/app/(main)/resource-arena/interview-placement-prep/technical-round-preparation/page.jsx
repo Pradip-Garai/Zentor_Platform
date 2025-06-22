@@ -96,10 +96,9 @@ export default function CSFundamentalsPage() {
     fetchVideos();
   }, []); // Empty dependency array means this effect runs only once on mount
 
-  // Filter videos based on selected subcategory
   const filteredVideos = selectedCategory === "All"
     ? fetchedVideos
-    : fetchedVideos.filter((video) => video.subcategory === selectedCategory); // Corrected field name to subcategory
+    : fetchedVideos.filter((video) => video.Subcategory === selectedCategory);
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -114,9 +113,9 @@ export default function CSFundamentalsPage() {
           alt={video.title}
           className="w-full aspect-video object-cover transition-transform duration-300"
         />
-         {video.subcategory && ( // Corrected field name to subcategory
+         {video.Subcategory && (
           <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full">
-            {video.subcategory} {/* Corrected field name to subcategory */}
+            {video.Subcategory}
           </div>
         )}
       </div>
