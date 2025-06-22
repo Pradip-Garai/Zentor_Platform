@@ -28,7 +28,7 @@ const paidResources = [
     url: "https://www.udemy.com/course/master-the-coding-interview-data-structures-algorithms/",
     icon: <Layers size={20} className="text-purple-400" />
   },
-  {
+  { 
     title: "Educative.io - Grokking the System Design Interview",
     description: "Prepare for system design interviews with interactive illustrations and real-world examples",
     url: "https://www.educative.io/courses/grokking-the-system-design-interview",
