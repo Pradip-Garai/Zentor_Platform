@@ -41,32 +41,29 @@ const LoaderCore = ({
   value = 0
 }) => {
   return (
-    <div className="flex relative justify-start max-w-xl mx-auto flex-col">
+    <div className="flex relative justify-start w-full flex-col">
       {loadingStates.map((loadingState, index) => {
         const distance = Math.abs(index - value);
         const opacity = Math.max(1 - distance * 0.2, 0); // Minimum opacity is 0, keep it 0.2 if you're sane.
 
-        return (
-          <motion.div
+        return (          <motion.div
             key={`loader-step-${index}`}
-            className={cn("text-left flex gap-2 mb-4")}
+            className={cn("text-left flex gap-3 mb-4")}
             initial={{ opacity: 0, y: -(value * 40) }}
             animate={{ opacity: opacity, y: -(value * 40) }}
-            transition={{ duration: 0.5 }}>
-            <div>
+            transition={{ duration: 0.5 }}><div className="flex-shrink-0">
               {index > value && (
-                <CheckIcon className="text-white" />
+                <CheckIcon className="text-white h-5 w-5" />
               )}
               {index <= value && (
                 <CheckFilled
-                  className={cn("text-white", value === index &&
+                  className={cn("h-5 w-5 text-white", value === index &&
                     "text-lime-500 opacity-100")} />
               )}
             </div>
-            <span
-              className={cn(
-                "text-white",
-                value === index && "text-lime-500 opacity-100"
+            <span              className={cn(
+                "text-white text-sm sm:text-base break-words leading-tight",
+                value === index && "text-lime-500 opacity-100 font-medium"
               )}>
               {loadingState.text}
             </span>
@@ -98,7 +95,6 @@ export const MultiStepLoader = ({
       return () => clearTimeout(hideTimeout);
     }
   }, [loading]);
-
   // Control step animations
   useEffect(() => {
     if (!loading) {
@@ -117,28 +113,55 @@ export const MultiStepLoader = ({
 
     return () => clearTimeout(timeout);
   }, [currentState, loading, loop, loadingStates.length, duration]);
+    // Update document body class when loader is shown/hidden
+  useEffect(() => {
+    if (showLoader) {
+      document.body.classList.add('loading-portal-active');
+      // Mark start time for safety timeout
+      const portalElement = document.getElementById('zentor-loading-portal');
+      if (portalElement) {
+        portalElement.setAttribute('data-loading-start', Date.now().toString());
+      }
+    } else {
+      document.body.classList.remove('loading-portal-active');
+    }
+    
+    return () => {
+      document.body.classList.remove('loading-portal-active');
+    };
+  }, [showLoader]);
   
   return (
     <AnimatePresence mode="wait">
       {showLoader && (
         <motion.div
           key="loader-overlay"
+          id="zentor-loading-portal"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           className="w-full h-full fixed inset-0 z-[100] flex items-center justify-center"
+          style={{ pointerEvents: 'all' }} // Mark as active for the escape script
         >
-          {/* Dark overlay with blur */}          <motion.div 
+          {/* Dark overlay with blur */}          
+          <motion.div 
             className="absolute inset-0 bg-black/80 backdrop-blur-md"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           />
-            <div className="relative z-10 flex items-center justify-center h-full max-w-xl mx-auto">
-            <LoaderCore value={currentState} loadingStates={loadingStates} />
+          <div className="relative flex-col z-10 flex items-center justify-center h-full px-4 sm:px-6 md:px-8">
+            <div className="max-w-md w-full mx-auto">
+              <LoaderCore value={currentState} loadingStates={loadingStates} />
+            </div>
+            
+            {/* Optional escape instructions */}
+            <div className="absolute bottom-10 w-full text-center text-xs text-gray-400 opacity-75">
+              Press ESC to cancel if needed
+            </div>
           </div>
-
+          
           <div className="bg-gradient-to-t inset-x-0 z-20 bottom-0 bg-transparent h-full absolute [mask-image:radial-gradient(900px_at_center,transparent_30%,black)]" />
         </motion.div>
       )}

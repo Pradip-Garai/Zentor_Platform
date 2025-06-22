@@ -31,15 +31,21 @@ const ResourceIcon = ({ type }) => {
     case 'video':
       return <Play className={iconClass} />;
     case 'article':
-      return <FileText className={iconClass} />;
-    case 'course':
+      return <FileText className={iconClass} />;    case 'course':
       return <BookOpen className={iconClass} />;
     case 'documentation':
-      return <Code className={iconClass} />;
-    case 'tutorial':
-      return <BookOpen className={iconClass} />;
-    default:
       return <Book className={iconClass} />;
+    case 'tutorial':
+      return <ActivitySquare className={iconClass} />;
+    case 'tool':
+      return <Terminal className={iconClass} />;
+    case 'github':
+      return <Code className={iconClass} />;
+    case 'challenge':
+      return <BarChart4 className={iconClass} />;
+    case 'interactive':
+      return <Lightbulb className={iconClass} />;    default:
+      return <ExternalLink className={iconClass} />;
   }
 };
 
@@ -82,9 +88,7 @@ const Page = () => {
     }
     setLoading(true);
     setError(null);
-    setRoadmap(null);
-
-    try {
+    setRoadmap(null);    try {
       const response = await fetch('/api/generate-roadmap', {
         method: 'POST',
         headers: {
@@ -96,11 +100,14 @@ const Page = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to generate roadmap');
+        const errorMessage = data.message || data.error || 'Failed to generate roadmap';
+        console.error('API Error:', data);
+        throw new Error(errorMessage);
       }
 
       if (!data.roadmap || !Array.isArray(data.roadmap)) {
-        throw new Error('Invalid roadmap data received');
+        console.error('Invalid data structure:', data);
+        throw new Error('Invalid roadmap data received. Please try again with a different topic.');
       }
 
       // Process the roadmap to clean up topic names
@@ -119,9 +126,9 @@ const Page = () => {
       // Log the first stage's topics to see the actual structure
       if (data.roadmap && data.roadmap.length > 0 && data.roadmap[0].topics) {
         console.log("First stage topics:", data.roadmap[0].topics.map(t => t.name));
-      }
-    } catch (err) {
-      setError(err.message);
+      }    } catch (err) {
+      console.error('Roadmap generation error:', err);
+      setError(err.message || 'An unexpected error occurred. Please try again later.');
       setRoadmap(null);
     } finally {
       setLoading(false);
@@ -209,10 +216,26 @@ const Page = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
-            >
-              <Alert variant="destructive" className="mb-8 max-w-xl mx-auto">
-                <AlertTitle>Error</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
+            >              <Alert variant="destructive" className="mb-8 max-w-xl mx-auto">
+                <AlertTitle className="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  Error Generating Roadmap
+                </AlertTitle>
+                <AlertDescription className="mt-2">
+                  <p>{error}</p>
+                  <div className="mt-4">
+                    <p className="text-sm font-medium">Suggestions:</p>
+                    <ul className="list-disc list-inside text-sm mt-1 space-y-1">
+                      <li>Try a more specific topic (e.g., "React.js for beginners" instead of just "React")</li>
+                      <li>Check if your topic is a recognized technology or subject</li>
+                      <li>Try again in a few minutes if the service is busy</li>
+                    </ul>
+                  </div>
+                </AlertDescription>
               </Alert>
             </motion.div>
           )}
@@ -323,14 +346,27 @@ const Page = () => {
                                                   {resource.description}
                                                 </p>
                                               </div>
-                                              
-                                              <div className="mt-4 flex flex-wrap gap-2">
+                                                <div className="mt-4 flex flex-wrap gap-2">
                                                 <Badge variant="secondary" className="bg-primary/10 text-primary border-none">
                                                   {resource.type}
                                                 </Badge>
-                                                {resource.duration && (
-                                                  <Badge variant="outline">
-                                                    {resource.duration}
+                                                {resource.platform && (
+                                                  <Badge variant="outline" className="bg-secondary/20">
+                                                    {resource.platform}
+                                                  </Badge>
+                                                )}
+                                                {resource.difficulty && (
+                                                  <Badge variant="outline" className={`${
+                                                    resource.difficulty === 'beginner' ? 'bg-green-100 text-green-800' : 
+                                                    resource.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-800' : 
+                                                    'bg-orange-100 text-orange-800'
+                                                  }`}>
+                                                    {resource.difficulty}
+                                                  </Badge>
+                                                )}
+                                                {resource.estimatedTime && (
+                                                  <Badge variant="outline" className="bg-blue-100 text-blue-800">
+                                                    {resource.estimatedTime}
                                                   </Badge>
                                                 )}
                                                 {resource.isPaid && (
@@ -361,12 +397,51 @@ const Page = () => {
                                   <TabsContent value="projects" className="mt-4">
                                     <div className="grid grid-cols-1 gap-6">
                                       {stage.projects.map((project, i) => (
-                                        <Card key={i} className="p-6 border bg-card/70 backdrop-blur-sm">
-                                          <h4 className="text-xl font-semibold mb-3 flex items-center gap-2">
+                                        <Card key={i} className="p-6 border bg-card/70 backdrop-blur-sm">                                          <h4 className="text-xl font-semibold mb-3 flex items-center gap-2">
                                             <Code className="h-5 w-5 text-primary" /> 
                                             {project.name}
                                           </h4>
-                                          <p className="text-muted-foreground mb-5 text-base">{project.description}</p>
+                                          <p className="text-muted-foreground mb-4 text-base">{project.description}</p>
+                                          
+                                          {/* Show skills */}
+                                          {project.skills && project.skills.length > 0 && (
+                                            <div className="mb-4">
+                                              <h5 className="text-sm font-medium mb-2">Skills you'll practice:</h5>
+                                              <div className="flex flex-wrap gap-2">
+                                                {project.skills.map((skill, j) => (
+                                                  <Badge key={j} variant="outline" className="bg-primary/5">
+                                                    {skill}
+                                                  </Badge>
+                                                ))}
+                                              </div>
+                                            </div>
+                                          )}
+                                          
+                                          {/* Estimated time */}
+                                          {project.estimatedTime && (
+                                            <div className="mb-4 flex items-center gap-2">
+                                              <Badge className="bg-blue-100 text-blue-800 border-none">
+                                                Time estimate: {project.estimatedTime}
+                                              </Badge>
+                                            </div>
+                                          )}
+                                          
+                                          {/* Repository URL */}
+                                          {project.repositoryUrl && (
+                                            <div className="mb-4">
+                                              <a 
+                                                href={project.repositoryUrl} 
+                                                target="_blank" 
+                                                rel="noopener noreferrer"
+                                                className="flex items-center gap-2 text-primary hover:underline"
+                                              >
+                                                <Code className="h-4 w-4" />
+                                                Starter code/examples
+                                                <ExternalLink className="h-3 w-3" />
+                                              </a>
+                                            </div>
+                                          )}
+                                          
                                           {project.steps && (
                                             <div className="space-y-3">
                                               <h5 className="font-medium text-lg">Implementation Steps:</h5>
