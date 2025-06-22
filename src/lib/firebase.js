@@ -12,7 +12,7 @@ const firebaseConfig = {
   storageBucket: "zentor-14b1b.appspot.com",
   messagingSenderId: "996541155435",
   appId: "1:996541155435:web:990e61c9e894f9d755c92e",
-  measurementId: "G-092PG9STN4"
+  measurementId: "G-092PG9STN4",
 };
 
 let app;
@@ -40,7 +40,7 @@ try {
   }
 }
 
-// Initialize services with error handling
+//  Initialize services with error handling
 export let auth;
 export let db;
 export let storage;
