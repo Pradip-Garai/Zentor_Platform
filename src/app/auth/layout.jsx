@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function AuthLayout({ children }) {
   return (
-    <div className="relative min-h-screen -mt-10">
+    <div className="relative bg-black/70 min-h-screen mt-5">
       {/* Decorative background elements */}
       <div className="fixed inset-0 -z-10 opacity-30">
         <div className="absolute inset-0 bg-grid-white/10" />

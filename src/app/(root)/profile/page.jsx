@@ -298,7 +298,7 @@ export default function ProfilePage() {
       setProfileImage(null); // Clear the file input
       
       // No need to reload as the AuthContext will update the user state
-    } catch (error) {      console.error("Error updating profile:", error);
+    } catch (error) { console.error("Error updating profile:", error);
       toast.error("Failed to update profile. Please try again.");
     } finally {
       setSaving(false);
@@ -442,7 +442,7 @@ export default function ProfilePage() {
   }
   
   return (
-    <div className="container mt-7 px-4 max-w-6xl mx-auto py-12">
+    <div className="container max-w-6xl mt-7 w-full px-10 mx-auto py-12">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold">Your Profile</h1>
@@ -459,10 +459,10 @@ export default function ProfilePage() {
           <DialogHeader>
             <DialogTitle>Manage Profile Photo</DialogTitle>
             <DialogDescription>
-              Update or remove your profile picture.
+              Update your profile picture.
             </DialogDescription>
           </DialogHeader>
-            <div className="flex flex-col items-center justify-center p-4">
+            <div className="flex flex-col items-center mx-auto justify-center p-4">
             
             <div className="mb-6 p-1 rounded-full bg-muted relative">
               {uploadingImage && (
@@ -482,7 +482,8 @@ export default function ProfilePage() {
               />
             </div>
             
-            <div className="grid grid-cols-2 gap-4 w-full">
+            
+            <div className="w-full justify-center flex gap-4">
               <Button
                 variant="outline"
                 onClick={() => document.getElementById('profileImage').click()}
@@ -492,26 +493,8 @@ export default function ProfilePage() {
                 <Upload className="h-4 w-4" />
                 Change Photo
               </Button>
-              
-              <Button
-                variant="destructive"
-                onClick={handleDeleteProfilePhoto}
-                className="flex items-center justify-center gap-2"
-                disabled={!photoURL || uploadingImage}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
-                Delete Photo
-              </Button>
             </div>
           </div>
-          
-          <DialogFooter className="sm:justify-start">
-            <DialogDescription className="text-xs text-muted-foreground">
-              {photoURL ? 
-                "Your current photo will be visible to others." : 
-                "Without a photo, your initials will be displayed instead."}
-            </DialogDescription>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
       
