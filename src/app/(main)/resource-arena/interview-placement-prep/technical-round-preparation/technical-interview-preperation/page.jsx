@@ -4,7 +4,7 @@ import InterviewList from "./_components/InterviewList";
 
 function Dashboard() {
   return (
-    <div className="p-10 mt-8 bg-black/80 h-screen">
+    <div className="p-10 mt-8 bg-black/80 min-h-screen">
       <h1 className="font-bold text-2xl md:text-4xl">
         Technical Interview Preperation Dashboard
       </h1>

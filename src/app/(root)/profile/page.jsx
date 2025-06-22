@@ -7,6 +7,7 @@ import { db, auth } from '@/lib/firebase';
 import { industries } from '@/data/industries';
 import { updatePassword, deleteUser, reauthenticateWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,7 +15,7 @@ import { ProfileImage } from '@/components/ui/profile-image';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { AlertCircle, Check, Lock, Eye, EyeOff, Briefcase, GraduationCap, Code, UserRound } from 'lucide-react';
+import { AlertCircle, Check, Lock, Eye, EyeOff, Briefcase, GraduationCap, Code, UserRound, Loader2, Upload } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
@@ -22,6 +23,11 @@ import { Badge } from "@/components/ui/badge";
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LoadingScreen } from '@/components/ui/loading-screen';
+
+// Cloudinary configuration
+const CLOUDINARY_UPLOAD_PRESET = process.env.CLOUDINARY_UPLOAD_PRESET_SOUMO || 'soumodip';
+const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_NAME_SOUMO || 'dzjnkx34b';
+const CLOUDINARY_API = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`;
 
 export default function ProfilePage() {
   const { user, loading, updateUserProfile } = useAuth();
@@ -36,6 +42,11 @@ export default function ProfilePage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [joinedDate, setJoinedDate] = useState('');
+  
+  // Image upload state
+  const [profileImage, setProfileImage] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageDialogOpen, setImageDialogOpen] = useState(false);
   
   // Additional profile data
   const [userType, setUserType] = useState('');
@@ -138,61 +149,157 @@ export default function ProfilePage() {
       
       fetchUserDetails();
     }
-  }, [user, loading, router]);
-  const handleProfileUpdate = async (e) => {
+  }, [user, loading, router]);  const handleFileChange = async (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      
+      // Clear previous errors/success messages
+      setError('');
+      setSuccess('');
+        // Validate file type
+      const validImageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      if (!validImageTypes.includes(file.type)) {
+        toast.error("Please select a valid image file (JPEG, PNG, GIF, or WEBP)");
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Image size should be less than 5MB");
+        return;
+      }
+      
+      // Set profile image for preview
+      setProfileImage(file);
+      
+      // Automatically upload the image as soon as it's selected
+      try {
+        const uploadedUrl = await uploadImageToCloudinary(file);
+        if (uploadedUrl) {          // Update user profile with the new photo URL
+          await updateUserProfile({ photoURL: uploadedUrl });
+          toast.success("Profile photo updated successfully");
+          // Close the dialog after successful upload
+          setImageDialogOpen(false);
+        }
+      } catch (error) {        console.error("Error automatically uploading profile image:", error);
+        toast.error("Failed to upload profile image. Please try again.");
+      }
+    }
+  };
+    const handleDeleteProfilePhoto = async () => {
+    try {
+      setError('');
+      setSuccess('');
+      setUploadingImage(true);
+        // Update user profile with null photo URL
+      await updateUserProfile({ photoURL: null });
+      setPhotoURL(null);
+      toast.success("Profile photo removed successfully");
+      setImageDialogOpen(false);
+    } catch (error) {      console.error("Error deleting profile photo:", error);
+      toast.error("Failed to remove profile photo. Please try again.");
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const uploadImageToCloudinary = async (file) => {
+    setUploadingImage(true);
+    try {
+      // Check file size - limit to 5MB
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('Image size should be less than 5MB');
+      }
+      
+      // Check file type
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Only image files are allowed');
+      }
+      
+      const data = new FormData();
+      data.append('file', file);
+      data.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+      data.append('folder', 'zentor/profile-photos'); // Specify the folder without leading slash
+      
+      // Add transformation parameters for better profile image handling
+      data.append('quality', 'auto');
+      data.append('fetch_format', 'auto');
+      
+      const res = await fetch(CLOUDINARY_API, {
+        method: 'POST',
+        body: data,
+      });
+      
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+      
+      const result = await res.json();
+      console.log('Cloudinary upload result:', result);
+      
+      if (result.secure_url) {
+        setPhotoURL(result.secure_url);
+        return result.secure_url;
+      } else {
+        throw new Error(result.error?.message || 'Cloudinary upload failed');
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error);      toast.error(`Failed to upload profile image: ${error.message}`);
+      return null;
+    } finally {
+      setUploadingImage(false);
+    }
+  };const handleProfileUpdate = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError('');
     setSuccess('');
 
-    try {
-      // Handle empty display name
+    try {      // Handle empty display name
       if (!displayName.trim()) {
-        setError("Display name cannot be empty");
+        toast.error("Display name cannot be empty");
         setSaving(false);
         return;
       }
       
       // Make sure we have a user type selected
       if (!userType) {
-        setError("Please select a user type (Student, Professional, or Freelancer)");
+        toast.error("Please select a user type (Student, Professional, or Freelancer)");
         setSaving(false);
         return;
       }
       
+      // We no longer need to handle image upload here as it's done automatically on file selection
+      
       // Prepare profile data regardless of user type to allow switching between types
       const profileData = {
-        displayName,
-        photoURL,
-        bio,
-        skills,
-        specialization,
-        industry: 'tech', // Always set to tech as per requirements
-        userType,
-        // Include all fields regardless of user type
-        college,
-        degree,
-        field,
-        gradYear,
-        currentYear,
-        company,
-        position,
-        yearsOfExperience,
-        isFresher,
-        expertise,
-        // Mark profile as complete
+        displayName: displayName,
+        photoURL: photoURL,
+        bio: bio,
+        skills: skills,
+        specialization: specialization,
+        industry: 'tech',
+        userType: userType,
+        college: college,
+        degree: degree,
+        field: field,
+        gradYear: gradYear,
+        currentYear: currentYear,
+        company: company,
+        position: position,
+        yearsOfExperience: yearsOfExperience,
+        isFresher: isFresher,
+        expertise: expertise,
         profileCompleted: true
-      };
-      
-      // Use the updateUserProfile function from AuthContext
+      };      // Use the updateUserProfile function from AuthContext
       await updateUserProfile(profileData);
       
-      setSuccess("Profile updated successfully");
+      toast.success("Profile updated successfully");
+      setProfileImage(null); // Clear the file input
       
       // No need to reload as the AuthContext will update the user state
-    } catch (error) {
-      console.error("Error updating profile:", error);
-      setError("Failed to update profile. Please try again.");
+    } catch (error) {      console.error("Error updating profile:", error);
+      toast.error("Failed to update profile. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -201,25 +308,22 @@ export default function ProfilePage() {
     e.preventDefault();
     setPasswordError('');
     setPasswordSuccess('');
-    setChangingPassword(true);
-
-    if (newPassword !== confirmPassword) {
-      setPasswordError("Passwords do not match");
+    setChangingPassword(true);    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
       setChangingPassword(false);
       return;
     }
     
     if (newPassword.length < 6) {
-      setPasswordError("Password must be at least 6 characters long");
+      toast.error("Password must be at least 6 characters long");
       setChangingPassword(false);
       return;
     }
 
     try {
-      if (auth.currentUser) {
-        await updatePassword(auth.currentUser, newPassword);
+      if (auth.currentUser) {        await updatePassword(auth.currentUser, newPassword);
         
-        setPasswordSuccess("Password updated successfully");
+        toast.success("Password updated successfully");
         setNewPassword('');
         setConfirmPassword('');
         
@@ -232,12 +336,11 @@ export default function ProfilePage() {
       }
     } catch (error) {
       console.error("Error updating password:", error);
-      
-      // Handle specific error codes
+        // Handle specific error codes
       if (error.code === 'auth/requires-recent-login') {
-        setPasswordError("For security reasons, please log out and log back in before changing your password");
+        toast.error("For security reasons, please log out and log back in before changing your password");
       } else {
-        setPasswordError("Failed to update password. Please try again.");
+        toast.error("Failed to update password. Please try again.");
       }
     } finally {
       setChangingPassword(false);
@@ -285,7 +388,7 @@ export default function ProfilePage() {
         errorMessage = "For security, please sign out and sign in again before deleting your account.";
       }
       
-      setDeletionError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setDeletingAccount(false);
     }
@@ -327,13 +430,19 @@ export default function ProfilePage() {
       yearsOfExperience,
       expertise
     });
-  };
+  };  // Show loading screen while user data is being fetched
   if (loading) {
-    return <LoadingScreen message="Loading your profile..." />;
+    return <LoadingScreen message="Loading your profile details..." />;
+  }
+  
+  // Redirect if no user is logged in
+  if (!loading && !user) {
+    router.push('/auth/signin');
+    return <LoadingScreen message="Please sign in to view your profile..." />;
   }
   
   return (
-    <div className="container px-4 max-w-6xl mx-auto py-12">
+    <div className="container mt-7 px-4 max-w-6xl mx-auto py-12">
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold">Your Profile</h1>
@@ -342,8 +451,69 @@ export default function ProfilePage() {
         <Button variant="outline" onClick={() => router.push('/dashboard')}>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           <span className='hidden sm:inline'>Back to Dashboard</span>
-        </Button>
-      </div>
+        </Button>      </div>
+      
+      {/* Profile Photo Management Dialog */}
+      <Dialog open={imageDialogOpen} onOpenChange={setImageDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Manage Profile Photo</DialogTitle>
+            <DialogDescription>
+              Update or remove your profile picture.
+            </DialogDescription>
+          </DialogHeader>
+            <div className="flex flex-col items-center justify-center p-4">
+            
+            <div className="mb-6 p-1 rounded-full bg-muted relative">
+              {uploadingImage && (
+                <div className="absolute inset-0 bg-black bg-opacity-70 flex items-center justify-center rounded-full z-10">
+                  <Loader2 className="h-8 w-8 text-white animate-spin" />
+                </div>
+              )}
+              <ProfileImage 
+                user={{
+                  displayName,
+                  photoURL,
+                  email,
+                  phoneNumber,
+                  uid: user?.uid
+                }} 
+                size="2xl"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4 w-full">
+              <Button
+                variant="outline"
+                onClick={() => document.getElementById('profileImage').click()}
+                className="flex items-center justify-center gap-2"
+                disabled={uploadingImage}
+              >
+                <Upload className="h-4 w-4" />
+                Change Photo
+              </Button>
+              
+              <Button
+                variant="destructive"
+                onClick={handleDeleteProfilePhoto}
+                className="flex items-center justify-center gap-2"
+                disabled={!photoURL || uploadingImage}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-trash-2"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                Delete Photo
+              </Button>
+            </div>
+          </div>
+          
+          <DialogFooter className="sm:justify-start">
+            <DialogDescription className="text-xs text-muted-foreground">
+              {photoURL ? 
+                "Your current photo will be visible to others." : 
+                "Without a photo, your initials will be displayed instead."}
+            </DialogDescription>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="mb-8 w-full sm:w-auto bg-background border border-border/40 p-1 rounded-lg">
@@ -352,11 +522,13 @@ export default function ProfilePage() {
         </TabsList>
         
         <TabsContent value="profile" className="space-y-6">
-          {/* Profile Overview Card */}
-          <Card className="overflow-hidden border-none shadow-md">
+          {/* Profile Overview Card */}            <Card className="overflow-hidden border-none shadow-md">
             <div className="relative -mt-7 h-32 bg-gradient-to-r from-primary/90 to-secondary">
               <div className="absolute -bottom-16 left-8">
-                <div className="ring-4 ring-background rounded-full">
+                <div 
+                  className="ring-5 rounded-full ring-background cursor-pointer group relative"
+                  onClick={() => setImageDialogOpen(true)}
+                >
                   <ProfileImage 
                     user={{
                       displayName,
@@ -366,9 +538,30 @@ export default function ProfilePage() {
                       uid: user?.uid
                     }} 
                     size="2xl"
+                    className="transition-opacity group-hover:opacity-80"
                   />
+                  
+                  <div className="absolute inset-0 bg-black/70 bg-opacity-50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity rounded-full">
+                    <Upload className="h-8 w-8 text-white" />
+                    <span className="text-white text-xs mt-1 font-medium">Manage Photo</span>
+                  </div>
+                  {uploadingImage && (
+                    <div className="absolute inset-0 bg-black bg-opacity-70 flex flex-col items-center justify-center rounded-full">
+                      <Loader2 className="h-8 w-8 text-white animate-spin" />
+                      <span className="text-white text-xs mt-2">Uploading...</span>
+                    </div>
+                  )}
                 </div>
               </div>
+              
+              {/* Hidden file input for profile image upload */}
+              <input
+                type="file"
+                id="profileImage"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
             </div>
             <CardHeader className="pt-20 pb-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center">
@@ -458,21 +651,6 @@ export default function ProfilePage() {
                 <CardDescription>Update your profile information</CardDescription>
               </CardHeader>
               <CardContent>
-                {error && (
-                  <Alert variant="destructive" className="mb-6">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
-                
-                {success && (
-                  <Alert variant="default" className="mb-6 bg-green-500/10 border-green-500/30 text-green-600">
-                    <Check className="h-4 w-4" />
-                    <AlertTitle>Success</AlertTitle>
-                    <AlertDescription>{success}</AlertDescription>
-                  </Alert>
-                )}
               
                 <form onSubmit={handleProfileUpdate} className="space-y-6">
                   <div className="space-y-2">
@@ -500,19 +678,8 @@ export default function ProfilePage() {
                       </div>
                     </div>
                     <p className="text-xs text-muted-foreground">Email address cannot be changed</p>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="photoURL" className="text-sm font-medium">Profile Photo URL (optional)</Label>
-                    <Input 
-                      id="photoURL"
-                      value={photoURL} 
-                      onChange={(e) => setPhotoURL(e.target.value)} 
-                      placeholder="https://example.com/your-photo.jpg" 
-                      className="focus-visible:ring-primary"
-                    />
-                    <p className="text-xs text-muted-foreground">Enter the URL of your profile photo</p>
-                  </div>
+                  </div>                 
+
 
                   <div className="space-y-2">
                     <Label htmlFor="userType" className="text-sm font-medium">User Type</Label>
@@ -828,25 +995,8 @@ export default function ProfilePage() {
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Change Password</DialogTitle>
+                      <DialogHeader>                        <DialogTitle>Change Password</DialogTitle>
                         <DialogDescription>
-                          {passwordError && (
-                            <Alert variant="destructive" className="mt-4 mb-6">
-                              <AlertCircle className="h-4 w-4" />
-                              <AlertTitle>Error</AlertTitle>
-                              <AlertDescription>{passwordError}</AlertDescription>
-                            </Alert>
-                          )}
-                          
-                          {passwordSuccess && (
-                            <Alert className="mt-4 mb-6 bg-green-500/10 border-green-500/30 text-green-600">
-                              <Check className="h-4 w-4" />
-                              <AlertTitle>Success</AlertTitle>
-                              <AlertDescription>{passwordSuccess}</AlertDescription>
-                            </Alert>
-                          )}
-                          
                           <p className="text-sm text-muted-foreground mb-4">
                             Your password must be at least 6 characters long and should not be easily guessable.
                           </p>
@@ -1011,14 +1161,7 @@ export default function ProfilePage() {
                   For security, please enter your current password to delete your account
                 </DialogDescription>
               </DialogHeader>
-              
-              {deletionError && (
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Error</AlertTitle>
-                  <AlertDescription>{deletionError}</AlertDescription>
-                </Alert>
-              )}
+  
               
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -1058,6 +1201,14 @@ export default function ProfilePage() {
           </Dialog>
         </TabsContent>
       </Tabs>
+      
+      {/* Hidden file input for profile image upload */}
+      <input 
+        type="file" 
+        id="profileImage" 
+        accept="image/*"
+        onChange={handleFileChange}
+        className="hidden"      />
     </div>
   );
 }

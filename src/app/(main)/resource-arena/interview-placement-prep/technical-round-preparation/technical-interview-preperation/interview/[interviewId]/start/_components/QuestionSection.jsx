@@ -17,7 +17,7 @@ function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
 
   return (
     mockInterviewQuestion && (
-      <div className="p-5 border rounded-2xl mt-10">
+      <div className="p-5 border rounded-2xl mt-20 bg-card w-[90%]">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5  ">
           {mockInterviewQuestion &&
             mockInterviewQuestion.map((question, index) => (
@@ -42,12 +42,12 @@ function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
           className="cursor-pointer inline-block ml-2 text-primary hover:text-blue-600"
         />
 
-        <div className="border rounded-2xl p-5 bg-blue-100 mt-20">
-          <h2 className="flex gap-2 text-primary">
+        <div className="border rounded-2xl p-5  bg-blue-100 mt-20">
+          <h2 className="flex gap-2 text-blue-900">
             <Lightbulb />
             <strong>Note:</strong>
           </h2>
-          <h2 className="text-primary text-sm my-2">
+          <h2 className="text-blue-900 text-sm my-2">
             {process.env.NEXT_PUBLIC_QUESTION_NOTE ||
               "Think out loud and explain your reasoning for each answer."}
           </h2>
