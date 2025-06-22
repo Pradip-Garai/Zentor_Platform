@@ -48,25 +48,25 @@ const LoaderCore = ({
 
         return (
           <motion.div
-            key={index}
+            key={`loader-step-${index}`}
             className={cn("text-left flex gap-2 mb-4")}
             initial={{ opacity: 0, y: -(value * 40) }}
             animate={{ opacity: opacity, y: -(value * 40) }}
             transition={{ duration: 0.5 }}>
             <div>
               {index > value && (
-                <CheckIcon className="text-black dark:text-white" />
+                <CheckIcon className="text-white" />
               )}
               {index <= value && (
                 <CheckFilled
-                  className={cn("text-black dark:text-white", value === index &&
-                    "text-black dark:text-lime-500 opacity-100")} />
+                  className={cn("text-white", value === index &&
+                    "text-lime-500 opacity-100")} />
               )}
             </div>
             <span
               className={cn(
-                "text-black dark:text-white",
-                value === index && "text-black dark:text-lime-500 opacity-100"
+                "text-white",
+                value === index && "text-lime-500 opacity-100"
               )}>
               {loadingState.text}
             </span>
@@ -84,12 +84,28 @@ export const MultiStepLoader = ({
   loop = true
 }) => {
   const [currentState, setCurrentState] = useState(0);
+  const [showLoader, setShowLoader] = useState(false);
+  
+  // Control visibility with a slight delay for exit animations
+  useEffect(() => {
+    if (loading) {
+      setShowLoader(true);
+    } else {
+      // Small delay before hiding to allow exit animation to complete
+      const hideTimeout = setTimeout(() => {
+        setShowLoader(false);
+      }, 300);
+      return () => clearTimeout(hideTimeout);
+    }
+  }, [loading]);
 
+  // Control step animations
   useEffect(() => {
     if (!loading) {
       setCurrentState(0);
       return;
     }
+    
     const timeout = setTimeout(() => {
       setCurrentState((prevState) =>
         loop
@@ -101,26 +117,30 @@ export const MultiStepLoader = ({
 
     return () => clearTimeout(timeout);
   }, [currentState, loading, loop, loadingStates.length, duration]);
+  
   return (
     <AnimatePresence mode="wait">
-      {loading && (
+      {showLoader && (
         <motion.div
-          initial={{
-            opacity: 0,
-          }}
-          animate={{
-            opacity: 1,
-          }}
-          exit={{
-            opacity: 0,
-          }}
-          className="w-full h-full fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-2xl">
-          <div className="h-96  relative">
+          key="loader-overlay"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="w-full h-full fixed inset-0 z-[100] flex items-center justify-center"
+        >
+          {/* Dark overlay with blur */}          <motion.div 
+            className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+          
+          <div className="relative z-10 h-96">
             <LoaderCore value={currentState} loadingStates={loadingStates} />
           </div>
 
-          <div
-            className="bg-gradient-to-t inset-x-0 z-20 bottom-0 bg-white dark:bg-black h-full absolute [mask-image:radial-gradient(900px_at_center,transparent_30%,white)]" />
+          <div className="bg-gradient-to-t inset-x-0 z-20 bottom-0 bg-transparent h-full absolute [mask-image:radial-gradient(900px_at_center,transparent_30%,black)]" />
         </motion.div>
       )}
     </AnimatePresence>

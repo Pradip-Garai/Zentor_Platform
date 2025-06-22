@@ -23,14 +23,25 @@ import { coverLetterSchema } from "@/app/lib/schema";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebase";
-import { LoadingScreen, resetLoadingPortal } from "@/components/ui/loading-screen";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { FadeInContent } from "@/components/ui/animation-elements";
+import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 import { cn } from "@/lib/utils";
+
+// Import the reset function from loading-screen
+import { resetLoadingPortal } from "@/components/ui/loading-screen";
 
 export default function CoverLetterGenerator() {
   const router = useRouter();
   const { user } = useAuth();
+  // State to control the loader visibility
+  const [showLoader, setShowLoader] = useState(false);
+  
+  // Reset any existing loading portals when component mounts
+  useEffect(() => {
+    // Call the reset function to make sure any existing portals are cleaned up
+    resetLoadingPortal();
+  }, []);
   
   console.log("CoverLetterGenerator rendered, user:", user?.uid);
 
@@ -45,8 +56,7 @@ export default function CoverLetterGenerator() {
     loading: generating,
     fn: generateLetterFn,
     data: generatedLetter,
-  } = useFetch(generateCoverLetter);
-    // Update content when letter is generated
+  } = useFetch(generateCoverLetter);// Update content when letter is generated
   useEffect(() => {
     if (generatedLetter) {
       console.log("Generated letter data received in useEffect:", {
@@ -55,29 +65,38 @@ export default function CoverLetterGenerator() {
         contentLength: generatedLetter.content?.length || 0,
         jobTitle: generatedLetter.jobTitle,
       });
+          // Ensure loader is dismissed first to avoid UI glitches
+      setShowLoader(false);
       
-      // Make sure loading portal is reset
+      // Force cleanup of any portal-based loading screens
       resetLoadingPortal();
       
-      if (generatedLetter.id) {
-        // Log the successful generation
-        console.log("Cover letter generated successfully with ID:", generatedLetter.id);
-        toast.success("Cover letter generated successfully!");
-        
-        // First reset the form
-        reset();
-        
-        // Navigate to the detail page directly
-        const targetUrl = `/resource-arena/resume-cover-tools/cover-letter-generator/${generatedLetter.id}`;
-        console.log("Redirecting to:", targetUrl);
-        router.push(targetUrl);
-      } else {
-        console.error("Generated letter missing ID");        
-        toast.error("Could not access the generated cover letter");
-        
-        // Redirect to the cover letter list as a fallback
-        router.push("/resource-arena/resume-cover-tools/cover-letter-generator");
-      }
+      // Small delay to ensure animations complete smoothly
+      const redirectTimeout = setTimeout(() => {
+        if (generatedLetter.id) {
+          // Log the successful generation
+          console.log("Cover letter generated successfully with ID:", generatedLetter.id);
+          toast.success("Cover letter generated successfully!", {
+            description: "Your personalized cover letter is ready to view."
+          });
+          
+          // First reset the form
+          reset();
+          
+          // Navigate to the detail page directly
+          const targetUrl = `/resource-arena/resume-cover-tools/cover-letter-generator/${generatedLetter.id}`;
+          console.log("Redirecting to:", targetUrl);
+          router.push(targetUrl);
+        } else {
+          console.error("Generated letter missing ID");        
+          toast.error("Could not access the generated cover letter");
+          
+          // Redirect to the cover letter list as a fallback
+          router.push("/resource-arena/resume-cover-tools/cover-letter-generator");
+        }
+      }, 300);
+      
+      return () => clearTimeout(redirectTimeout);
     }
   }, [generatedLetter, router, reset]);
   
@@ -95,11 +114,12 @@ export default function CoverLetterGenerator() {
         return;
       }
 
-      console.log("Submitting cover letter generation with user ID:", user.uid);
-      console.log("Form data:", data);
+      console.log("Submitting cover letter generation with user ID:", user.uid);      console.log("Form data:", data);
       
-      // Show a brief notification that we're starting
-      toast.success("Starting cover letter generation...", { duration: 1500 });
+      // Reset any lingering loading screens before starting new generation
+      resetLoadingPortal();
+      
+      // No toast notification needed - we'll use the multi-step loader instead
       
       // Clear any previous generated letter data
       // This is important to prevent the useEffect from triggering with old data
@@ -124,11 +144,7 @@ export default function CoverLetterGenerator() {
       
       // The useEffect will handle navigation once generatedLetter is set
       return result;
-      
-    } catch (error) {
-      // Reset loading portal on error
-      resetLoadingPortal();
-      
+        } catch (error) {
       // Show appropriate error message
       if (error.message?.includes("profile")) {
         toast.error("Please complete your profile details before generating cover letters");
@@ -138,25 +154,47 @@ export default function CoverLetterGenerator() {
         toast.error(error.message || "Failed to generate cover letter. Please try again.");
       }
       console.error("Cover letter generation error:", error);
-    } finally {
-      // Make absolutely sure the loading portal is reset
-      setTimeout(resetLoadingPortal, 100);
     }
-  };// Track the generating state
-  const isGenerating = generating;
-    // Reset loading portal when component unmounts
+  };  // Define our loading steps for the multi-step loader
+  const loadingStates = [
+    { text: "Analyzing job description..." },
+    { text: "Identifying key skills and requirements..." },
+    { text: "Matching with your profile..." },
+    { text: "Drafting introduction..." },
+    { text: "Highlighting your relevant experience..." },
+    { text: "Crafting professional closing..." },
+    { text: "Formatting and polishing..." },
+    { text: "Finalizing your cover letter..." }
+  ];
+  // Update loader state when generation status changes
   useEffect(() => {
+    // Only show loader when actually generating
+    setShowLoader(generating);
+    
+    // If generation completes, ensure we reset any lingering loading screens
+    if (!generating && showLoader) {
+      // Small delay to ensure any pending state updates complete
+      setTimeout(() => {
+        resetLoadingPortal();
+      }, 100);
+    }
+    
+    // Clean up when component unmounts
     return () => {
-      console.log("Cover letter generator unmounting, resetting loading portal");
+      setShowLoader(false);
       resetLoadingPortal();
-      setTimeout(resetLoadingPortal, 100); // Extra safety reset
     };
-  }, []);
+  }, [generating, showLoader]);
   
   return (
     <div className="relative">
-      {/* Show loading screen as an overlay when generating */}
-      {isGenerating && <LoadingScreen message="AI is crafting your cover letter... This may take a minute." />}
+      {/* Show multi-step loader as an overlay when generating */}
+      <MultiStepLoader
+        loadingStates={loadingStates}
+        loading={showLoader}
+        duration={2500}
+        loop={false}
+      />
       
       <DotBackground className="opacity-20" />
       <div className="relative z-10 py-6 px-2 max-w-6xl mx-auto">
