@@ -1,66 +1,17 @@
 "use client"
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card } from "@/components/ui/card"
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor } from "lucide-react";
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase'; // Adjust the import based on your project structure
 
 const tabs = [
   { id: 'youtube', label: 'YouTube Resources', icon: <Video size={16} className="mr-2" /> },
   { id: 'paid', label: 'Paid Resources', icon: <BookMarked size={16} className="mr-2" /> },
   { id: 'practice', label: 'Practice Resources', icon: <Monitor size={16} className="mr-2" /> }
-]
-
-const videos = [
-  {
-    id: 'aQ92w2D_2GU',
-    title: 'Speed Mathematics Session 1',
-    duration: '2 hours',
-    type: 'Live Session',
-    url: 'https://www.youtube.com/live/aQ92w2D_2GU?si=-rkx1Ccg389iP50W',
-    img: '/Course/image.png'
-  },
-  {
-    id: 'tnc9ojITRg4',
-    title: 'Speed Mathematics Session 2',
-    duration: '1.5 hours',
-    type: 'Tutorial',
-    url: 'https://youtu.be/tnc9ojITRg4?si=XSyU67RftoxRee-d',
-    img: '/Course/image2.png'
-  },
-  {
-    id: 'aptitude3',
-    title: 'Speed Mathematics Session 3',
-    duration: '1.5 hours',
-    type: 'Tutorial',
-    url: 'https://youtu.be/tnc9ojITRg4?si=XSyU67RftoxRee-d',
-    img: '/Course/image.png'
-  },
-   {
-    id: 'aQ92w2D_2GU',
-    title: 'Speed Mathematics Session 1',
-    duration: '2 hours',
-    type: 'Live Session',
-    url: 'https://www.youtube.com/live/aQ92w2D_2GU?si=-rkx1Ccg389iP50W',
-    img: '/Course/image.png'
-  },
-  {
-    id: 'tnc9ojITRg4',
-    title: 'Speed Mathematics Session 2',
-    duration: '1.5 hours',
-    type: 'Tutorial',
-    url: 'https://youtu.be/tnc9ojITRg4?si=XSyU67RftoxRee-d',
-    img: '/Course/image2.png'
-  },
-  {
-    id: 'aptitude3',
-    title: 'Speed Mathematics Session 3',
-    duration: '1.5 hours',
-    type: 'Tutorial',
-    url: 'https://youtu.be/tnc9ojITRg4?si=XSyU67RftoxRee-d',
-    img: '/Course/image.png'
-  }
 ]
 
 const paidResources = [
@@ -156,7 +107,35 @@ const practiceResources = [
 ]
 
 export default function AptitudePage() {
-  const [activeTab, setActiveTab] = useState('youtube')
+  const [activeTab, setActiveTab] = useState('youtube');
+  const [fetchedVideos, setFetchedVideos] = useState([]);
+  const [loadingVideos, setLoadingVideos] = useState(true);
+
+  // Fetch videos from Firebase on component mount
+  useEffect(() => {
+    const fetchVideos = async () => {
+      try {
+        setLoadingVideos(true);
+        // Create a query to get documents from 'youtube-resources' where category is 'Aptitude'
+        const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Aptitude'));
+        const querySnapshot = await getDocs(q);
+        
+        const videosData = querySnapshot.docs.map(doc => ({
+          id: doc.id, // Use Firestore document ID as a fallback or if no 'id' field exists
+          ...doc.data()
+        }));
+        
+        setFetchedVideos(videosData);
+      } catch (error) {
+        console.error("Error fetching videos:", error);
+        // Optionally show an error message to the user, e.g., using toast
+      } finally {
+        setLoadingVideos(false);
+      }
+    };
+
+    fetchVideos();
+  }, []); // Empty dependency array means this effect runs only once on mount
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -216,9 +195,15 @@ export default function AptitudePage() {
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {videos.map((video, index) => (
-          <VideoCard key={video.id} video={video} index={index} />
-        ))}
+        {loadingVideos ? (
+          <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
+        ) : fetchedVideos.length === 0 ? (
+          <p className="text-center text-gray-400 col-span-full">No Aptitude videos found.</p>
+        ) : (
+          fetchedVideos.map((video, index) => (
+            <VideoCard key={video.id || index} video={video} index={index} />
+          ))
+        )}
       </div>
     ),
     paid: (
