@@ -57,39 +57,38 @@ function RecordAnswerSection({
         toast("ERROR While Saving Your Answer , please Record Again!!");
         return;
       }
-      const feedbackPrompt =
-        "Question:" +
-        mockInterviewQuestion[activeQuestionIndex]?.question +
-        ", User Answer" +
-        userAnswer +
-        ",Depends on question user answer for given interview questions " +
-        "please give us rating for answer out of 10 and feedback as area of improvement if any " +
-        "in just 3 to 5 lines to improve, in JSON format with rating field and feedback field. IMPORTANT: Respond ONLY with a valid JSON object with 'rating' and 'feedback' fields, no extra text or explanation.";
+      const feedbackPrompt = `You are an AI interviewer analyzing a mock interview. Your task is to evaluate the candidate based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the candidate. If there are mistakes or areas for improvement, point them out.\n\nPlease score the candidate from 0 to 100 in the following areas. Do not add categories other than the ones provided:\n- Communication Skills: Clarity, articulation, structured responses.\n- Technical Knowledge: Understanding of key concepts for the role.\n- Problem-Solving: Ability to analyze problems and propose solutions.\n- Cultural & Role Fit: Alignment with company values and job role.\n- Confidence & Clarity: Confidence in responses, engagement, and clarity.\n\nQuestion: ${mockInterviewQuestion[activeQuestionIndex]?.question}\nUser Answer: ${userAnswer}\n\nRespond ONLY with a valid JSON object in this format:\n{\n  \"communicationSkills\": <score>,\n  \"technicalKnowledge\": <score>,\n  \"problemSolving\": <score>,\n  \"culturalRoleFit\": <score>,\n  \"confidenceClarity\": <score>,\n  \"feedback\": \"detailed feedback here\"\n}`;
       const result = await chatSession.sendMessage(feedbackPrompt);
       const MockJsonResp = (await result.response.text())
         .replace("```json", "")
         .replace("```", "");
       console.log("Raw AI response:", MockJsonResp);
       let feedbackJson;
-      let feedback, rating;
+      let feedback,
+        communicationSkills,
+        technicalKnowledge,
+        problemSolving,
+        culturalRoleFit,
+        confidenceClarity;
       try {
         feedbackJson = JSON.parse(MockJsonResp);
         console.log("feedbackJson:", feedbackJson);
-        // Support both direct and nested (interviewQuestions) structure
-        if (feedbackJson.feedback && feedbackJson.rating !== undefined) {
-          feedback = feedbackJson.feedback;
-          rating = feedbackJson.rating;
-        } else if (
-          feedbackJson.interviewQuestions &&
-          Array.isArray(feedbackJson.interviewQuestions) &&
-          feedbackJson.interviewQuestions[0] &&
-          feedbackJson.interviewQuestions[0].feedback &&
-          feedbackJson.interviewQuestions[0].rating !== undefined
+        if (
+          feedbackJson.feedback &&
+          typeof feedbackJson.communicationSkills === "number" &&
+          typeof feedbackJson.technicalKnowledge === "number" &&
+          typeof feedbackJson.problemSolving === "number" &&
+          typeof feedbackJson.culturalRoleFit === "number" &&
+          typeof feedbackJson.confidenceClarity === "number"
         ) {
-          feedback = feedbackJson.interviewQuestions[0].feedback;
-          rating = feedbackJson.interviewQuestions[0].rating;
+          feedback = feedbackJson.feedback;
+          communicationSkills = feedbackJson.communicationSkills;
+          technicalKnowledge = feedbackJson.technicalKnowledge;
+          problemSolving = feedbackJson.problemSolving;
+          culturalRoleFit = feedbackJson.culturalRoleFit;
+          confidenceClarity = feedbackJson.confidenceClarity;
         } else {
-          toast("AI response missing feedback or rating. Please try again.");
+          toast("AI response missing required fields. Please try again.");
           return;
         }
       } catch (e) {
@@ -99,22 +98,22 @@ function RecordAnswerSection({
           try {
             feedbackJson = JSON.parse(match[0]);
             console.log("Extracted feedbackJson:", feedbackJson);
-            if (feedbackJson.feedback && feedbackJson.rating !== undefined) {
-              feedback = feedbackJson.feedback;
-              rating = feedbackJson.rating;
-            } else if (
-              feedbackJson.interviewQuestions &&
-              Array.isArray(feedbackJson.interviewQuestions) &&
-              feedbackJson.interviewQuestions[0] &&
-              feedbackJson.interviewQuestions[0].feedback &&
-              feedbackJson.interviewQuestions[0].rating !== undefined
+            if (
+              feedbackJson.feedback &&
+              typeof feedbackJson.communicationSkills === "number" &&
+              typeof feedbackJson.technicalKnowledge === "number" &&
+              typeof feedbackJson.problemSolving === "number" &&
+              typeof feedbackJson.culturalRoleFit === "number" &&
+              typeof feedbackJson.confidenceClarity === "number"
             ) {
-              feedback = feedbackJson.interviewQuestions[0].feedback;
-              rating = feedbackJson.interviewQuestions[0].rating;
+              feedback = feedbackJson.feedback;
+              communicationSkills = feedbackJson.communicationSkills;
+              technicalKnowledge = feedbackJson.technicalKnowledge;
+              problemSolving = feedbackJson.problemSolving;
+              culturalRoleFit = feedbackJson.culturalRoleFit;
+              confidenceClarity = feedbackJson.confidenceClarity;
             } else {
-              toast(
-                "AI response missing feedback or rating. Please try again."
-              );
+              toast("AI response missing required fields. Please try again.");
               return;
             }
           } catch (e2) {
@@ -128,12 +127,26 @@ function RecordAnswerSection({
       }
 
       try {
+        // Calculate average rating
+        const rating = Math.round(
+          (communicationSkills +
+            technicalKnowledge +
+            problemSolving +
+            culturalRoleFit +
+            confidenceClarity) /
+            5
+        );
         await addDoc(collection(db, "UserAnswer"), {
           mockIdRef: interviewData?.mockId,
           question: mockInterviewQuestion[activeQuestionIndex]?.question,
-          correctAns: mockInterviewQuestion[activeQuestionIndex]?.answer,
+          correctAns: mockInterviewQuestion[activeQuestionIndex]?.answer ?? "",
           userAns: userAnswer,
           feedback,
+          communicationSkills,
+          technicalKnowledge,
+          problemSolving,
+          culturalRoleFit,
+          confidenceClarity,
           rating,
           userEmail: user?.email,
           createdAt: new Date().toISOString(),

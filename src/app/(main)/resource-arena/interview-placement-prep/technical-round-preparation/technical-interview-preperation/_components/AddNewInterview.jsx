@@ -21,10 +21,10 @@ import { useAuth } from "@/context/AuthContext";
 
 function AddNewInterview() {
   const [openDialog, setOpenDialog] = useState(false);
-  const [jobPosition, setJobPosition] = useState();
-  const [jobDescription, setJobDescription] = useState();
-  const [jobExperience, setJobExperience] = useState();
-  const [numQuestions, setNumQuestions] = useState(5); // Default to 5 questions
+  const [jobPosition, setJobPosition] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
+  const [jobExperience, setJobExperience] = useState("");
+  const [numQuestions, setNumQuestions] = useState();
   const [loading, setLoading] = useState(false);
   const [jsonResponse, setJsonResponse] = useState([]);
   const router = useRouter();

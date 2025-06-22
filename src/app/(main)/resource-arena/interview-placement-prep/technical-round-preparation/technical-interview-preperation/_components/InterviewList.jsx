@@ -12,6 +12,7 @@ import {
 import React, { useEffect, useState } from "react";
 import InterviewItemCard from "./InterviewItemCard";
 import { useAuth } from "@/context/AuthContext";
+import { toast } from "sonner";
 
 function InterviewList() {
   const { user } = useAuth();
@@ -40,18 +41,35 @@ function InterviewList() {
     }
   };
 
-  const handleDelete = async (interview) => {
-    if (!window.confirm("Are you sure you want to delete this interview?"))
-      return;
-    try {
-      await deleteDoc(doc(db, "mockInterview", interview.id));
-      setInterviewList((prev) =>
-        prev.filter((item) => item.id !== interview.id)
-      );
-    } catch (error) {
-      alert("Failed to delete interview");
-      console.error("Error deleting interview:", error);
-    }
+  const handleDelete = (interview) => {
+    toast("Are you sure you want to delete this interview?", {
+      description: "This action cannot be undone.",
+      action: {
+        label: "Delete",
+        onClick: async () => {
+          try {
+            await deleteDoc(doc(db, "mockInterview", interview.id));
+            setInterviewList((prev) =>
+              prev.filter((item) => item.id !== interview.id)
+            );
+            toast("Interview deleted", {
+              description: "The interview has been successfully deleted.",
+              type: "success",
+            });
+          } catch (error) {
+            toast("Failed to delete interview", {
+              description: "An error occurred while deleting the interview.",
+              type: "error",
+            });
+            console.error("Error deleting interview:", error);
+          }
+        },
+      },
+      cancel: {
+        label: "Cancel",
+      },
+      type: "warning",
+    });
   };
 
   return (
