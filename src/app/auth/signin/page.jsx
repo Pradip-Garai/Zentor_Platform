@@ -145,7 +145,7 @@ export default function SignIn() {
   }, [password]);
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col justify-center px-6 py-12 lg:px-8">
+    <div className="flex  min-h-screen flex-1 flex-col justify-center px-6 py-12 lg:px-8">
       <div className={`transition-all duration-500 ${animateSuccess ? 'scale-105 opacity-0' : 'scale-100 opacity-100'}`}>
 
         
