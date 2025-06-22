@@ -268,8 +268,8 @@ export default function DomainPage() {
     }, [domainId]);
     return (
         <>
-            <div className="min-h-screen -mt-10 bg-background py-15 px-4 sm:px-6 lg:px-8">
-                <div className="fixed inset-0 -z-10 h-full w-full bg-white bg-[radial-gradient(#222222_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
+            <div className="min-h-screen bg-black/90 py-15 px-4 sm:px-6 lg:px-8">
+              
 
                 <div className="max-w-7xl mx-auto">
                     <motion.div

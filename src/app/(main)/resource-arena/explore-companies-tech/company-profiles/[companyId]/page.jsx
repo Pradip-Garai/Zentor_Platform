@@ -388,8 +388,8 @@ export default function CompanyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black">
-      <div className="sticky top-0 z-10 w-full bg-background px-4 py-4 md:py-6">
+    <div className="min-h-screen mt-12  bg-black/70">
+      <div className="sticky z-10 w-full bg-black px-4 py-4 md:py-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center mb-4">
             <Link href="/resource-arena/explore-companies-tech/company-profiles">

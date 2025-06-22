@@ -158,7 +158,7 @@ const IndustryInsightsPage = () => {
   }
 
   return (
-    <div className="min-h-screen -mt-5 bg-black/50 px-4 py-8">
+    <div className="min-h-screen bg-black/50 px-4 py-8">
     <IndustryInsightView 
       insights={insights} 
       onRefresh={handleRefresh} 

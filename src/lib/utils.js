@@ -7,9 +7,11 @@ export function cn(...inputs) {
 
 // Cache utilities for user data
 export const userCache = {
-  // Get user data from localStorage
-  getUser: () => {
+  // Get user data from localStorage with minimum delay
+  getUser: async () => {
     try {
+      // Add a minimum delay to prevent too fast loading
+      await new Promise(resolve => setTimeout(resolve, 800));
       const userData = localStorage.getItem('zentor_user');
       return userData ? JSON.parse(userData) : null;
     } catch (error) {
@@ -22,7 +24,10 @@ export const userCache = {
   setUser: (userData) => {
     try {
       if (userData) {
-        localStorage.setItem('zentor_user', JSON.stringify(userData));
+        localStorage.setItem('zentor_user', JSON.stringify({
+          ...userData,
+          timestamp: Date.now() // Add timestamp for cache invalidation
+        }));
       } else {
         localStorage.removeItem('zentor_user');
       }
@@ -31,11 +36,24 @@ export const userCache = {
     }
   },
   
-  // Get user profile from localStorage
-  getProfile: (userId) => {
+  // Get user profile from localStorage with minimum delay
+  getProfile: async (userId) => {
     try {
+      // Add a minimum delay to prevent too fast loading
+      await new Promise(resolve => setTimeout(resolve, 800));
       const profileData = localStorage.getItem(`zentor_profile_${userId}`);
-      return profileData ? JSON.parse(profileData) : null;
+      if (!profileData) return null;
+
+      const parsedData = JSON.parse(profileData);
+      
+      // Check if cache is older than 5 minutes
+      const now = Date.now();
+      if (parsedData.timestamp && (now - parsedData.timestamp) > 5 * 60 * 1000) {
+        localStorage.removeItem(`zentor_profile_${userId}`);
+        return null;
+      }
+      
+      return parsedData.data;
     } catch (error) {
       console.error('Error getting profile from cache:', error);
       return null;
@@ -46,7 +64,10 @@ export const userCache = {
   setProfile: (userId, profileData) => {
     try {
       if (profileData) {
-        localStorage.setItem(`zentor_profile_${userId}`, JSON.stringify(profileData));
+        localStorage.setItem(`zentor_profile_${userId}`, JSON.stringify({
+          data: profileData,
+          timestamp: Date.now() // Add timestamp for cache invalidation
+        }));
       } else {
         localStorage.removeItem(`zentor_profile_${userId}`);
       }
@@ -55,21 +76,16 @@ export const userCache = {
     }
   },
   
-  // Clear all user-related data from cache
+  // Clear all cache
   clearAll: () => {
     try {
-      // Clear user data
-      localStorage.removeItem('zentor_user');
-      
-      // Find and clear all profile data
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key.startsWith('zentor_profile_')) {
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('zentor_')) {
           localStorage.removeItem(key);
         }
-      }
+      });
     } catch (error) {
-      console.error('Error clearing user cache:', error);
+      console.error('Error clearing cache:', error);
     }
   }
 };
