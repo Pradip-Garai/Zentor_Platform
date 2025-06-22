@@ -44,25 +44,12 @@ const tools = [
 
 const ResumeCoverToolsPage = () => {
   return (
-    <div className="relative -mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
+    <div className="relative min-h-screen w-full overflow-hidden bg-black/90 flex flex-col items-center">
       <DotBackground className="absolute inset-0" />
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
       
       <div className="container max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">
-        <div className="mb-8">
-          <Link href="/resource-arena">
-            <motion.button 
-              className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base group"
-              whileHover={{ x: -4 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ArrowLeft className="w-5 h-5 mr-2 group-hover:mr-3 transition-all" />
-              Back to Resource Arena
-            </motion.button>
-          </Link>
-        </div>
-
         <motion.div
           className="text-center mb-12"
           initial={{ opacity: 0, y: 20 }}
@@ -72,7 +59,7 @@ const ResumeCoverToolsPage = () => {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
             Resume & Cover Letter Tools
           </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
+          <p className="md:text-lg text-md text-gray-400 max-w-2xl mx-auto mb-8">
             Professional tools to create, optimize, and track your job application materials
           </p>
         </motion.div>

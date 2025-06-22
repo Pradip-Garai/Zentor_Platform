@@ -69,8 +69,7 @@ export default function CoverLetterList({ coverLetters = [] }) {
   };
   console.log("Cover letters received in list component:", coverLetters?.length || 0);
   console.log("Cover letter IDs:", Array.isArray(coverLetters) ? coverLetters.map(cl => cl.id).join(", ") : "none");
-  
-  if (!Array.isArray(coverLetters) || coverLetters.length === 0) {
+    if (!Array.isArray(coverLetters) || coverLetters.length === 0) {
     return (
       <div className="relative min-h-[60vh] flex flex-col items-center justify-center overflow-hidden">
         <DotBackground className="opacity-30" />
@@ -78,20 +77,30 @@ export default function CoverLetterList({ coverLetters = [] }) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="relative z-10 max-w-md w-full"
+          className="relative z-10 max-w-md w-full text-center"
         >
+          <FileText className="w-16 h-16 mx-auto text-primary mb-6" />
+          <h3 className="text-2xl font-semibold text-white mb-3">No Cover Letters Yet</h3>
+          <p className="text-gray-400 mb-8">Create your first cover letter to get started. Personalized for your skills and job applications.</p>
+          <Button
+            onClick={() => router.push('/resource-arena/resume-cover-tools/cover-letter-generator/new')}
+            className="bg-primary shadow-lg hover:shadow-blue-500/30 transition-all duration-300"
+            size="lg"
+          >
+            <FilePlus2 className="h-5 w-5 mr-2" />
+            Create Your First Cover Letter
+          </Button>
         </motion.div>
       </div>
     );
-  }
-  return (
+  }  return (
     <div className="relative min-h-[50vh]">
       <DotBackground className="opacity-20" />
       <motion.div 
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10"
       >
         {coverLetters.map((letter) => (
           <motion.div
@@ -100,43 +109,45 @@ export default function CoverLetterList({ coverLetters = [] }) {
             whileHover={{ y: -5, transition: { duration: 0.2 } }}
             className="group"
           >
-            <Card className="h-full flex flex-col overflow-hidden border-2 border-transparent transition-all duration-300 group-hover:border-gray-300 group-hover:shadow-lg">
-              <CardHeader>
-                <div className="flex justify-between items-start">                  <Badge variant="secondary" className="mb-2">
+            <Card className="h-full flex flex-col overflow-hidden border border-gray-800/50 bg-gradient-to-br from-gray-900/80 to-black/90 backdrop-blur-sm transition-all duration-300 group-hover:border-blue-500/30 group-hover:shadow-lg group-hover:shadow-blue-500/10">
+              <CardHeader className="pb-3">
+                <div className="flex justify-between items-start">                  
+                  <Badge variant="secondary" className="mb-2 bg-blue-900/30 text-blue-300 hover:bg-blue-900/50">
                     Cover Letter
-                  </Badge>
-                  <div className="flex space-x-1">
+                  </Badge>                  <div className="flex space-x-1">
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="icon"
                       onClick={() => router.push(`/resource-arena/resume-cover-tools/cover-letter-generator/${letter.id}`)}
-                      className="h-8 w-8 text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"
+                      className="h-8 w-8 border-gray-700 bg-gray-800/50 text-gray-400 hover:text-blue-400 hover:border-blue-500/50 hover:bg-blue-900/20"
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button 
-                          variant="ghost" 
+                          variant="outline" 
                           size="icon"
-                          className="h-8 w-8 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
+                          className="h-8 w-8 border-gray-700 bg-gray-800/50 text-gray-400 hover:text-red-400 hover:border-red-500/50 hover:bg-red-900/20"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
+                      </AlertDialogTrigger>                      <AlertDialogContent className="bg-gray-900 border border-gray-800">
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Delete Cover Letter?</AlertDialogTitle>
-                          <AlertDialogDescription>
+                          <AlertDialogTitle className="text-gray-200">Delete Cover Letter?</AlertDialogTitle>
+                          <AlertDialogDescription className="text-gray-400">
                             This action cannot be undone. This will permanently
-                            delete your cover letter for {letter.jobTitle} at{" "}                        {letter.companyName}.
+                            delete your cover letter for <span className="text-blue-400 font-medium">{letter.jobTitle}</span> at{" "}
+                            <span className="text-blue-400 font-medium">{letter.companyName}</span>.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel className="bg-gray-800 text-gray-300 hover:bg-gray-700 border-gray-700">
+                        Cancel
+                      </AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => handleDelete(letter.id)}
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        className="bg-red-600 hover:bg-red-700 text-white"
                       >
                         Delete
                       </AlertDialogAction>
@@ -145,26 +156,27 @@ export default function CoverLetterList({ coverLetters = [] }) {
                 </AlertDialog>
               </div>
             </div>
-              </CardHeader>
-              <CardContent className="flex-grow">                <h3 className="font-semibold text-lg mb-2 bg-gradient-to-r from-gray-400 to-gray-600 text-transparent bg-clip-text">
+              </CardHeader>              
+              <CardContent className="flex-grow pt-2">
+                <h3 className="font-semibold text-xl mb-3 bg-primary text-transparent bg-clip-text leading-tight">
                   {letter.jobTitle} at {letter.companyName}
                 </h3>
-                <p className="text-muted-foreground text-sm line-clamp-3 mb-2">
+                <p className="text-gray-400 text-sm line-clamp-3 mb-2">
                   {letter.jobDescription}
                 </p>
               </CardContent>
-              <CardFooter className="pt-0 flex justify-between items-center border-t border-gray-100 dark:border-gray-800">
+              <CardFooter className="pt-4 flex justify-between items-center border-t border-gray-800">
                 <div className="flex items-center text-xs text-gray-500">
-                  <PenLine className="h-3 w-3 mr-1" />
+                  <PenLine className="h-3 w-3 mr-1 text-blue-400/70" />
                   <span>Created {format(new Date(letter.createdAt), "PPP")}</span>
                 </div>
                 <Button 
-                  variant="ghost" 
+                  variant="outline" 
                   size="sm" 
                   onClick={() => router.push(`/resource-arena/resume-cover-tools/cover-letter-generator/${letter.id}`)}
-                  className="text-xs"
+                  className="text-xs border-gray-700 hover:bg-blue-900/20 hover:text-blue-400 hover:border-blue-500/50"
                 >
-                  View
+                  View Letter
                 </Button>
               </CardFooter>
             </Card>

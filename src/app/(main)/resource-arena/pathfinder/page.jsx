@@ -129,7 +129,7 @@ const Page = () => {
   };
 
   return (
-   <div className="relative -mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
+   <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/90 flex flex-col items-center">
          <DotBackground className="absolute inset-0" />
          <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
          <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
@@ -149,7 +149,7 @@ const Page = () => {
             Your Personalized Learning Journey
           </h1>
           
-          <p className="text-md md:text-xl text-muted-foreground mb-10 max-w-3xl mx-auto">
+          <p className="text-md md:text-lg text-muted-foreground mb-10 max-w-3xl mx-auto">
             Generate customized roadmaps for any skill or topic you want to master.
             Break down complex subjects into manageable learning steps.
           </p>

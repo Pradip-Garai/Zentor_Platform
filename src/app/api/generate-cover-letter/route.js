@@ -331,39 +331,61 @@ export async function getCoverLetters(clientUserId) {
 
     // Check if user exists in Firestore
     const userRef = doc(db, "users", userId);
-    const userSnap = await getDoc(userRef);
-
-    if (!userSnap.exists()) {
+    const userSnap = await getDoc(userRef);    if (!userSnap.exists()) {
       // Instead of throwing an error, return an empty array if user does not exist
       console.log("User profile not found, returning empty cover letters array");
       return [];
-    }      // Get all cover letters for this user
+    }
+    
+    // Get all cover letters for this user
     try {
       const coverLetterRef = collection(db, "coverLetters");
       
       console.log(`Constructing query for user ${userId}`);
       
-      // Try two different queries - one with serverTimestamp and one with our backup timestamp
-      // This ensures we catch documents that might not have a resolved serverTimestamp yet
-      const q1 = query(
-        coverLetterRef, 
-        where("userId", "==", userId),
-        orderBy("createdAt", "desc")
-      );
+      let querySnapshot1 = { size: 0, empty: true, docs: [], forEach: () => {} };
+      let querySnapshot2 = { size: 0, empty: true, docs: [], forEach: () => {} };
       
-      const q2 = query(
-        coverLetterRef, 
-        where("userId", "==", userId),
-        orderBy("timestamp", "desc")
-      );
+      // Try querying with index - but have fallback if index isn't ready
+      try {
+        // Try two different queries - one with serverTimestamp and one with our backup timestamp
+        // This ensures we catch documents that might not have a resolved serverTimestamp yet
+        const q1 = query(
+          coverLetterRef, 
+          where("userId", "==", userId),
+          orderBy("createdAt", "desc")
+        );
+        
+        console.log("Executing first cover letters query with createdAt...");
+        querySnapshot1 = await getDocs(q1);
+        console.log(`Query 1 returned ${querySnapshot1.size} documents`);
+      } catch (indexError) {
+        console.warn("Index error on createdAt query:", indexError.message);
+        console.log("Falling back to non-indexed query...");
+        
+        // Fallback to a simple query without ordering if index isn't ready
+        const simpleQuery = query(
+          coverLetterRef, 
+          where("userId", "==", userId)
+        );
+        querySnapshot1 = await getDocs(simpleQuery);
+      }
       
-      console.log("Executing first cover letters query with createdAt...");
-      const querySnapshot1 = await getDocs(q1);
-      console.log(`Query 1 returned ${querySnapshot1.size} documents`);
-      
-      console.log("Executing second cover letters query with timestamp...");
-      const querySnapshot2 = await getDocs(q2);
-      console.log(`Query 2 returned ${querySnapshot2.size} documents`);
+      try {
+        const q2 = query(
+          coverLetterRef, 
+          where("userId", "==", userId),
+          orderBy("timestamp", "desc")
+        );
+        
+        console.log("Executing second cover letters query with timestamp...");
+        querySnapshot2 = await getDocs(q2);
+        console.log(`Query 2 returned ${querySnapshot2.size} documents`);
+      } catch (indexError) {
+        console.warn("Index error on timestamp query:", indexError.message);
+        // We already have results from the first query or its fallback,
+        // so we can proceed with empty results for this one
+      }
       
       // Merge the results, removing duplicates by ID
       const mergedDocs = new Map();
@@ -422,9 +444,7 @@ export async function getCoverLetters(clientUserId) {
           console.error(`Error processing document ${doc.id}:`, docError);
           // Continue processing other documents
         }
-      });
-
-      console.log(`Successfully processed ${coverLetters.length} cover letters`);
+      });      console.log(`Successfully processed ${coverLetters.length} cover letters`);
       
       // Just to be sure, sort by creation date (newest first)
       coverLetters.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));

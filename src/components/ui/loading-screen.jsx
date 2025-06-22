@@ -7,13 +7,14 @@ import Image from 'next/image';
 
 export function LoadingScreen({ message = 'Loading...' }) {
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       <motion.div
+        key="loading-screen"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.3 }}
-        className="fixed inset-0 z-[99999] flex items-center justify-center bg-background/80 backdrop-blur-sm"
+        className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-md"
       >
         <div className="relative flex flex-col items-center">
           <motion.div
@@ -23,7 +24,7 @@ export function LoadingScreen({ message = 'Loading...' }) {
             transition={{ duration: 0.5 }}
             className="flex flex-col items-center space-y-4"
           >
-            <div className="relative w-20 h-20">
+            <div className="relative w-20 h-20 mt-1.5">
               <Image
                 src="/zentor2.svg"
                 alt="Zentor Logo"

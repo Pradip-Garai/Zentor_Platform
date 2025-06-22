@@ -41,7 +41,7 @@ const LoaderCore = ({
   value = 0
 }) => {
   return (
-    <div className="flex relative justify-start max-w-xl mx-auto flex-col mt-40">
+    <div className="flex relative justify-start max-w-xl mx-auto flex-col">
       {loadingStates.map((loadingState, index) => {
         const distance = Math.abs(index - value);
         const opacity = Math.max(1 - distance * 0.2, 0); // Minimum opacity is 0, keep it 0.2 if you're sane.
@@ -135,8 +135,7 @@ export const MultiStepLoader = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           />
-          
-          <div className="relative z-10 h-96">
+            <div className="relative z-10 flex items-center justify-center h-full max-w-xl mx-auto">
             <LoaderCore value={currentState} loadingStates={loadingStates} />
           </div>
 
