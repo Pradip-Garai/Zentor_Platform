@@ -6,11 +6,18 @@ function InterviewItemCard({ interview }) {
   const router = useRouter();
 
   const onStart = () => {
-    router.push("/dashboard/interview/" + interview?.mockId);
+    router.push(
+      "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
+        interview?.mockId
+    );
   };
 
   const OnFeedbackPress = () => {
-    router.push("/dashboard/interview/" + interview?.mockId + "/feedback");
+    router.push(
+      "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
+        interview?.mockId +
+        "/feedback"
+    );
   };
 
   return (

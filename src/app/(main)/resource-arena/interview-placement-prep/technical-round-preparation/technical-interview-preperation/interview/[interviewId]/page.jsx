@@ -39,8 +39,8 @@ export default function Interview() {
   };
 
   return (
-    <div className="my-8 px-4 md:px-10">
-      <h2 className="font-bold text-2xl mb-4">Let's Get Started</h2>
+    <div className=" px-4 py-5 md:px-10 bg-black/80 h-screen">
+      <h2 className="font-bold text-3xl mt-20 mb-4">Let's Get Started</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[400px]">
         {/* Left Side */}
@@ -87,12 +87,12 @@ export default function Interview() {
               />
             </div>
           ) : (
-            <WebcamIcon className="w-full h-64 p-10 my-8 bg-secondary border rounded-2xl" />
+            <WebcamIcon className="w-full h-56 mb-6 p-10  bg-secondary border rounded-2xl" />
           )}
 
           <Button
             variant="outline"
-            className="w-full mt-4 max-w-md"
+            className="w-full "
             onClick={() => {
               setWebCamEnabled((prev) => {
                 const newState = !prev;
@@ -106,16 +106,15 @@ export default function Interview() {
           >
             {webCamEnabled ? "Disable Webcam & Mic" : "Enable Webcam & Mic"}
           </Button>
+          {/* Start Button */}
+          <div className="flex justify-end mt-4 md:col-span-2">
+            <Link
+              href={`/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/${Params.interviewId}/start`}
+            >
+              <Button>Start Interview</Button>
+            </Link>
+          </div>
         </div>
-      </div>
-
-      {/* Start Button */}
-      <div className="flex justify-end mt-8 md:col-span-2">
-        <Link
-          href={`/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/${Params.interviewId}/start`}
-        >
-          <Button>Start Interview</Button>
-        </Link>
       </div>
     </div>
   );

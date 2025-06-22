@@ -68,7 +68,7 @@ function AddNewInterview() {
         setOpenDialog(false);
         // Use absolute path for redirect
         router.push(
-          "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/" +
+          "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
             newMockId
         );
       }

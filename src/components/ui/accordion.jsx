@@ -10,7 +10,7 @@ function Accordion({
   ...props
 }) {
   return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
-}
+} 
 
 function AccordionItem({
   className,
