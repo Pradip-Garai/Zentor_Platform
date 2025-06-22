@@ -10,16 +10,16 @@ import Webcam from "react-webcam";
 import { Mic, StopCircle, AlertCircle, Video, VideoOff } from "lucide-react";
 import { toast } from "sonner";
 import { chatSession } from "@/utils/GeminiAiModel";
-import { db } from "@/utils/db";
-import { UserAnswer } from "@/utils/schema";
-import { useUser } from "@clerk/nextjs";
+import { db } from "@/lib/firebase";
+import { collection, addDoc } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 function RecordAnswerSection({
   mockInterviewQuestion,
   activeQuestionIndex,
   interviewData,
 }) {
-  const { user } = useUser();
+  const { user } = useAuth();
 
   const [userAnswer, setUserAnswer] = useState("");
   const [webcamOn, setWebcamOn] = useState(false); // Set webcam off by default
@@ -73,14 +73,14 @@ function RecordAnswerSection({
       }
 
       try {
-        await db.insert(UserAnswer).values({
+        await addDoc(collection(db, "UserAnswer"), {
           mockIdRef: interviewData?.mockId,
           question: mockInterviewQuestion[activeQuestionIndex]?.question,
           correctAns: mockInterviewQuestion[activeQuestionIndex]?.answer,
           userAns: userAnswer,
           feedback: feedbackJson.feedback,
           rating: feedbackJson.rating,
-          userEmail: user?.primaryEmailAddress?.emailAddress,
+          userEmail: user?.email,
           createdAt: new Date().toISOString(),
         });
         toast("User Answer recorded successfully");
