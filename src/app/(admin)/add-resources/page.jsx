@@ -23,7 +23,8 @@ export default function AddResourcePage() {
     type: '',
     url: '',
     image: null,
-    category: '',
+    category: '', // Add Category back
+    subcategory: '',
   });
   const [loading, setLoading] = useState(false);
 
@@ -81,7 +82,8 @@ export default function AddResourcePage() {
         type: formData.type,
         url: formData.url,
         img: imageUrl,
-        category: formData.category,
+        category: formData.category, // Save Category from select box
+        subcategory: formData.subcategory, // Save Subcategory from input box
         createdAt: new Date(), // Add a timestamp
       });
 
@@ -95,6 +97,7 @@ export default function AddResourcePage() {
         url: '',
         image: null,
         category: '',
+        subcategory: '',
       });
     } catch (error) {
       console.error('Error adding resource:', error);
@@ -157,7 +160,7 @@ export default function AddResourcePage() {
               </SelectContent>
             </Select>
           </div>
-           <div>
+          <div>
             <Label htmlFor="category" className="block text-sm font-medium text-gray-400">Category</Label>
             <Select onValueChange={(value) => handleSelectChange('category', value)} value={formData.category} required>
               <SelectTrigger className="mt-1 block w-full bg-gray-700 border-gray-600 text-white rounded-md shadow-sm focus:border-gray-500 focus:ring-gray-500">
@@ -167,8 +170,21 @@ export default function AddResourcePage() {
                 <SelectItem value="Aptitude">Aptitude</SelectItem>
                 <SelectItem value="Coding">Coding</SelectItem>
                 <SelectItem value="Technical">Technical</SelectItem>
+                <SelectItem value="Other">Other</SelectItem>
               </SelectContent>
             </Select>
+          </div>
+          <div>
+            <Label htmlFor="subcategory" className="block text-sm font-medium text-gray-400">Subcategory</Label>
+            <Input
+              type="text"
+              id="subcategory"
+              name="subcategory"
+              value={formData.subcategory}
+              onChange={handleInputChange}
+              required
+              className="mt-1 block w-full bg-gray-700 border-gray-600 text-white rounded-md shadow-sm focus:border-gray-500 focus:ring-gray-500"
+            />
           </div>
           <div>
             <Label htmlFor="url" className="block text-sm font-medium text-gray-400">URL</Label>
@@ -182,7 +198,7 @@ export default function AddResourcePage() {
               className="mt-1 block w-full bg-gray-700 border-gray-600 text-white rounded-md shadow-sm focus:border-gray-500 focus:ring-gray-500"
             />
           </div>
-         <div>
+          <div>
   <label htmlFor="image" className="block text-sm font-medium text-gray-400">
     Image
   </label>

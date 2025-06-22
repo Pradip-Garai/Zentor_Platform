@@ -4,9 +4,10 @@ import { Card } from "@/components/ui/card"
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
-import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor } from "lucide-react";
+import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor, Filter } from "lucide-react";
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase'; // Adjust the import based on your project structure
+import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
 
 const tabs = [
   { id: 'youtube', label: 'YouTube Resources', icon: <Video size={16} className="mr-2" /> },
@@ -110,6 +111,7 @@ export default function AptitudePage() {
   const [activeTab, setActiveTab] = useState('youtube');
   const [fetchedVideos, setFetchedVideos] = useState([]);
   const [loadingVideos, setLoadingVideos] = useState(true);
+  const [selectedSubCategory, setSelectedSubCategory] = useState('All'); // New state for subcategory
 
   // Fetch videos from Firebase on component mount
   useEffect(() => {
@@ -137,6 +139,11 @@ export default function AptitudePage() {
     fetchVideos();
   }, []); // Empty dependency array means this effect runs only once on mount
 
+  // Filter videos based on selected subcategory
+  const filteredVideos = selectedSubCategory === 'All'
+    ? fetchedVideos
+    : fetchedVideos.filter(video => video.subcategory === selectedSubCategory); // Assuming subcategory field name is 'subcategory'
+
   const VideoCard = ({ video, index }) => (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -150,6 +157,11 @@ export default function AptitudePage() {
           alt={video.title}
           className="w-full aspect-video object-cover transition-transform duration-300"
         />
+        {video.subcategory && ( // Display subcategory if available
+          <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full">
+            {video.subcategory}
+          </div>
+        )}
       </div>
       <div className="p-5">
         <h3 className="text-lg font-semibold mb-2 text-white">{video.title}</h3>
@@ -170,7 +182,7 @@ export default function AptitudePage() {
         </a>
       </div>
     </motion.div>
-  )
+  );
 
   const ResourceCard = ({ resource, index }) => (
     <motion.div
@@ -197,10 +209,10 @@ export default function AptitudePage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
         {loadingVideos ? (
           <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
-        ) : fetchedVideos.length === 0 ? (
-          <p className="text-center text-gray-400 col-span-full">No Aptitude videos found.</p>
+        ) : filteredVideos.length === 0 ? (
+          <p className="text-center text-gray-400 col-span-full">No {selectedSubCategory !== 'All' ? `${selectedSubCategory} ` : 'Aptitude'} videos found.</p>
         ) : (
-          fetchedVideos.map((video, index) => (
+          filteredVideos.map((video, index) => (
             <VideoCard key={video.id || index} video={video} index={index} />
           ))
         )}
@@ -280,16 +292,43 @@ export default function AptitudePage() {
           </div>
         </motion.div>
 
+        {activeTab === 'youtube' && (
+          <motion.div 
+            className="mb-8 flex items-center justify-end"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+          >
+            <div className="flex items-center bg-gray-900/70 rounded-lg p-2 border border-gray-800">
+              <Filter size={16} className="text-gray-400 mr-2" />
+              <Select
+                value={selectedSubCategory}
+                onValueChange={(value) => setSelectedSubCategory(value)}
+              >
+                <SelectTrigger className="border-0 bg-transparent focus:ring-0 shadow-none text-gray-200 w-48 h-8">
+                  <SelectValue placeholder="Select Subcategory" />
+                </SelectTrigger>
+                <SelectContent className="bg-gray-900 border-gray-700">
+                  <SelectItem value="All">All Subcategories</SelectItem>
+                  <SelectItem value="Quantitive">Quantitative</SelectItem>
+                  <SelectItem value="Logical Reasoning">Logical Reasoning</SelectItem>
+                  <SelectItem value="Verbal Ability/English">Verbal Ability/English</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </motion.div>
+        )}
+
         <motion.div 
           className="mt-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          key={activeTab}
+          transition={{ delay: 0.5 }}
+          key={activeTab + selectedSubCategory}
         >
           {content[activeTab]}
         </motion.div>
       </div>
     </div>
-  )
+  );
 }

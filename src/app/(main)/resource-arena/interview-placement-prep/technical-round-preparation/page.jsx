@@ -1,59 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor, Code, Filter, Database, Network, Terminal, Layers } from "lucide-react";
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const tabs = [
   { id: "youtube", label: "YouTube Resources", icon: <Video size={16} className="mr-2" /> },
   { id: "paid", label: "Paid Resources", icon: <BookMarked size={16} className="mr-2" /> },
   { id: "practice", label: "Practice Resources", icon: <Monitor size={16} className="mr-2" /> },
-];
-
-const videos = [
-  {
-    id: "os1",
-    title: "Operating System Basics",
-    duration: "2 hours",
-    type: "Tutorial",
-    category: "Operating System",
-    url: "https://www.youtube.com/watch?v=os_basics",
-    img: "/Course/image.png",
-    icon: <Terminal size={18} className="mr-2" />
-  },
-  {
-    id: "networking1",
-    title: "Computer Networking Fundamentals",
-    duration: "1.5 hours",
-    type: "Tutorial",
-    category: "Computer Networking",
-    url: "https://www.youtube.com/watch?v=networking_fundamentals",
-    img: "/Course/image2.png",
-    icon: <Network size={18} className="mr-2" />
-  },
-  {
-    id: "oops1",
-    title: "Object-Oriented Programming Concepts",
-    duration: "3 hours",
-    type: "Tutorial",
-    category: "OOPS",
-    url: "https://www.youtube.com/watch?v=oops_concepts",
-    img: "/Course/image.png",
-    icon: <Code size={18} className="mr-2" />
-  },
-  {
-    id: "dbms1",
-    title: "DBMS Crash Course",
-    duration: "2 hours",
-    type: "Tutorial",
-    category: "DBMS",
-    url: "https://www.youtube.com/watch?v=dbms_crash_course",
-    img: "/Course/image2.png",
-    icon: <Database size={18} className="mr-2" />
-  },
 ];
 
 const paidResources = [
@@ -108,10 +67,39 @@ const categoryIcons = {
 export default function CSFundamentalsPage() {
   const [activeTab, setActiveTab] = useState("youtube");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [fetchedVideos, setFetchedVideos] = useState([]);
+  const [loadingVideos, setLoadingVideos] = useState(true);
 
+  // Fetch videos from Firebase on component mount
+  useEffect(() => {
+    const fetchVideos = async () => {
+      try {
+        setLoadingVideos(true);
+        // Create a query to get documents from 'youtube-resources' where category is 'Technical'
+        const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Technical'));
+        const querySnapshot = await getDocs(q);
+        
+        const videosData = querySnapshot.docs.map(doc => ({
+          id: doc.id, // Use Firestore document ID as a fallback or if no 'id' field exists
+          ...doc.data()
+        }));
+        
+        setFetchedVideos(videosData);
+      } catch (error) {
+        console.error("Error fetching Technical videos:", error);
+        // Optionally show an error message to the user, e.g., using toast
+      } finally {
+        setLoadingVideos(false);
+      }
+    };
+
+    fetchVideos();
+  }, []); // Empty dependency array means this effect runs only once on mount
+
+  // Filter videos based on selected subcategory
   const filteredVideos = selectedCategory === "All"
-    ? videos
-    : videos.filter((video) => video.category === selectedCategory);
+    ? fetchedVideos
+    : fetchedVideos.filter((video) => video.subcategory === selectedCategory); // Corrected field name to subcategory
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -121,16 +109,16 @@ export default function CSFundamentalsPage() {
       className="bg-gradient-to-b from-gray-800/80 to-gray-900/90 rounded-xl overflow-hidden shadow-lg hover:shadow-blue-900/20 hover:translate-y-[-5px] transition-all duration-300"
     >
       <div className="relative w-full group">
-        <img
+        <img 
           src={video.img}
           alt={video.title}
-          className="w-full aspect-video object-cover transition-transform  duration-300"
+          className="w-full aspect-video object-cover transition-transform duration-300"
         />
-       
-        <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full flex items-center">
-          {categoryIcons[video.category]}
-          {video.category}
-        </div>
+         {video.subcategory && ( // Corrected field name to subcategory
+          <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full">
+            {video.subcategory} {/* Corrected field name to subcategory */}
+          </div>
+        )}
       </div>
       <div className="p-5">
         <h3 className="text-lg font-semibold mb-2 text-white">{video.title}</h3>
@@ -141,11 +129,11 @@ export default function CSFundamentalsPage() {
           <Video className="w-4 h-4 mr-1" />
           <span>{video.type}</span>
         </div>
-        <a
+        <a 
           href={video.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center w-full bg-blue-900 hover:bg-blue-900/80 text-white text-center py-3 px-4 rounded-lg transition-colors font-medium"
+          className="flex items-center justify-center w-full bg-blue-900 hover:bg-blue-700 text-white text-center py-3 px-4 rounded-lg transition-colors font-medium"
         >
           Watch Tutorial <ExternalLink size={16} className="ml-2" />
         </a>
@@ -179,9 +167,15 @@ export default function CSFundamentalsPage() {
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {filteredVideos.map((video, index) => (
-          <VideoCard key={video.id} video={video} index={index} />
-        ))}
+        {loadingVideos ? (
+          <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
+        ) : filteredVideos.length === 0 ? (
+          <p className="text-center text-gray-400 col-span-full">No {selectedCategory !== "All" ? `${selectedCategory} ` : 'Technical'} videos found.</p>
+        ) : (
+          filteredVideos.map((video, index) => (
+            <VideoCard key={video.id || index} video={video} index={index} />
+          ))
+        )}
       </div>
     ),
     paid: (

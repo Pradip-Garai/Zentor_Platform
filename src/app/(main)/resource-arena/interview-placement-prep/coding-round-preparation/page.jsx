@@ -1,136 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor, Code, Filter } from "lucide-react";
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 const tabs = [
   { id: "youtube", label: "YouTube Resources", icon: <Video size={16} className="mr-2" /> },
   { id: "paid", label: "Paid Resources", icon: <BookMarked size={16} className="mr-2" /> },
   { id: "practice", label: "Practice Resources", icon: <Monitor size={16} className="mr-2" /> },
-];
-
-const videos = [
-  {
-    id: "dsa1withcpp",
-    title: "DSA With C++",
-    duration: "180 Days",
-    type: "Tutorial",
-    category: "DSA",
-    url: "https://www.youtube.com/watch?v=dsa_basics",
-    img: "/Course/C++_Coder_Army_DSA.png",
-  },
-  {
-    id: "py1",
-    title: "Python for Beginners",
-    duration: "1.5 hours",
-    type: "Tutorial",
-    category: "Python",
-    url: "https://www.youtube.com/watch?v=cpp_fundamentals",
-    img: "/Course/Python_PW.png",
-  },
-  {
-    id: "java1",
-    title: "Core Java",
-    duration: "3 hours",
-    type: "Tutorial",
-    category: "Java",
-    url: "https://www.youtube.com/watch?v=java_beginners",
-    img: "/Course/CORE_JAVA.png",
-  },
-  {
-    id: "sql1",
-    title: "SQL Crash Course",
-    duration: "2 hours",
-    type: "Tutorial",
-    category: "SQL",
-    url: "https://www.youtube.com/watch?v=python_crash_course",
-    img: "/Course/SQL_1.png",
-  },
-  {
-    id: "dsa2withjava",
-    title: "DSA With JAVA",
-    duration: "180 Days",
-    type: "Tutorial",
-    category: "DSA",
-    url: "https://www.youtube.com/watch?v=dsa_basics",
-    img: "/Course/Java_PW_DSA.png",
-  },
-  {
-    id: "py2",
-    title: "Python Crash Course",
-    duration: "1.5 hours",
-    type: "Tutorial",
-    category: "Python",
-    url: "https://www.youtube.com/watch?v=cpp_fundamentals",
-    img: "/Course/Python_CodeWithHarry.png",
-  },
-  {
-    id: "java2",
-    title: "OOPS in Java",
-    duration: "3 hours",
-    type: "Tutorial",
-    category: "Java",
-    url: "https://www.youtube.com/watch?v=java_beginners",
-    img: "/Course/OOPS_IN _JAVA.png",
-  },
-  {
-    id: "cprogramming1",
-    title: "C Programming for Beginners",
-    duration: "10 Hours +",
-    type: "Tutorial",
-    category: "C",
-    url: "https://www.youtube.com/watch?v=python_crash_course",
-    img: "/Course/C_ApnaCollage.png",
-  },
-  {
-    id: "cprogramming2",
-    title: "C Programming Crash Course",
-    duration: "12 Videos",
-    type: "Tutorial",
-    category: "C",
-    url: "https://www.youtube.com/watch?v=dsa_basics",
-    img: "/Course/C_PW.png",
-  },
-  {
-    id: "cprogramming3",
-    title: "C Programming",
-    duration: "10 Hours +",
-    type: "Tutorial",
-    category: "C",
-    url: "https://www.youtube.com/watch?v=dsa_basics",
-    img: "/Course/C_CodewithHarrt.png",
-  },
-  {
-    id: "py3",
-    title: "Python Tutorial ",
-    duration: "180 Days",
-    type: "Tutorial",
-    category: "Python",
-    url: "https://www.youtube.com/watch?v=dsa_basics",
-    img: "/Course/Python_apna_collage.png",
-  },
-  {
-    id: "sql2",
-    title: "SQL Full Course",
-    duration: "2 hours",
-    type: "Tutorial",
-    category: "SQL",
-    url: "https://www.youtube.com/watch?v=python_crash_course",
-    img: "/Course/SQL_2.png",
-  },
-   {
-    id: "sql3",
-    title: "Complete SQL Course",
-    duration: "2 hours",
-    type: "Tutorial",
-    category: "SQL",
-    url: "https://www.youtube.com/watch?v=python_crash_course",
-    img: "/Course/SQL_Apna_Collage.png",
-  },
 ];
 
 const paidResources = [
@@ -223,11 +105,39 @@ const practiceResources = [
 
 export default function CodingPage() {
   const [activeTab, setActiveTab] = useState("youtube");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedSubCategory, setSelectedCategory] = useState("All");
+  const [fetchedVideos, setFetchedVideos] = useState([]);
+  const [loadingVideos, setLoadingVideos] = useState(true);
 
-  const filteredVideos = selectedCategory === "All"
-    ? videos
-    : videos.filter((video) => video.category === selectedCategory);
+  // Fetch videos from Firebase on component mount
+  useEffect(() => {
+    const fetchVideos = async () => {
+      try {
+        setLoadingVideos(true);
+        // Create a query to get documents from 'youtube-resources' where category is 'Coding'
+        const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Coding'));
+        const querySnapshot = await getDocs(q);
+        
+        const videosData = querySnapshot.docs.map(doc => ({
+          id: doc.id, // Use Firestore document ID as a fallback or if no 'id' field exists
+          ...doc.data()
+        }));
+        
+        setFetchedVideos(videosData);
+      } catch (error) {
+        console.error("Error fetching Coding videos:", error);
+        // Optionally show an error message to the user, e.g., using toast
+      } finally {
+        setLoadingVideos(false);
+      }
+    };
+
+    fetchVideos();
+  }, []); // Empty dependency array means this effect runs only once on mount
+
+  const filteredVideos = selectedSubCategory === "All"
+    ? fetchedVideos
+    : fetchedVideos.filter((video) => video.subcategory === selectedSubCategory); // Corrected field name to subcategory
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -237,14 +147,16 @@ export default function CodingPage() {
       className="bg-gradient-to-b from-gray-800/80 to-gray-900/90 rounded-xl overflow-hidden shadow-lg hover:shadow-blue-900/20 hover:translate-y-[-5px] transition-all duration-300"
     >
       <div className="relative w-full group">
-        <img
+        <img 
           src={video.img}
           alt={video.title}
           className="w-full aspect-video object-cover transition-transform duration-300"
         />
-        <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full">
-          {video.category}
-        </div>
+         {video.subcategory && ( // Corrected field name to subcategory
+          <div className="absolute top-2 right-2 bg-blue-900/90 text-white text-xs px-2 py-1 rounded-full">
+            {video.subcategory} {/* Corrected field name to subcategory */}
+          </div>
+        )}
       </div>
       <div className="p-5">
         <h3 className="text-lg font-semibold mb-2 text-white">{video.title}</h3>
@@ -255,11 +167,11 @@ export default function CodingPage() {
           <Video className="w-4 h-4 mr-1" />
           <span>{video.type}</span>
         </div>
-        <a
+        <a 
           href={video.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center w-full bg-blue-900 hover:bg-blue-900/70 text-white text-center py-3 px-4 rounded-lg transition-colors font-medium"
+          className="flex items-center justify-center w-full bg-blue-900 hover:bg-blue-700 text-white text-center py-3 px-4 rounded-lg transition-colors font-medium"
         >
           Watch Tutorial <ExternalLink size={16} className="ml-2" />
         </a>
@@ -290,9 +202,15 @@ export default function CodingPage() {
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {filteredVideos.map((video, index) => (
-          <VideoCard key={video.id} video={video} index={index} />
-        ))}
+        {loadingVideos ? (
+          <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
+        ) : filteredVideos.length === 0 ? (
+          <p className="text-center text-gray-400 col-span-full">No {selectedSubCategory !== "All" ? `${selectedSubCategory} ` : 'Coding'} videos found.</p>
+        ) : (
+          filteredVideos.map((video, index) => (
+            <VideoCard key={video.id || index} video={video} index={index} />
+          ))
+        )}
       </div>
     ),
     paid: (
@@ -379,14 +297,14 @@ export default function CodingPage() {
             <div className="flex items-center bg-gray-900/70 rounded-lg p-2 border border-gray-800">
               <Filter size={16} className="text-gray-400 mr-2" />
               <Select
-                value={selectedCategory}
+                value={selectedSubCategory}
                 onValueChange={(value) => setSelectedCategory(value)}
               >
                 <SelectTrigger className="border-0 bg-transparent focus:ring-0 shadow-none text-gray-200 w-36 h-8">
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder="Select subcategory" /> {/* Updated placeholder */}
                 </SelectTrigger>
                 <SelectContent className="bg-gray-900 border-gray-700">
-                  <SelectItem value="All">All Languages</SelectItem>
+                  <SelectItem value="All">All Subcategories</SelectItem> {/* Updated label */}
                   <SelectItem value="DSA">DSA</SelectItem>
                   <SelectItem value="C++">C++</SelectItem>
                   <SelectItem value="Java">Java</SelectItem>
@@ -404,7 +322,7 @@ export default function CodingPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          key={activeTab + selectedCategory}
+          key={activeTab + selectedSubCategory}
         >
           {content[activeTab]}
         </motion.div>
