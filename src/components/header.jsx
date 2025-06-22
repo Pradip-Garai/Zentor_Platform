@@ -27,11 +27,29 @@ const Header = () => {
     const { user } = useAuth();
     const [menuOpen, setMenuOpen] = useState(false);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [headerHeight, setHeaderHeight] = useState(0);
     
     // Verify authentication status on mount and when user changes
     useEffect(() => {
         setIsAuthenticated(!!user);
     }, [user]);
+    
+    // Set header height CSS variable for use in padding calculations
+    useEffect(() => {
+        const updateHeaderHeight = () => {
+            const headerElement = document.querySelector('header');
+            if (headerElement) {
+                const height = headerElement.offsetHeight;
+                document.documentElement.style.setProperty('--header-height', `${height}px`);
+                setHeaderHeight(height);
+            }
+        };
+        
+        // Run after mount and on resize
+        updateHeaderHeight();
+        window.addEventListener('resize', updateHeaderHeight);
+        return () => window.removeEventListener('resize', updateHeaderHeight);
+    }, []);
 
     const navigationItems = [
         // for now nothing
