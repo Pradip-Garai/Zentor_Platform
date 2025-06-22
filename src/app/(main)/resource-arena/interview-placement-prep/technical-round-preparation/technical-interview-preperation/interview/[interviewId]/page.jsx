@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { doc, getDoc } from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore"; // Import necessary Firestore functions
 import { db } from "@/lib/firebase"; // Assuming firebase config is here
 import { Lightbulb, WebcamIcon } from "lucide-react";
 import Link from "next/link";
@@ -18,34 +18,41 @@ export default function Interview() {
     if (Params?.interviewId) {
       GetInterviewDetails();
     }
+    // eslint-disable-next-line
   }, [Params]);
 
   const GetInterviewDetails = async () => {
     try {
-      // Fetch document from Firestore based on interviewId
-      const docRef = doc(db, "mockInterviews", Params.interviewId);
-      const docSnap = await getDoc(docRef);
+      // Query Firestore to find the document where the 'mockId' field matches the interviewId from params
+      const q = query(
+        collection(db, "mockInterview"), // Use the correct collection name (singular)
+        where("mockId", "==", Params.interviewId)
+      );
+      const querySnapshot = await getDocs(q);
 
-      if (docSnap.exists()) {
-        setInterviewData(docSnap.data());
+      if (!querySnapshot.empty) {
+        // Assuming mockId is unique, there should be only one document
+        setInterviewData(querySnapshot.docs[0].data());
       } else {
-        console.log("No such document!");
+        console.log("No such document with mockId:", Params.interviewId);
         // Handle case where interview data is not found, maybe redirect or show error
+        setInterviewData(null); // Ensure state is clear if not found
       }
     } catch (error) {
       console.error("Error fetching interview details:", error);
+      setInterviewData(null); // Clear state on error
       // Handle error, e.g., show a toast message
     }
   };
 
   return (
-    <div className="my-8 px-4 md:px-10">
-      <h2 className="font-bold text-2xl mb-4">Let's Get Started</h2>
+    <div className=" px-4 py-5 md:px-10 bg-black/80 h-screen">
+      <h2 className="font-bold text-3xl mt-20 mb-4">Let's Get Started</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[400px]">
         {/* Left Side */}
         <div className="flex flex-col gap-5">
-          <div className="flex flex-col p-5 rounded-2xl border">
+          <div className="flex flex-col p-5 bg-card rounded-2xl border">
             <h2 className="text-lg">
               <strong>Job Role/Job Position: </strong>
               {interviewData?.jobPosition}
@@ -87,12 +94,12 @@ export default function Interview() {
               />
             </div>
           ) : (
-            <WebcamIcon className="w-full h-64 p-10 my-8 bg-secondary border rounded-2xl" />
+            <WebcamIcon className="w-full h-56 mb-6 p-10  bg-secondary border rounded-2xl" />
           )}
 
           <Button
             variant="outline"
-            className="w-full mt-4 max-w-md"
+            className="w-full "
             onClick={() => {
               setWebCamEnabled((prev) => {
                 const newState = !prev;
@@ -106,16 +113,15 @@ export default function Interview() {
           >
             {webCamEnabled ? "Disable Webcam & Mic" : "Enable Webcam & Mic"}
           </Button>
+          {/* Start Button */}
+          <div className="flex justify-end mt-4 md:col-span-2">
+            <Link
+              href={`/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/${Params.interviewId}/start`}
+            >
+              <Button>Start Interview</Button>
+            </Link>
+          </div>
         </div>
-      </div>
-
-      {/* Start Button */}
-      <div className="flex justify-end mt-8 md:col-span-2">
-        <Link
-          href={`/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/${Params.interviewId}/start`}
-        >
-          <Button>Start Interview</Button>
-        </Link>
       </div>
     </div>
   );

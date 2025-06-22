@@ -8,6 +8,9 @@ import { db } from "@/lib/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 
 function StartInterview({ params }) {
+  // Unwrap params using React.use for Next.js 14+ compatibility
+  const { interviewId } = React.use(params);
+
   const [interviewData, setInterviewData] = useState();
   const [mockInterviewQuestion, setMockInterviewQuestion] = useState();
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
@@ -22,7 +25,7 @@ function StartInterview({ params }) {
     try {
       const q = query(
         collection(db, "mockInterview"),
-        where("mockId", "==", params.interviewId)
+        where("mockId", "==", interviewId)
       );
       const querySnapshot = await getDocs(q);
       if (!querySnapshot.empty) {
@@ -37,8 +40,8 @@ function StartInterview({ params }) {
   };
 
   return (
-    <div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+    <div className="bg-black/80 min-h-screen w-full">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 place-items-center">
         {/* questions */}
         <QuestionSection
           mockInterviewQuestion={mockInterviewQuestion}
@@ -51,7 +54,7 @@ function StartInterview({ params }) {
           interviewData={interviewData}
         />
       </div>
-      <div className="flex justify-between mt-2 mr-5  md:col-span-2">
+      <div className="flex justify-between mt-4 mx-8  md:col-span-2">
         <Button
           onClick={() => setActiveQuestionIndex(activeQuestionIndex - 1)}
           className={
@@ -69,7 +72,11 @@ function StartInterview({ params }) {
         )}
         {activeQuestionIndex == mockInterviewQuestion?.length - 1 && (
           <Link
-            href={"/dashboard/interview/" + interviewData?.mockId + "/feedback"}
+            href={
+              "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
+              interviewData?.mockId +
+              "/feedback"
+            }
           >
             <Button variant="destructive">End Interview</Button>
           </Link>

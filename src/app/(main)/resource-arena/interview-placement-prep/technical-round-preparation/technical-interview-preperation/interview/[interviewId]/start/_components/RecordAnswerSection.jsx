@@ -9,7 +9,7 @@ import React, { useEffect, useState } from "react";
 import Webcam from "react-webcam";
 import { Mic, StopCircle, AlertCircle, Video, VideoOff } from "lucide-react";
 import { toast } from "sonner";
-import { chatSession } from "@/utils/GeminiAiModel";
+import { chatSession } from "../../../../../../../../../api/generate-technical-interview/route";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
@@ -44,7 +44,13 @@ function RecordAnswerSection({
     }
   }, [transcript]);
 
+  // Prevent hydration mismatch: render nothing until mounted
+  if (!mounted) return null;
+
   const SaveUserAnswer = async () => {
+    // Debug: log all relevant data before saving
+    console.log("interviewData:", interviewData);
+    console.log("user:", user);
     if (listening) {
       SpeechRecognition.stopListening();
       if (userAnswer?.length < 10) {
@@ -58,18 +64,67 @@ function RecordAnswerSection({
         userAnswer +
         ",Depends on question user answer for given interview questions " +
         "please give us rating for answer out of 10 and feedback as area of improvement if any " +
-        "in just 3 to 5 lines to improve, in JSON format with rating field and feedback field.";
+        "in just 3 to 5 lines to improve, in JSON format with rating field and feedback field. IMPORTANT: Respond ONLY with a valid JSON object with 'rating' and 'feedback' fields, no extra text or explanation.";
       const result = await chatSession.sendMessage(feedbackPrompt);
       const MockJsonResp = (await result.response.text())
         .replace("```json", "")
         .replace("```", "");
-      console.log(MockJsonResp);
+      console.log("Raw AI response:", MockJsonResp);
       let feedbackJson;
+      let feedback, rating;
       try {
         feedbackJson = JSON.parse(MockJsonResp);
+        console.log("feedbackJson:", feedbackJson);
+        // Support both direct and nested (interviewQuestions) structure
+        if (feedbackJson.feedback && feedbackJson.rating !== undefined) {
+          feedback = feedbackJson.feedback;
+          rating = feedbackJson.rating;
+        } else if (
+          feedbackJson.interviewQuestions &&
+          Array.isArray(feedbackJson.interviewQuestions) &&
+          feedbackJson.interviewQuestions[0] &&
+          feedbackJson.interviewQuestions[0].feedback &&
+          feedbackJson.interviewQuestions[0].rating !== undefined
+        ) {
+          feedback = feedbackJson.interviewQuestions[0].feedback;
+          rating = feedbackJson.interviewQuestions[0].rating;
+        } else {
+          toast("AI response missing feedback or rating. Please try again.");
+          return;
+        }
       } catch (e) {
-        toast("Failed to parse feedback JSON");
-        return;
+        // Try to extract JSON from the response if parsing fails
+        const match = MockJsonResp.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            feedbackJson = JSON.parse(match[0]);
+            console.log("Extracted feedbackJson:", feedbackJson);
+            if (feedbackJson.feedback && feedbackJson.rating !== undefined) {
+              feedback = feedbackJson.feedback;
+              rating = feedbackJson.rating;
+            } else if (
+              feedbackJson.interviewQuestions &&
+              Array.isArray(feedbackJson.interviewQuestions) &&
+              feedbackJson.interviewQuestions[0] &&
+              feedbackJson.interviewQuestions[0].feedback &&
+              feedbackJson.interviewQuestions[0].rating !== undefined
+            ) {
+              feedback = feedbackJson.interviewQuestions[0].feedback;
+              rating = feedbackJson.interviewQuestions[0].rating;
+            } else {
+              toast(
+                "AI response missing feedback or rating. Please try again."
+              );
+              return;
+            }
+          } catch (e2) {
+            toast("Failed to parse feedback JSON after extraction");
+            return;
+          }
+        } else {
+          toast("Failed to parse feedback JSON");
+          return;
+        }
       }
 
       try {
@@ -78,14 +133,15 @@ function RecordAnswerSection({
           question: mockInterviewQuestion[activeQuestionIndex]?.question,
           correctAns: mockInterviewQuestion[activeQuestionIndex]?.answer,
           userAns: userAnswer,
-          feedback: feedbackJson.feedback,
-          rating: feedbackJson.rating,
+          feedback,
+          rating,
           userEmail: user?.email,
           createdAt: new Date().toISOString(),
         });
         toast("User Answer recorded successfully");
       } catch (e) {
         toast("Failed to save answer to database");
+        console.error("Failed to save answer to database", e);
       }
     } else {
       resetTranscript();
@@ -138,7 +194,7 @@ function RecordAnswerSection({
     <div className="flex items-center justify-center flex-col">
       <div className="flex flex-col items-center justify-center bg-primary rounded-2xl p-5 my-10">
         <div className="relative rounded-2xl w-[400px] h-[310px] bg-[#062d49] flex items-center justify-center">
-          {mounted && webcamOn ? (
+          {webcamOn ? (
             <Webcam
               mirrored={true}
               className="w-full h-full object-cover z-10 rounded-2xl"
@@ -172,23 +228,21 @@ function RecordAnswerSection({
             </h2>
           )}
         </Button>
-        {mounted && (
-          <Button
-            variant="outline"
-            onClick={() => setWebcamOn((prev) => !prev)}
-            className="mb-6 text-primary"
-          >
-            {webcamOn ? (
-              <span className="flex gap-2 items-center">
-                <VideoOff /> Webcam Off
-              </span>
-            ) : (
-              <span className="flex gap-2 items-center">
-                <Video /> Webcam On
-              </span>
-            )}
-          </Button>
-        )}
+        <Button
+          variant="outline"
+          onClick={() => setWebcamOn((prev) => !prev)}
+          className="mb-6 text-primary"
+        >
+          {webcamOn ? (
+            <span className="flex gap-2 items-center">
+              <VideoOff /> Webcam Off
+            </span>
+          ) : (
+            <span className="flex gap-2 items-center">
+              <Video /> Webcam On
+            </span>
+          )}
+        </Button>
       </div>
     </div>
   );
