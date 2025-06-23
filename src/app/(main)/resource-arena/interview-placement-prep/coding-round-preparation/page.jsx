@@ -15,50 +15,6 @@ const tabs = [
   { id: "practice", label: "Practice Resources", icon: <Monitor size={16} className="mr-2" /> },
 ];
 
-const practiceResources = [
-  {
-  title: "HackerRank",
-  description: "Practice coding challenges and prepare for technical interviews across multiple domains",
-  url: "https://www.hackerrank.com/"
-},
-{
-  title: "LeetCode",
-  description: "Enhance your skills with 2000+ problems and weekly coding contests",
-  url: "https://leetcode.com/"
-},
-{
-  title: "CodeSignal",
-  description: "Practice coding assessments similar to those used by top companies",
-  url: "https://codesignal.com/"
-},
-{
-  title: "Codeforces",
-  description: "Participate in live contests and solve thousands of problems for competitive programming",
-  url: "https://codeforces.com/"
-},
-{
-  title: "AtCoder",
-  description: "A Japanese competitive programming site with regular contests and editorial support",
-  url: "https://atcoder.jp/"
-},
-{
-  title: "GeeksforGeeks – Practice",
-  description: "Free coding practice with categorized problems in DSA, system design, and core CS subjects",
-  url: "https://practice.geeksforgeeks.org/"
-},
-{
-  title: "CodingBat",
-  description: "Free practice problems in Java and Python for basic coding logic and recursion",
-  url: "https://codingbat.com/"
-},
-{
-  title: "CS50 – Harvard's Introduction to Computer Science",
-  description: "Comprehensive free course with programming assignments in C, Python, and web development",
-  url: "https://cs50.harvard.edu/x/"
-}
-
-];
-
 export default function CodingPage() {
   const [activeTab, setActiveTab] = useState("youtube");
   const [selectedSubCategory, setSelectedCategory] = useState("All");
@@ -66,6 +22,8 @@ export default function CodingPage() {
   const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true); // Renamed for clarity
   const [fetchedPaidResources, setFetchedPaidResources] = useState([]); // New state for paid resources
   const [loadingPaidResources, setLoadingPaidResources] = useState(true); // New state for paid resources
+  const [fetchedPracticeResources, setFetchedPracticeResources] = useState([]); // New state for practice resources
+  const [loadingPracticeResources, setLoadingPracticeResources] = useState(true); // New state for practice resources
 
   // Fetch YouTube videos from Firebase on component mount
   useEffect(() => {
@@ -109,7 +67,7 @@ export default function CodingPage() {
         
         setFetchedPaidResources(resourcesData); // Use new state
       } catch (error) {
-        console.error("Error fetching Paid Resources:", error); // Updated log message
+        console.error("Error fetching Paid Resources:", error);
         // Optionally show an error message to the user, e.g., using toast
       } finally {
         setLoadingPaidResources(false); // Use new state
@@ -117,6 +75,31 @@ export default function CodingPage() {
     };
 
     fetchPaidResources(); // Call new function
+  }, []); // Empty dependency array means this effect runs only once on mount
+
+  // Fetch Practice Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPracticeResources = async () => {
+      try {
+        setLoadingPracticeResources(true); // Use new state
+        // Create a query to get documents from 'practice-resources' where category is 'Coding'
+        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Coding'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPracticeResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Practice Resources:", error); // Updated log message
+      } finally {
+        setLoadingPracticeResources(false); // Use new state
+      }
+    };
+
+    fetchPracticeResources(); // Call new function
   }, []); // Empty dependency array means this effect runs only once on mount
 
   const filteredVideos = selectedSubCategory === "All"
@@ -212,9 +195,15 @@ export default function CodingPage() {
     ),
     practice: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {practiceResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPracticeResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading practice resources...</p> // Updated loading message
+        ) : fetchedPracticeResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Coding practice resources found.</p> // Updated empty message
+        ) : (
+          fetchedPracticeResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
   };

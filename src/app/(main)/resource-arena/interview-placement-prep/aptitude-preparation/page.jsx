@@ -15,75 +15,14 @@ const tabs = [
   { id: 'practice', label: 'Practice Resources', icon: <Monitor size={16} className="mr-2" /> }
 ]
 
-const practiceResources = [
-  {
-    title: "IndiaBix - Free Practice Tests",
-    url: "https://www.indiabix.com/",
-    description: "Large collection of free aptitude questions with explanations, categorized by topics and difficulty."
-  },
-  {
-    title: "Practice Aptitude Tests",
-    url: "https://www.practiceaptitudetests.com/",
-    description: "Professional aptitude tests simulating the actual test environment with timed sessions and analytics."
-  },
-  {
-    title: "Study Rankers - Aptitude Questions",
-    url: "https://www.studyrankers.com/p/aptitude-questions-and-answers.html",
-    description: "Well-organized aptitude questions with detailed step-by-step solutions and explanations."
-  },
-  {
-  title: "GeeksforGeeks - Aptitude Questions",
-  url: "https://www.geeksforgeeks.org/quantitative-aptitude/",
-  description: "Comprehensive aptitude questions with explanations covering quantitative, logical, and verbal reasoning."
-  },
-  {
-  title: "Freshersworld - Aptitude Questions",
-  url: "https://www.freshersworld.com/online-test/aptitude-test-questions-and-answers",
-  description: "Topic-wise aptitude tests for freshers with solutions aimed at campus placement preparation."
-  },
-  {
-  title: "Testbook - Quantitative Aptitude",
-  url: "https://testbook.com/aptitude",
-  description: "Free quizzes, topic-wise tests, and study materials for aptitude and competitive exam prep."
- },
- {
-  title: "Meritnotes - Aptitude Questions",
-  url: "https://www.meritnotes.com/aptitude/aptitude-questions/1-104/",
-  description: "Hundreds of categorized aptitude questions with detailed explanations for each answer."
- },
- {
-  title: "Career Ride - Aptitude Practice",
-  url: "https://www.careerride.com/aptitude-questions.aspx",
-  description: "Practice aptitude questions with answers and explanations categorized by various topics."
- },
- {
-  title: "Sanfoundry - Aptitude Questions and Answers",
-  url: "https://www.sanfoundry.com/quantitative-aptitude-questions-answers/",
-  description: "1000+ aptitude questions on different topics with detailed explanations for competitive exams."
- },
- {
-  title: "Lofoya - Aptitude Test Questions",
-  url: "https://www.lofoya.com/quantitative-aptitude/",
-  description: "Free aptitude mock tests with real-time ranking, timer-based questions, and solutions."
- },
- {
-  title: "Examveda - Aptitude MCQs",
-  url: "https://www.examveda.com/quantitative-aptitude/practice-mcq-question-on-arithmetic-ability/",
-  description: "Topic-wise multiple choice aptitude questions for SSC, Bank, and other exams with solutions."
- },
- {
-  title: "TCYonline - Aptitude Tests",
-  url: "https://www.tcyonline.com/tests/aptitude",
-  description: "Timed aptitude tests with performance analytics and benchmarking features for free."
- }
-]
-
 export default function AptitudePage() {
   const [activeTab, setActiveTab] = useState('youtube');
   const [fetchedYoutubeVideos, setFetchedYoutubeVideos] = useState([]); // Renamed for clarity
   const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true); // Renamed for clarity
   const [fetchedPaidResources, setFetchedPaidResources] = useState([]); // New state for paid resources
   const [loadingPaidResources, setLoadingPaidResources] = useState(true); // New state for paid resources
+  const [fetchedPracticeResources, setFetchedPracticeResources] = useState([]); // New state for practice resources
+  const [loadingPracticeResources, setLoadingPracticeResources] = useState(true); // New state for practice resources
   const [selectedSubCategory, setSelectedSubCategory] = useState('All');
 
   // Fetch YouTube videos from Firebase on component mount
@@ -136,6 +75,31 @@ export default function AptitudePage() {
     };
 
     fetchPaidResources(); // Call new function
+  }, []); // Empty dependency array means this effect runs only once on mount
+
+  // Fetch Practice Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPracticeResources = async () => {
+      try {
+        setLoadingPracticeResources(true); // Use new state
+        // Create a query to get documents from 'practice-resources' where category is 'Aptitude'
+        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Aptitude'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPracticeResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Practice Resources:", error); // Updated log message
+      } finally {
+        setLoadingPracticeResources(false); // Use new state
+      }
+    };
+
+    fetchPracticeResources(); // Call new function
   }, []); // Empty dependency array means this effect runs only once on mount
 
   // Filter YouTube videos based on selected subcategory
@@ -232,9 +196,15 @@ export default function AptitudePage() {
     ),
     practice: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {practiceResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPracticeResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading practice resources...</p> // Updated loading message
+        ) : fetchedPracticeResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Aptitude practice resources found.</p> // Updated empty message
+        ) : (
+          fetchedPracticeResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
   };
