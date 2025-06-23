@@ -10,7 +10,7 @@ const mockMessages = [
 	{ id: 1, user: "Jane Doe", content: "Hey everyone! Welcome to the community chat." },
 	{ id: 2, user: "John Smith", content: "Hi Jane! Excited to connect with everyone." },
 	{ id: 3, user: "You", content: "Hello! Let's share resources and help each other." },
-];
+]; 
 
 const userProfiles = {
 	"Jane Doe": {
