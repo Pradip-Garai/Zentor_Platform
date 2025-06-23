@@ -148,7 +148,7 @@ export default function AddCompanyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center py-10">
+    <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center py-10 mt-15">
       <h1 className="text-3xl font-bold mb-8">Add Company</h1>
       <form onSubmit={handleSubmit} className="w-full max-w-2xl bg-zinc-900 p-8 rounded-lg shadow-lg space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
