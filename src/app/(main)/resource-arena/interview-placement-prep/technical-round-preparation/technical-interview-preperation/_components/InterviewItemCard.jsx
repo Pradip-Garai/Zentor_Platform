@@ -15,7 +15,7 @@ function InterviewItemCard({ interview, onDelete }) {
   }; 
 
   return (
-    <div className="relative rounded-2xl shadow-md p-3 border my-5 hover:shadow-primary/25 hover:border-primary transition-all">
+    <div className="relative rounded-2xl shadow-md p-3 border my-5 hover:border-primary transition-all">
       {/* Delete Icon */}
       <button
         className="absolute top-2 right-2 text-red-500 hover:text-red-700"
