@@ -15,35 +15,6 @@ const tabs = [
   { id: 'practice', label: 'Practice Resources', icon: <Monitor size={16} className="mr-2" /> }
 ]
 
-const paidResources = [
-  {
-  title: "TalentSprint Digi‑PRP Aptitude Training",
-  url: "https://www.talentsprint.com/Digi-PRP.dpl",
-  description: "4‑week structured live & self‑learning program with 25k+ questions, 200+ full tests, AI‑powered assessments and personalized feedback for placement readiness."  
-},
-{
-  title: "Udemy – Quantitative Aptitude Courses",
-  url: "https://www.udemy.com/topic/aptitude/",
-  description: "Wide range of paid courses on quantitative aptitude and reasoning, with lifetime access, video lectures and certificates."
-},
-{
-  title: "Career Launcher – Aptitude Preparation",
-  url: "https://www.careerlauncher.com/",
-  description: "Premium courses for aptitude & reasoning, live classes and test series for CAT, SSC, MBA entrance and placements."
-},
-{
-  title: "Byju’s Exam Prep – Aptitude & Reasoning",
-  url: "https://byjusexamprep.com/",
-  description: "Subscription‑based platform offering structured aptitude learning paths, mock tests, live doubt‑solving sessions for competitive & placement prep."
-},
-{
-  title: "Oliveboard – Aptitude Test Series & Courses",
-  url: "https://www.oliveboard.in/courses/",
-  description: "Paid mock tests and online courses with analytics, live classes and study materials for banking, SSC, placements and govt exams."
-}
-
-]
-
 const practiceResources = [
   {
     title: "IndiaBix - Free Practice Tests",
@@ -109,40 +80,68 @@ const practiceResources = [
 
 export default function AptitudePage() {
   const [activeTab, setActiveTab] = useState('youtube');
-  const [fetchedVideos, setFetchedVideos] = useState([]);
-  const [loadingVideos, setLoadingVideos] = useState(true);
-  const [selectedSubCategory, setSelectedSubCategory] = useState('All'); // New state for subcategory
+  const [fetchedYoutubeVideos, setFetchedYoutubeVideos] = useState([]); // Renamed for clarity
+  const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true); // Renamed for clarity
+  const [fetchedPaidResources, setFetchedPaidResources] = useState([]); // New state for paid resources
+  const [loadingPaidResources, setLoadingPaidResources] = useState(true); // New state for paid resources
+  const [selectedSubCategory, setSelectedSubCategory] = useState('All');
 
-  // Fetch videos from Firebase on component mount
+  // Fetch YouTube videos from Firebase on component mount
   useEffect(() => {
-    const fetchVideos = async () => {
+    const fetchYoutubeVideos = async () => { // Renamed function
       try {
-        setLoadingVideos(true);
+        setLoadingYoutubeVideos(true); // Use renamed state
         // Create a query to get documents from 'youtube-resources' where category is 'Aptitude'
         const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Aptitude'));
         const querySnapshot = await getDocs(q);
         
         const videosData = querySnapshot.docs.map(doc => ({
-          id: doc.id, // Use Firestore document ID as a fallback or if no 'id' field exists
+          id: doc.id,
           ...doc.data()
         }));
         
-        setFetchedVideos(videosData);
+        setFetchedYoutubeVideos(videosData); // Use renamed state
       } catch (error) {
-        console.error("Error fetching videos:", error);
+        console.error("Error fetching YouTube videos:", error); // Updated log message
         // Optionally show an error message to the user, e.g., using toast
       } finally {
-        setLoadingVideos(false);
+        setLoadingYoutubeVideos(false); // Use renamed state
       }
     };
 
-    fetchVideos();
+    fetchYoutubeVideos(); // Call renamed function
+  }, []);
+
+  // Fetch Paid Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPaidResources = async () => {
+      try {
+        setLoadingPaidResources(true); // Use new state
+        // Create a query to get documents from 'paid-resources' where category is 'Aptitude'
+        const q = query(collection(db, 'paid-resources'), where('category', '==', 'Aptitude'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPaidResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Paid Resources:", error); // Updated log message
+        // Optionally show an error message to the user, e.g., using toast
+      } finally {
+        setLoadingPaidResources(false); // Use new state
+      }
+    };
+
+    fetchPaidResources(); // Call new function
   }, []); // Empty dependency array means this effect runs only once on mount
 
-  // Filter videos based on selected subcategory
-  const filteredVideos = selectedSubCategory === 'All'
-    ? fetchedVideos
-    : fetchedVideos.filter(video => video.subcategory === selectedSubCategory); // Assuming subcategory field name is 'subcategory'
+  // Filter YouTube videos based on selected subcategory
+  const filteredYoutubeVideos = selectedSubCategory === 'All'
+    ? fetchedYoutubeVideos // Use renamed state
+    : fetchedYoutubeVideos.filter(video => video.subcategory === selectedSubCategory);
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -202,17 +201,17 @@ export default function AptitudePage() {
         Access Resource <ExternalLink size={16} className="ml-1" />
       </a>
     </motion.div>
-  )
+  );
 
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {loadingVideos ? (
+        {loadingYoutubeVideos ? ( // Use renamed state
           <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
-        ) : filteredVideos.length === 0 ? (
+        ) : filteredYoutubeVideos.length === 0 ? ( // Use renamed state
           <p className="text-center text-gray-400 col-span-full">No {selectedSubCategory !== 'All' ? `${selectedSubCategory} ` : 'Aptitude'} videos found.</p>
         ) : (
-          filteredVideos.map((video, index) => (
+          filteredYoutubeVideos.map((video, index) => ( // Use renamed state
             <VideoCard key={video.id || index} video={video} index={index} />
           ))
         )}
@@ -220,9 +219,15 @@ export default function AptitudePage() {
     ),
     paid: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {paidResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPaidResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading paid resources...</p> // Updated loading message
+        ) : fetchedPaidResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Aptitude paid resources found.</p> // Updated empty message
+        ) : (
+          fetchedPaidResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
     practice: (
@@ -231,8 +236,8 @@ export default function AptitudePage() {
           <ResourceCard key={index} resource={resource} index={index} />
         ))}
       </div>
-    )
-  }
+    ),
+  };
 
   return (
     <div className="relative -mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
