@@ -15,23 +15,23 @@ const tabs = [
   { id: "practice", label: "Practice Resources", icon: <Monitor size={16} className="mr-2" /> },
 ];
 
-const practiceResources = [
+const paidResources = [
   {
-    title: "InterviewBit - Technical Interview Questions",
-    description: "Practice technical interview questions with explanations and company-specific problem sets",
-    url: "https://www.interviewbit.com/technical-interview-questions/",
+    title: "LeetCode Premium - Coding Interview Questions",
+    description: "Access to exclusive coding problems and company-specific question sets",
+    url: "https://leetcode.com/subscribe/",
     icon: <Terminal size={20} className="text-yellow-400" />
   },
   {
-    title: "System Design Primer (GitHub)",
-    description: "GitHub repository with system design concepts, interview questions, and flashcards",
-    url: "https://github.com/donnemartin/system-design-primer",
+    title: "Educative - Grokking the Coding Interview",
+    description: "In-depth coding interview preparation course with interactive lessons",
+    url: "https://www.educative.io/courses/grokking-the-coding-interview",
     icon: <Network size={20} className="text-red-400" />
   },
   {
-    title: "Great Learning - CS Fundamentals",
-    description: "Free resources covering operating systems, networking, databases, and other CS fundamentals",
-    url: "https://www.greatlearning.in/academy/learn-for-free/courses/cs-fundamentals",
+    title: "Pluralsight - Paths for Software Development",
+    description: "Curated learning paths for software development, including interview prep",
+    url: "https://www.pluralsight.com/paths/software-development",
     icon: <BookOpen size={20} className="text-indigo-400" />
   },
 ];
@@ -46,17 +46,18 @@ const categoryIcons = {
 export default function CSFundamentalsPage() {
   const [activeTab, setActiveTab] = useState("youtube");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [fetchedYoutubeVideos, setFetchedYoutubeVideos] = useState([]); // Renamed for clarity
-  const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true); // Renamed for clarity
-  const [fetchedPaidResources, setFetchedPaidResources] = useState([]); // New state for paid resources
-  const [loadingPaidResources, setLoadingPaidResources] = useState(true); // New state for paid resources
+  const [fetchedYoutubeVideos, setFetchedYoutubeVideos] = useState([]);
+  const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true);
+  const [fetchedPaidResources, setFetchedPaidResources] = useState([]);
+  const [loadingPaidResources, setLoadingPaidResources] = useState(true);
+  const [fetchedPracticeResources, setFetchedPracticeResources] = useState([]); // New state for practice resources
+  const [loadingPracticeResources, setLoadingPracticeResources] = useState(true); // New state for practice resources
 
   // Fetch YouTube videos from Firebase on component mount
   useEffect(() => {
-    const fetchYoutubeVideos = async () => { // Renamed function
+    const fetchYoutubeVideos = async () => {
       try {
-        setLoadingYoutubeVideos(true); // Use renamed state
-        // Create a query to get documents from 'youtube-resources' where category is 'Technical'
+        setLoadingYoutubeVideos(true);
         const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Technical'));
         const querySnapshot = await getDocs(q);
         
@@ -65,24 +66,22 @@ export default function CSFundamentalsPage() {
           ...doc.data()
         }));
         
-        setFetchedYoutubeVideos(videosData); // Use renamed state
+        setFetchedYoutubeVideos(videosData);
       } catch (error) {
-        console.error("Error fetching Technical YouTube videos:", error); // Updated log message
-        // Optionally show an error message to the user, e.g., using toast
+        console.error("Error fetching Technical YouTube videos:", error);
       } finally {
-        setLoadingYoutubeVideos(false); // Use renamed state
+        setLoadingYoutubeVideos(false);
       }
     };
 
-    fetchYoutubeVideos(); // Call renamed function
-  }, []); // Empty dependency array means this effect runs only once on mount
+    fetchYoutubeVideos();
+  }, []);
 
   // Fetch Paid Resources from Firebase on component mount
   useEffect(() => {
     const fetchPaidResources = async () => {
       try {
-        setLoadingPaidResources(true); // Use new state
-        // Create a query to get documents from 'paid-resources' where category is 'Technical'
+        setLoadingPaidResources(true);
         const q = query(collection(db, 'paid-resources'), where('category', '==', 'Technical'));
         const querySnapshot = await getDocs(q);
         
@@ -91,22 +90,46 @@ export default function CSFundamentalsPage() {
           ...doc.data()
         }));
         
-        setFetchedPaidResources(resourcesData); // Use new state
+        setFetchedPaidResources(resourcesData);
       } catch (error) {
-        console.error("Error fetching Technical Paid Resources:", error); // Updated log message
-        // Optionally show an error message to the user, e.g., using toast
+        console.error("Error fetching Technical Paid Resources:", error);
       } finally {
-        setLoadingPaidResources(false); // Use new state
+        setLoadingPaidResources(false);
       }
     };
 
-    fetchPaidResources(); // Call new function
+    fetchPaidResources();
+  }, []);
+
+  // Fetch Practice Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPracticeResources = async () => {
+      try {
+        setLoadingPracticeResources(true); // Use new state
+        // Create a query to get documents from 'practice-resources' where category is 'Technical'
+        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Technical'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPracticeResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Technical Practice Resources:", error);
+      } finally {
+        setLoadingPracticeResources(false); // Use new state
+      }
+    };
+
+    fetchPracticeResources();
   }, []); // Empty dependency array means this effect runs only once on mount
 
   // Filter YouTube videos based on selected subcategory
   const filteredVideos = selectedCategory === "All"
-    ? fetchedYoutubeVideos // Use renamed state
-    : fetchedYoutubeVideos.filter((video) => video.subcategory === selectedCategory); // Corrected field name to subcategory
+    ? fetchedYoutubeVideos
+    : fetchedYoutubeVideos.filter((video) => video.subcategory === selectedCategory);
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -176,7 +199,7 @@ export default function CSFundamentalsPage() {
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {loadingYoutubeVideos ? ( // Use renamed state
+        {loadingYoutubeVideos ? (
           <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
         ) : filteredVideos.length === 0 ? (
           <p className="text-center text-gray-400 col-span-full">No {selectedCategory !== "All" ? `${selectedCategory} ` : 'Technical'} videos found.</p>
@@ -189,12 +212,12 @@ export default function CSFundamentalsPage() {
     ),
     paid: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {loadingPaidResources ? ( // Use new state
-          <p className="text-center text-gray-400 col-span-full">Loading paid resources...</p> // Updated loading message
-        ) : fetchedPaidResources.length === 0 ? ( // Use new state
-          <p className="text-center text-gray-400 col-span-full">No Technical paid resources found.</p> // Updated empty message
+        {loadingPaidResources ? (
+          <p className="text-center text-gray-400 col-span-full">Loading paid resources...</p>
+        ) : fetchedPaidResources.length === 0 ? (
+          <p className="text-center text-gray-400 col-span-full">No Technical paid resources found.</p>
         ) : (
-          fetchedPaidResources.map((resource, index) => ( // Use new state
+          fetchedPaidResources.map((resource, index) => (
             <ResourceCard key={resource.id || index} resource={resource} index={index} />
           ))
         )}
@@ -202,9 +225,15 @@ export default function CSFundamentalsPage() {
     ),
     practice: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {practiceResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPracticeResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading practice resources...</p> // Updated loading message
+        ) : fetchedPracticeResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Technical practice resources found.</p> // Updated empty message
+        ) : (
+          fetchedPracticeResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
   };
