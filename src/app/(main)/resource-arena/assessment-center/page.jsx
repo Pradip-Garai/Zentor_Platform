@@ -1,73 +1,30 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
-import {
-  Brain,
-  Code,
-  Users,
-  FileText,
-  PenTool,
-  Video,
-  MessagesSquare,
-  Lightbulb,
-} from "lucide-react";
-import { Command, CommandInput } from "@/components/ui/command";
+import { assessmentCategories } from "@/data/assessment";
+
+import { useRouter } from "next/navigation";
 
 const AssessmentCenterPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const prepCategories = [
-    {
-      title: "General Aptitude",
-      description:
-        "Enhance your problem-solving skills with practice materials for quantitative, logical, and verbal aptitude.",
-      link: "/resource-arena/interview-placement-prep/general-aptitude",
-      icon: Brain,
-      features: [
-        "Quantitative reasoning exercises",
-        "Logical problem-solving techniques",
-        "Verbal ability practice",
-      ],
-    },
-    {
-      title: "Programming Language",
-      description:
-        "Learn and master various programming languages essential for coding interviews and development roles.",
-      link: "/resource-arena/interview-placement-prep/programming-language",
-      icon: Code,
-      features: [
-        "Language syntax and semantics",
-        "Object-Oriented Programming concepts",
-        "Functional programming paradigms",
-      ],
-    },
-    {
-      title: "CS Fundamental",
-      description:
-        "Strengthen your understanding of core computer science concepts like data structures, algorithms, and operating systems.",
-      link: "/resource-arena/interview-placement-prep/cs-fundamental",
-      icon: Lightbulb,
-      features: [
-        "Data structures and algorithms",
-        "Operating systems principles",
-        "Database management systems",
-      ],
-    },
-  ];
+  const assessments = assessmentCategories;
+  console.log("assessmentCategories:", assessmentCategories); // Log the imported data
 
-  const filteredCategories =
+  const filteredAssessments =
     searchQuery === ""
-      ? prepCategories
-      : prepCategories.filter(
-          (category) =>
-            category.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            category.description
-              .toLowerCase()
-              .includes(searchQuery.toLowerCase())
+      ? assessments
+      : assessments.filter((assessment) =>
+          assessment.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
+  console.log("filteredAssessments:", filteredAssessments); // Log the filtered data
+
+  const router = useRouter();
+  const handleAssessmentClick = (assessmentId) => {
+    router.push(`/resource-arena/assessment-center/${assessmentId}`);
+  };
 
   return (
     <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
@@ -85,44 +42,23 @@ const AssessmentCenterPage = () => {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
             Assessment Center
           </h1>
-          <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
-            Prepare for various assessments with our comprehensive resources and
-            practice tests.
-          </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
-          {filteredCategories.map((category, index) => {
-            const Icon = category.icon;
+          {filteredAssessments.map((assessment, index) => {
             return (
               <motion.div
-                key={category.title}
+                key={assessment.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 className="relative"
               >
-                <Link href={category.link}>
+                <button onClick={() => handleAssessmentClick(assessment.id)}>
                   <div className="group relative overflow-hidden h-full rounded-xl transition-all duration-300 cursor-pointer hover:border-card-foreground hover:border-1 border-1 border-transparent bg-gradient-to-b from-gray-700/40 to-gray-600/50 backdrop-blur-sm p-6">
                     <h3 className="text-2xl font-bold text-white mb-4">
-                      {category.title}
+                      {assessment.name}
                     </h3>
-
-                    <ul className="mb-6 space-y-2">
-                      {category.features.map((feature, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-center text-gray-300"
-                        >
-                          <span className="inline-block w-2 h-2 mr-2 mt-0.5 bg-white rounded-full"></span>
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <p className="text-gray-400 text-sm">
-                      {category.description}
-                    </p>
 
                     <div className="mt-4 flex items-center text-sm">
                       <span className="text-white group-hover:text-white transition-colors">
@@ -143,7 +79,7 @@ const AssessmentCenterPage = () => {
                       </svg>
                     </div>
                   </div>
-                </Link>
+                </button>
               </motion.div>
             );
           })}
