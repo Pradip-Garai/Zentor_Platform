@@ -89,7 +89,7 @@ const OperationsDashboardPage = () => {
                   <p className="text-gray-400 text-sm font-light">Total Users</p>
                   <p className="text-3xl font-bold text-white">{counts.users.toLocaleString()}</p>
                 </div>
-                <Link href="/admin/manage-users">
+                <Link href="/suspense-user">
                   <Button className="bg-amber-600 hover:bg-amber-700 text-white shadow-lg shadow-amber-700/20 hover:shadow-amber-700/30 transition-all">
                     <Ban size={18} className="mr-2" /> Manage Users
                   </Button>
