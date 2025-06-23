@@ -12,7 +12,7 @@ function InterviewItemCard({ interview, onDelete }) {
         interview?.mockId +
         "/feedback"
     );
-  };
+  }; 
 
   return (
     <div className="relative rounded-2xl shadow-md p-3 border my-5 hover:shadow-primary/25 hover:border-primary transition-all">
