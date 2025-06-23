@@ -46,7 +46,7 @@ function Feedback({ params }) {
   return (
     <div className="bg-black/80 min-h-screen w-full p-10 mt-8">
       {feedbackList?.length == 0 ? (
-        <h2 className="font-bold text-2xl text-gray-500">
+        <h2 className="font-bold text-2xl flex justify-center text-gray-500">
           No interview record found
         </h2>
       ) : (
