@@ -17,42 +17,21 @@ const tabs = [
 
 const paidResources = [
   {
-    title: "GeeksforGeeks Technical Interview Preparation",
-    description: "Complete technical interview preparation covering all major CS fundamentals with in-depth explanations",
-    url: "https://www.geeksforgeeks.org/courses/technical-interview-preparation",
-    icon: <Code size={20} className="text-green-400" />
-  },
-  {
-    title: "Udemy - Master the Coding Interview: Data Structures + Algorithms",
-    description: "Learn data structures, algorithms, and technical interview strategies from a senior software engineer",
-    url: "https://www.udemy.com/course/master-the-coding-interview-data-structures-algorithms/",
-    icon: <Layers size={20} className="text-purple-400" />
-  },
-  { 
-    title: "Educative.io - Grokking the System Design Interview",
-    description: "Prepare for system design interviews with interactive illustrations and real-world examples",
-    url: "https://www.educative.io/courses/grokking-the-system-design-interview",
-    icon: <Database size={20} className="text-blue-400" />
-  },
-];
-
-const practiceResources = [
-  {
-    title: "InterviewBit - Technical Interview Questions",
-    description: "Practice technical interview questions with explanations and company-specific problem sets",
-    url: "https://www.interviewbit.com/technical-interview-questions/",
+    title: "LeetCode Premium - Coding Interview Questions",
+    description: "Access to exclusive coding problems and company-specific question sets",
+    url: "https://leetcode.com/subscribe/",
     icon: <Terminal size={20} className="text-yellow-400" />
   },
   {
-    title: "System Design Primer (GitHub)",
-    description: "GitHub repository with system design concepts, interview questions, and flashcards",
-    url: "https://github.com/donnemartin/system-design-primer",
+    title: "Educative - Grokking the Coding Interview",
+    description: "In-depth coding interview preparation course with interactive lessons",
+    url: "https://www.educative.io/courses/grokking-the-coding-interview",
     icon: <Network size={20} className="text-red-400" />
   },
   {
-    title: "Great Learning - CS Fundamentals",
-    description: "Free resources covering operating systems, networking, databases, and other CS fundamentals",
-    url: "https://www.greatlearning.in/academy/learn-for-free/courses/cs-fundamentals",
+    title: "Pluralsight - Paths for Software Development",
+    description: "Curated learning paths for software development, including interview prep",
+    url: "https://www.pluralsight.com/paths/software-development",
     icon: <BookOpen size={20} className="text-indigo-400" />
   },
 ];
@@ -67,39 +46,90 @@ const categoryIcons = {
 export default function CSFundamentalsPage() {
   const [activeTab, setActiveTab] = useState("youtube");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [fetchedVideos, setFetchedVideos] = useState([]);
-  const [loadingVideos, setLoadingVideos] = useState(true);
+  const [fetchedYoutubeVideos, setFetchedYoutubeVideos] = useState([]);
+  const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true);
+  const [fetchedPaidResources, setFetchedPaidResources] = useState([]);
+  const [loadingPaidResources, setLoadingPaidResources] = useState(true);
+  const [fetchedPracticeResources, setFetchedPracticeResources] = useState([]); // New state for practice resources
+  const [loadingPracticeResources, setLoadingPracticeResources] = useState(true); // New state for practice resources
 
-  // Fetch videos from Firebase on component mount
+  // Fetch YouTube videos from Firebase on component mount
   useEffect(() => {
-    const fetchVideos = async () => {
+    const fetchYoutubeVideos = async () => {
       try {
-        setLoadingVideos(true);
-        // Create a query to get documents from 'youtube-resources' where category is 'Technical'
+        setLoadingYoutubeVideos(true);
         const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Technical'));
         const querySnapshot = await getDocs(q);
         
         const videosData = querySnapshot.docs.map(doc => ({
-          id: doc.id, // Use Firestore document ID as a fallback or if no 'id' field exists
+          id: doc.id,
           ...doc.data()
         }));
         
-        setFetchedVideos(videosData);
+        setFetchedYoutubeVideos(videosData);
       } catch (error) {
-        console.error("Error fetching Technical videos:", error);
-        // Optionally show an error message to the user, e.g., using toast
+        console.error("Error fetching Technical YouTube videos:", error);
       } finally {
-        setLoadingVideos(false);
+        setLoadingYoutubeVideos(false);
       }
     };
 
-    fetchVideos();
+    fetchYoutubeVideos();
+  }, []);
+
+  // Fetch Paid Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPaidResources = async () => {
+      try {
+        setLoadingPaidResources(true);
+        const q = query(collection(db, 'paid-resources'), where('category', '==', 'Technical'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPaidResources(resourcesData);
+      } catch (error) {
+        console.error("Error fetching Technical Paid Resources:", error);
+      } finally {
+        setLoadingPaidResources(false);
+      }
+    };
+
+    fetchPaidResources();
+  }, []);
+
+  // Fetch Practice Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPracticeResources = async () => {
+      try {
+        setLoadingPracticeResources(true); // Use new state
+        // Create a query to get documents from 'practice-resources' where category is 'Technical'
+        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Technical'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPracticeResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Technical Practice Resources:", error);
+      } finally {
+        setLoadingPracticeResources(false); // Use new state
+      }
+    };
+
+    fetchPracticeResources();
   }, []); // Empty dependency array means this effect runs only once on mount
 
-  // Filter videos based on selected subcategory
+  // Filter YouTube videos based on selected subcategory
   const filteredVideos = selectedCategory === "All"
-    ? fetchedVideos
-    : fetchedVideos.filter((video) => video.subcategory === selectedCategory); // Corrected field name to subcategory
+    ? fetchedYoutubeVideos
+    : fetchedYoutubeVideos.filter((video) => video.subcategory === selectedCategory);
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -149,7 +179,9 @@ export default function CSFundamentalsPage() {
       className="bg-gradient-to-b from-gray-800/80 to-gray-900/90 border border-gray-800 rounded-xl p-6 hover:border-blue-500/30 transition-all duration-300"
     >
       <div className="mb-4">
-        {resource.icon}
+        {/* Assuming resource data from Firebase includes an 'icon' field or similar */}
+        {/* If not, you might need a mapping based on category or title */}
+        {resource.icon ? resource.icon : <BookOpen size={20} className="text-gray-400" />} {/* Placeholder icon */}
       </div>
       <h3 className="text-xl font-semibold text-white mb-2">{resource.title}</h3>
       <p className="text-gray-400 mb-4">{resource.description}</p>
@@ -167,7 +199,7 @@ export default function CSFundamentalsPage() {
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {loadingVideos ? (
+        {loadingYoutubeVideos ? (
           <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
         ) : filteredVideos.length === 0 ? (
           <p className="text-center text-gray-400 col-span-full">No {selectedCategory !== "All" ? `${selectedCategory} ` : 'Technical'} videos found.</p>
@@ -180,16 +212,28 @@ export default function CSFundamentalsPage() {
     ),
     paid: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {paidResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPaidResources ? (
+          <p className="text-center text-gray-400 col-span-full">Loading paid resources...</p>
+        ) : fetchedPaidResources.length === 0 ? (
+          <p className="text-center text-gray-400 col-span-full">No Technical paid resources found.</p>
+        ) : (
+          fetchedPaidResources.map((resource, index) => (
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
     practice: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {practiceResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPracticeResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading practice resources...</p> // Updated loading message
+        ) : fetchedPracticeResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Technical practice resources found.</p> // Updated empty message
+        ) : (
+          fetchedPracticeResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
   };

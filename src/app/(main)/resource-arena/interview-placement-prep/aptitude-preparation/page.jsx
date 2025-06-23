@@ -15,134 +15,97 @@ const tabs = [
   { id: 'practice', label: 'Practice Resources', icon: <Monitor size={16} className="mr-2" /> }
 ]
 
-const paidResources = [
-  {
-  title: "TalentSprint Digi‑PRP Aptitude Training",
-  url: "https://www.talentsprint.com/Digi-PRP.dpl",
-  description: "4‑week structured live & self‑learning program with 25k+ questions, 200+ full tests, AI‑powered assessments and personalized feedback for placement readiness."  
-},
-{
-  title: "Udemy – Quantitative Aptitude Courses",
-  url: "https://www.udemy.com/topic/aptitude/",
-  description: "Wide range of paid courses on quantitative aptitude and reasoning, with lifetime access, video lectures and certificates."
-},
-{
-  title: "Career Launcher – Aptitude Preparation",
-  url: "https://www.careerlauncher.com/",
-  description: "Premium courses for aptitude & reasoning, live classes and test series for CAT, SSC, MBA entrance and placements."
-},
-{
-  title: "Byju’s Exam Prep – Aptitude & Reasoning",
-  url: "https://byjusexamprep.com/",
-  description: "Subscription‑based platform offering structured aptitude learning paths, mock tests, live doubt‑solving sessions for competitive & placement prep."
-},
-{
-  title: "Oliveboard – Aptitude Test Series & Courses",
-  url: "https://www.oliveboard.in/courses/",
-  description: "Paid mock tests and online courses with analytics, live classes and study materials for banking, SSC, placements and govt exams."
-}
-
-]
-
-const practiceResources = [
-  {
-    title: "IndiaBix - Free Practice Tests",
-    url: "https://www.indiabix.com/",
-    description: "Large collection of free aptitude questions with explanations, categorized by topics and difficulty."
-  },
-  {
-    title: "Practice Aptitude Tests",
-    url: "https://www.practiceaptitudetests.com/",
-    description: "Professional aptitude tests simulating the actual test environment with timed sessions and analytics."
-  },
-  {
-    title: "Study Rankers - Aptitude Questions",
-    url: "https://www.studyrankers.com/p/aptitude-questions-and-answers.html",
-    description: "Well-organized aptitude questions with detailed step-by-step solutions and explanations."
-  },
-  {
-  title: "GeeksforGeeks - Aptitude Questions",
-  url: "https://www.geeksforgeeks.org/quantitative-aptitude/",
-  description: "Comprehensive aptitude questions with explanations covering quantitative, logical, and verbal reasoning."
-  },
-  {
-  title: "Freshersworld - Aptitude Questions",
-  url: "https://www.freshersworld.com/online-test/aptitude-test-questions-and-answers",
-  description: "Topic-wise aptitude tests for freshers with solutions aimed at campus placement preparation."
-  },
-  {
-  title: "Testbook - Quantitative Aptitude",
-  url: "https://testbook.com/aptitude",
-  description: "Free quizzes, topic-wise tests, and study materials for aptitude and competitive exam prep."
- },
- {
-  title: "Meritnotes - Aptitude Questions",
-  url: "https://www.meritnotes.com/aptitude/aptitude-questions/1-104/",
-  description: "Hundreds of categorized aptitude questions with detailed explanations for each answer."
- },
- {
-  title: "Career Ride - Aptitude Practice",
-  url: "https://www.careerride.com/aptitude-questions.aspx",
-  description: "Practice aptitude questions with answers and explanations categorized by various topics."
- },
- {
-  title: "Sanfoundry - Aptitude Questions and Answers",
-  url: "https://www.sanfoundry.com/quantitative-aptitude-questions-answers/",
-  description: "1000+ aptitude questions on different topics with detailed explanations for competitive exams."
- },
- {
-  title: "Lofoya - Aptitude Test Questions",
-  url: "https://www.lofoya.com/quantitative-aptitude/",
-  description: "Free aptitude mock tests with real-time ranking, timer-based questions, and solutions."
- },
- {
-  title: "Examveda - Aptitude MCQs",
-  url: "https://www.examveda.com/quantitative-aptitude/practice-mcq-question-on-arithmetic-ability/",
-  description: "Topic-wise multiple choice aptitude questions for SSC, Bank, and other exams with solutions."
- },
- {
-  title: "TCYonline - Aptitude Tests",
-  url: "https://www.tcyonline.com/tests/aptitude",
-  description: "Timed aptitude tests with performance analytics and benchmarking features for free."
- }
-]
-
 export default function AptitudePage() {
   const [activeTab, setActiveTab] = useState('youtube');
-  const [fetchedVideos, setFetchedVideos] = useState([]);
-  const [loadingVideos, setLoadingVideos] = useState(true);
-  const [selectedSubCategory, setSelectedSubCategory] = useState('All'); // New state for subcategory
+  const [fetchedYoutubeVideos, setFetchedYoutubeVideos] = useState([]); // Renamed for clarity
+  const [loadingYoutubeVideos, setLoadingYoutubeVideos] = useState(true); // Renamed for clarity
+  const [fetchedPaidResources, setFetchedPaidResources] = useState([]); // New state for paid resources
+  const [loadingPaidResources, setLoadingPaidResources] = useState(true); // New state for paid resources
+  const [fetchedPracticeResources, setFetchedPracticeResources] = useState([]); // New state for practice resources
+  const [loadingPracticeResources, setLoadingPracticeResources] = useState(true); // New state for practice resources
+  const [selectedSubCategory, setSelectedSubCategory] = useState('All');
 
-  // Fetch videos from Firebase on component mount
+  // Fetch YouTube videos from Firebase on component mount
   useEffect(() => {
-    const fetchVideos = async () => {
+    const fetchYoutubeVideos = async () => { // Renamed function
       try {
-        setLoadingVideos(true);
+        setLoadingYoutubeVideos(true); // Use renamed state
         // Create a query to get documents from 'youtube-resources' where category is 'Aptitude'
         const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Aptitude'));
         const querySnapshot = await getDocs(q);
         
         const videosData = querySnapshot.docs.map(doc => ({
-          id: doc.id, // Use Firestore document ID as a fallback or if no 'id' field exists
+          id: doc.id,
           ...doc.data()
         }));
         
-        setFetchedVideos(videosData);
+        setFetchedYoutubeVideos(videosData); // Use renamed state
       } catch (error) {
-        console.error("Error fetching videos:", error);
+        console.error("Error fetching YouTube videos:", error); // Updated log message
         // Optionally show an error message to the user, e.g., using toast
       } finally {
-        setLoadingVideos(false);
+        setLoadingYoutubeVideos(false); // Use renamed state
       }
     };
 
-    fetchVideos();
+    fetchYoutubeVideos(); // Call renamed function
+  }, []);
+
+  // Fetch Paid Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPaidResources = async () => {
+      try {
+        setLoadingPaidResources(true); // Use new state
+        // Create a query to get documents from 'paid-resources' where category is 'Aptitude'
+        const q = query(collection(db, 'paid-resources'), where('category', '==', 'Aptitude'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPaidResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Paid Resources:", error); // Updated log message
+        // Optionally show an error message to the user, e.g., using toast
+      } finally {
+        setLoadingPaidResources(false); // Use new state
+      }
+    };
+
+    fetchPaidResources(); // Call new function
   }, []); // Empty dependency array means this effect runs only once on mount
 
-  // Filter videos based on selected subcategory
-  const filteredVideos = selectedSubCategory === 'All'
-    ? fetchedVideos
-    : fetchedVideos.filter(video => video.subcategory === selectedSubCategory); // Assuming subcategory field name is 'subcategory'
+  // Fetch Practice Resources from Firebase on component mount
+  useEffect(() => {
+    const fetchPracticeResources = async () => {
+      try {
+        setLoadingPracticeResources(true); // Use new state
+        // Create a query to get documents from 'practice-resources' where category is 'Aptitude'
+        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Aptitude'));
+        const querySnapshot = await getDocs(q);
+        
+        const resourcesData = querySnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        
+        setFetchedPracticeResources(resourcesData); // Use new state
+      } catch (error) {
+        console.error("Error fetching Practice Resources:", error); // Updated log message
+      } finally {
+        setLoadingPracticeResources(false); // Use new state
+      }
+    };
+
+    fetchPracticeResources(); // Call new function
+  }, []); // Empty dependency array means this effect runs only once on mount
+
+  // Filter YouTube videos based on selected subcategory
+  const filteredYoutubeVideos = selectedSubCategory === 'All'
+    ? fetchedYoutubeVideos // Use renamed state
+    : fetchedYoutubeVideos.filter(video => video.subcategory === selectedSubCategory);
 
   const VideoCard = ({ video, index }) => (
     <motion.div 
@@ -202,17 +165,17 @@ export default function AptitudePage() {
         Access Resource <ExternalLink size={16} className="ml-1" />
       </a>
     </motion.div>
-  )
+  );
 
   const content = {
     youtube: (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-[1200px] mx-auto">
-        {loadingVideos ? (
+        {loadingYoutubeVideos ? ( // Use renamed state
           <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
-        ) : filteredVideos.length === 0 ? (
+        ) : filteredYoutubeVideos.length === 0 ? ( // Use renamed state
           <p className="text-center text-gray-400 col-span-full">No {selectedSubCategory !== 'All' ? `${selectedSubCategory} ` : 'Aptitude'} videos found.</p>
         ) : (
-          filteredVideos.map((video, index) => (
+          filteredYoutubeVideos.map((video, index) => ( // Use renamed state
             <VideoCard key={video.id || index} video={video} index={index} />
           ))
         )}
@@ -220,19 +183,31 @@ export default function AptitudePage() {
     ),
     paid: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {paidResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPaidResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading paid resources...</p> // Updated loading message
+        ) : fetchedPaidResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Aptitude paid resources found.</p> // Updated empty message
+        ) : (
+          fetchedPaidResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
     ),
     practice: (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-        {practiceResources.map((resource, index) => (
-          <ResourceCard key={index} resource={resource} index={index} />
-        ))}
+        {loadingPracticeResources ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">Loading practice resources...</p> // Updated loading message
+        ) : fetchedPracticeResources.length === 0 ? ( // Use new state
+          <p className="text-center text-gray-400 col-span-full">No Aptitude practice resources found.</p> // Updated empty message
+        ) : (
+          fetchedPracticeResources.map((resource, index) => ( // Use new state
+            <ResourceCard key={resource.id || index} resource={resource} index={index} />
+          ))
+        )}
       </div>
-    )
-  }
+    ),
+  };
 
   return (
     <div className="relative -mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
