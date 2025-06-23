@@ -46,6 +46,7 @@ function StartInterview({ params }) {
         <QuestionSection
           mockInterviewQuestion={mockInterviewQuestion}
           activeQuestionIndex={activeQuestionIndex}
+          setActiveQuestionIndex={setActiveQuestionIndex}
         />
         {/* video / audio recording */}
         <RecordAnswerSection
