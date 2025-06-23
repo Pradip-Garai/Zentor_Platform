@@ -24,7 +24,7 @@ function AddNewInterview() {
   const [jobPosition, setJobPosition] = useState("");
   const [jobDescription, setJobDescription] = useState("");
   const [jobExperience, setJobExperience] = useState("");
-  const [numQuestions, setNumQuestions] = useState();
+  const [numQuestions, setNumQuestions] = useState(""); // No default
   const [loading, setLoading] = useState(false);
   const [jsonResponse, setJsonResponse] = useState([]);
   const router = useRouter();
@@ -126,6 +126,7 @@ function AddNewInterview() {
                         min="1"
                         value={numQuestions}
                         onChange={(e) => setNumQuestions(e.target.value)}
+                        required
                       />
                     </div>
                   </div>

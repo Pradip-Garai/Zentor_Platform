@@ -1,7 +1,11 @@
 import { Lightbulb, Volume2Icon } from "lucide-react";
 import React, { useEffect } from "react";
 
-function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
+function QuestionSection({
+  mockInterviewQuestion,
+  activeQuestionIndex,
+  setActiveQuestionIndex,
+}) {
   useEffect(() => {
     console.log(mockInterviewQuestion);
   }, [mockInterviewQuestion]); // Only log when questions change
@@ -23,10 +27,14 @@ function QuestionSection({ mockInterviewQuestion, activeQuestionIndex }) {
             mockInterviewQuestion.map((question, index) => (
               <h2
                 key={index}
-                className={`p-2 bg-blue-300 rounded-full text-center sm:text-xs md:text-sm lg:text-lg cursor-pointer ${
+                tabIndex={-1}
+                className={`p-2 bg-blue-300 rounded-full text-center sm:text-xs md:text-sm lg:text-lg cursor-pointer select-none ${
                   activeQuestionIndex == index &&
-                  "bg-primary text-white shadow-gray-600 shadow-md"
+                  "bg-blue-900 text-white shadow-blue-950 shadow-md"
                 }`}
+                onClick={() =>
+                  setActiveQuestionIndex && setActiveQuestionIndex(index)
+                }
               >
                 {`Question #${index + 1}`}
               </h2>
