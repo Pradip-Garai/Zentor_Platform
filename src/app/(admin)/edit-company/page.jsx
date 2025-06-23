@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { Search } from 'lucide-react';
 
 export default function EditCompanyPage() {
   const [companies, setCompanies] = useState([]);
@@ -17,10 +18,21 @@ export default function EditCompanyPage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filteredCompanies, setFilteredCompanies] = useState([]);
 
   useEffect(() => {
     fetchCompanies();
   }, []);
+
+  useEffect(() => {
+    // Filter companies based on search query
+    const filtered = companies.filter(company => {
+      const searchRegex = new RegExp(searchQuery, 'i'); // 'i' for case-insensitive search
+      return searchRegex.test(company.name);
+    });
+    setFilteredCompanies(filtered);
+  }, [searchQuery, companies]);
 
   const fetchCompanies = async () => {
     setLoading(true);
@@ -31,6 +43,7 @@ export default function EditCompanyPage() {
         ...doc.data()
       }));
       setCompanies(companiesList);
+      setFilteredCompanies(companiesList); // Initialize filtered companies with all companies
     } catch (error) {
       console.error("Error fetching companies:", error);
       toast.error("Failed to fetch companies.");
@@ -144,6 +157,18 @@ export default function EditCompanyPage() {
           <p className="text-gray-400 font-light">Manage all company information</p>
         </div>
 
+        {/* Search Input */}
+        <div className="mb-6 flex items-center space-x-2">
+          <Search className="h-5 w-5 text-gray-500" />
+          <Input
+            type="text"
+            placeholder="Search companies..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="bg-gray-900 text-white border-gray-700 focus:ring-amber-500 focus:border-amber-500"
+          />
+        </div>
+
         {/* Main Content */}
         <div className="bg-gray-900/80 backdrop-blur-sm rounded-xl border border-gray-800 shadow-2xl shadow-gray-900/50 overflow-hidden">
           {loading ? (
@@ -153,7 +178,7 @@ export default function EditCompanyPage() {
                 <p className="text-gray-400">Loading companies...</p>
               </div>
             </div>
-          ) : companies.length === 0 ? (
+          ) : filteredCompanies.length === 0 ? (
             <div className="p-8 text-center text-gray-400">
               No companies found in database
             </div>
@@ -168,7 +193,7 @@ export default function EditCompanyPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-800">
-                  {companies.map(company => (
+                  {filteredCompanies.map(company => (
                     <tr key={company.id} className="hover:bg-gray-800/50 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-200">{company.id}</td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{company.name}</td>
