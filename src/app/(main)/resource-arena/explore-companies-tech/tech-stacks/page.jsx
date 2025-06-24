@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Brain, Code2, ShieldCheck, Coffee, Network, Binary, Trophy, Languages, Cloud, GitBranch, Smartphone, LineChart, Boxes, GanttChartSquare } from "lucide-react";
 import { useState, useEffect } from "react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
+import { Input } from '@/components/ui/input';
 
 const domainData = [
 	{
@@ -159,7 +159,7 @@ export default function DomainPage() {
 				animate={{ opacity: 1 }}
 				transition={{ duration: 0.5 }}
 			>
-				<div className="max-w-7xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+				<div className="max-w-7xl mt-9 mx-auto px-4 py-12 sm:px-6 lg:px-8">
 					<motion.div
 						className="text-center mb-16"
 						initial={{ opacity: 0, y: 20 }}
@@ -168,44 +168,46 @@ export default function DomainPage() {
 					>
 						<div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] bg-blue-500/30 rounded-full blur-3xl opacity-20"></div>
 						<div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] bg-purple-500/30 rounded-full blur-3xl opacity-20 rotate-45"></div>
-						<h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+						<h1 className="text-3xl scale-110 md:text-5xl font-bold text-white mb-2">
 							Choose Your Domain
 						</h1>
-						<p className="text-gray-400 text-lg max-w-2xl mx-auto mb-8">
+						<p className="text-gray-400 text-md md:text-lg max-w-2xl mx-auto mb-8">
 							Select your preferred technology stack and start your learning journey
 						</p>
 
 						<div className="max-w-2xl mx-auto mb-8">
-							<Command className="rounded-lg border shadow-md bg-black/50 backdrop-blur-sm">
-								<CommandInput
+							<div className="rounded-lg shadow-md bg-black/50 backdrop-blur-sm p-2">
+								<Input
 									placeholder="Search domains..."
 									value={query}
-									onValueChange={setQuery}
+									onChange={e => setQuery(e.target.value)}
+									className="bg-transparent border-none text-white placeholder:text-neutral-400 focus-visible:ring-0 focus-visible:border-white"
 								/>
 								{query.length > 0 && (
-									<CommandList>
-										<CommandEmpty>No results found.</CommandEmpty>
-										<CommandGroup>
-											{filteredDomains.map((domain) => {
+									<div className="bg-zinc-900/95 border border-zinc-800 rounded-lg mt-2 shadow-lg max-h-60 overflow-y-auto">
+										{filteredDomains.length === 0 ? (
+											<div className="p-4 text-gray-400 text-center">No results found.</div>
+										) : (
+											filteredDomains.map((domain) => {
 												const Icon = domain.icon;
 												return (
-													<CommandItem
+													<div
 														key={domain.title}
-														value={domain.title}
-														onSelect={() => {
+														className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-zinc-800/80 transition"
+														onClick={() => {
 															setQuery("");
 															window.location.href = domain.link;
 														}}
 													>
-														<Icon className={`mr-2 h-4 w-4 ${domain.gradient.split(' ')[1]}`} />
-														<span>{domain.title}</span>
-													</CommandItem>
+														<Icon className="h-5 w-5 text-white" />
+														<span className="text-white">{domain.title}</span>
+													</div>
 												);
-											})}
-										</CommandGroup>
-									</CommandList>
+											})
+										)}
+									</div>
 								)}
-							</Command>
+							</div>
 						</div>
 					</motion.div>
 
@@ -225,24 +227,16 @@ export default function DomainPage() {
 									transition={{ delay: index * 0.1 }}
 									className="relative"
 								>
-									<Link href={domain.link}>
-										<Card className="group relative overflow-hidden h-full hover:shadow-lg transition-all duration-300 cursor-pointer border-background hover:border-card-foreground bg-card/50 backdrop-blur-sm">
-											<div
-												className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300 bg-gray-400`}
-											/>
-											<CardHeader>
-												<div className="relative z-10">
-													<div className="mb-4 p-2 w-12 h-12 rounded-lg flex items-center justify-center">
-														<Icon className={`w-6 h-6 group-hover:text-white transition-colors ${domain.gradient.split(' ')[1]}`} />
-													</div>
-													<CardTitle className="text-xl mb-2 group-hover:text-white/90 transition-colors">
-														{domain.title}
-													</CardTitle>
-													<CardDescription className="text-sm group-hover:text-gray-300 transition-colors">
-														{domain.description}
-													</CardDescription>
+									<Link href={domain.link} className="block h-full">
+										<Card className="group relative items-center justify-center h-60 border border-zinc-800 rounded-2xl shadow-md hover:border-white hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden bg-gradient-to-b from-gray-700/40 to-gray-600/50 backdrop-blur-sm"
+										>
+											<div className="flex flex-col items-center justify-center py- px-6 gap-">
+												<div className="flex items-center justify-center w-16 h-16 text-white text-3xl  mb-2">
+													<Icon className="w-8 h-8" />
 												</div>
-											</CardHeader>
+												<h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1 text-center group-hover:text-primary transition-colors">{domain.title}</h2>
+												<p className="text-gray-100 dark:text-gray-300 text-sm text-center mb-2">{domain.description}</p>
+											</div>
 										</Card>
 									</Link>
 								</motion.div>
