@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Brain, Code2, ShieldCheck, Coffee, Network, Binary, Trophy, Languages, Cloud, GitBranch, Smartphone, LineChart, Boxes, GanttChartSquare } from "lucide-react";
+import { Brain, Code2, ShieldCheck, Coffee, Network, Binary, Trophy, Languages, Cloud, GitBranch, Smartphone, LineChart, Boxes, GanttChartSquare, Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { Input } from '@/components/ui/input';
@@ -18,60 +18,12 @@ const domainData = [
 		link: "tech-stacks/aiml",
 	},
 	{
-		title: "MERN Stack",
-		description:
-			"Master MongoDB, Express.js, React.js, and Node.js for full-stack web development",
-		icon: Code2,
-		gradient: "from-blue-600 to-cyan-600",
-		link: "tech-stacks/mern",
-	},
-	{
 		title: "Cyber Security",
 		description:
 			"Learn network security, cryptography, ethical hacking, and security frameworks",
 		icon: ShieldCheck,
 		gradient: "from-red-600 to-pink-600",
 		link: "tech-stacks/cybersecurity",
-	},
-	{
-		title: "Java Spring Boot",
-		description:
-			"Build enterprise applications with Java Spring Boot framework and microservices",
-		icon: Coffee,
-		gradient: "from-green-600 to-emerald-600",
-		link: "tech-stacks/java",
-	},
-	{
-		title: "System Design",
-		description:
-			"Design scalable systems, microservices architecture, and distributed systems",
-		icon: Network,
-		gradient: "from-orange-600 to-yellow-600",
-		link: "tech-stacks/system-design",
-	},
-	{
-		title: "DSA",
-		description:
-			"Master Data Structures, Algorithms, and Problem-Solving techniques",
-		icon: Binary,
-		gradient: "from-violet-600 to-purple-600",
-		link: "tech-stacks/dsa",
-	},
-	{
-		title: "Competitive Programming",
-		description:
-			"Excel in coding competitions, algorithmic problems, and optimization",
-		icon: Trophy,
-		gradient: "from-pink-600 to-rose-600",
-		link: "tech-stacks/competitive",
-	},
-	{
-		title: "Programming Languages",
-		description:
-			"Learn Python, Java, C++, JavaScript, and other popular languages",
-		icon: Languages,
-		gradient: "from-teal-600 to-cyan-600",
-		link: "tech-stacks/programming",
 	},
 	{
 		title: "Cloud Computing",
@@ -114,13 +66,69 @@ const domainData = [
 		link: "tech-stacks/blockchain",
 	},
 	{
-		title: "Project Management",
+		title: "System Design",
 		description:
-			"Learn Agile, Scrum, project planning, and team management methodologies",
-		icon: GanttChartSquare,
-		gradient: "from-cyan-600 to-teal-600",
-		link: "tech-stacks/project-management",
+			"Design scalable systems, microservices architecture, and distributed systems",
+		icon: Network,
+		gradient: "from-orange-600 to-yellow-600",
+		link: "tech-stacks/system-design",
 	},
+	{
+		title: "AR/VR",
+		description:
+			"Learn about augmented reality, virtual reality, and immersive technology",
+		icon: Network,
+		gradient: "from-purple-500 to-pink-500",
+		link: "tech-stacks/ar-vr",
+	},
+	{
+		title: "Robotics",
+		description:
+			"Dive into robotics, automation, sensors, and control systems",
+		icon: Binary,
+		gradient: "from-orange-500 to-red-500",
+		link: "tech-stacks/robotics",
+	},
+	{
+		title: "Quantum Computing",
+		description:
+			"Understand quantum algorithms, qubits, and the future of computation",
+		icon: Cloud,
+		gradient: "from-indigo-500 to-purple-700",
+		link: "tech-stacks/quantum-computing",
+	},
+	{
+		title: "Game Development",
+		description:
+			"Explore game engines, 2D/3D graphics, and interactive game programming",
+		icon: Trophy,
+		gradient: "from-green-500 to-blue-500",
+		link: "tech-stacks/game-development",
+	},
+	{
+		title: "UI/UX Design",
+		description:
+			"Learn user interface and user experience design, wireframing, prototyping, and usability testing",
+		icon: Sparkles,
+		gradient: "from-pink-500 to-yellow-500",
+		link: "tech-stacks/ui-ux-design",
+	},
+	{
+		title: "Java Spring Boot",
+		description:
+			"Build enterprise applications with Java Spring Boot framework and microservices",
+		icon: Coffee,
+		gradient: "from-green-600 to-emerald-600",
+		link: "tech-stacks/java",
+	},
+	{
+		title: "MERN Stack",
+		description:
+			"Master MongoDB, Express.js, React.js, and Node.js for full-stack web development",
+		icon: Code2,
+		gradient: "from-blue-600 to-cyan-600",
+		link: "tech-stacks/mern",
+	}
 ];
 
 export default function DomainPage() {

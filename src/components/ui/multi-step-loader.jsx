@@ -46,12 +46,15 @@ const LoaderCore = ({
         const distance = Math.abs(index - value);
         const opacity = Math.max(1 - distance * 0.2, 0); // Minimum opacity is 0, keep it 0.2 if you're sane.
 
-        return (          <motion.div
+        return (
+          <motion.div
             key={`loader-step-${index}`}
             className={cn("text-left flex gap-3 mb-4")}
-            initial={{ opacity: 0, y: -(value * 40) }}
-            animate={{ opacity: opacity, y: -(value * 40) }}
-            transition={{ duration: 0.5 }}><div className="flex-shrink-0">
+            initial={{ opacity: 0 }}
+            animate={{ opacity: opacity }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="flex-shrink-0">
               {index > value && (
                 <CheckIcon className="text-white h-5 w-5" />
               )}
@@ -61,10 +64,12 @@ const LoaderCore = ({
                     "text-lime-500 opacity-100")} />
               )}
             </div>
-            <span              className={cn(
+            <span
+              className={cn(
                 "text-white text-sm sm:text-base break-words leading-tight",
                 value === index && "text-lime-500 opacity-100 font-medium"
-              )}>
+              )}
+            >
               {loadingState.text}
             </span>
           </motion.div>
@@ -162,7 +167,7 @@ export const MultiStepLoader = ({
             </div>
           </div>
           
-          <div className="bg-gradient-to-t inset-x-0 z-20 bottom-0 bg-transparent h-full absolute [mask-image:radial-gradient(900px_at_center,transparent_30%,black)]" />
+          <div className="bg-gradient-to-t inset-x-0 z-20 bottom-0 bg-transparent justify-center items-center h-full absolute [mask-image:radial-gradient(900px_at_center,transparent_30%,black)]" />
         </motion.div>
       )}
     </AnimatePresence>
