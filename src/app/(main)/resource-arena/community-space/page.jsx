@@ -1,87 +1,74 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-
-const mockPosts = [
-	{
-		id: 1,
-		user: "Jane Doe",
-		content: "How do I prepare for coding interviews? Any tips?",
-		tags: ["interview", "coding"],
-		replies: [
-			{ id: 1, user: "John Smith", content: "Practice DSA daily!" },
-			{ id: 2, user: "You", content: "Mock interviews help a lot." },
-		],
-	},
-	{
-		id: 2,
-		user: "John Smith",
-		content: "Share your favorite resources for learning React!",
-		tags: ["react", "resources"],
-		replies: [
-			{ id: 1, user: "Jane Doe", content: "The official docs are great!" },
-		],
-	},
-];
+import { db } from "@/lib/firebase";
+import { collection, addDoc, getDocs, updateDoc, doc, arrayUnion, Timestamp, orderBy, query } from "firebase/firestore";
+import { useAuth } from "@/context/AuthContext";
 
 const categoryOptions = [
 	"general",
-	"react",
-	"nextjs",
-	"interview",
-	"coding",
-	"resources",
+	"frontend",
+	"backend",
+	"ai-ml",
+	"blockchain",
+	"data-structures-algorithms",
+	"career-interview",
+	"project-help",
+	"resources-links",
+	"motivation-stories",
 	"other",
 ];
 
 const CommunitySpacePage = () => {
+	const { user } = useAuth();
 	const [question, setQuestion] = useState("");
-	const [posts, setPosts] = useState(mockPosts);
+	const [posts, setPosts] = useState([]); // Start with no posts
 	const [tab, setTab] = useState("all");
 	const [replyingTo, setReplyingTo] = useState(null); // post id
 	const [replyText, setReplyText] = useState("");
 	const [category, setCategory] = useState("general");
 	const [customCategory, setCustomCategory] = useState("");
 
-	const handleAsk = () => {
+	// Fetch posts from Firestore on mount
+	useEffect(() => {
+		const fetchPosts = async () => {
+			const q = query(collection(db, "communityPosts"), orderBy("createdAt", "desc"));
+			const querySnapshot = await getDocs(q);
+			const postsData = querySnapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+			setPosts(postsData);
+		};
+		fetchPosts();
+	}, []);
+
+	const handleAsk = async () => {
 		const finalCategory = category === "other" && customCategory.trim() ? customCategory.trim() : category;
-		if (question.trim()) {
-			setPosts([
-				{
-					id: Date.now(),
-					user: "You",
-					content: question,
-					tags: [finalCategory],
-					replies: [],
-				},
-				...posts,
-			]);
+		if (question.trim() && user) {
+			const newPost = {
+				user: user.displayName || user.email || "Anonymous",
+				content: question,
+				tags: [finalCategory],
+				replies: [],
+				createdAt: Timestamp.now(),
+			};
+			const docRef = await addDoc(collection(db, "communityPosts"), newPost);
+			setPosts(prev => [{ id: docRef.id, ...newPost }, ...prev]);
 			setQuestion("");
 			setCategory("general");
 			setCustomCategory("");
 		}
 	};
 
-	const handleReply = (postId) => {
-		if (!replyText.trim()) return;
-		setPosts((prevPosts) =>
-			prevPosts.map((post) =>
-				post.id === postId
-					? {
-						...post,
-						replies: [
-							...(post.replies || []),
-							{ id: Date.now(), user: "You", content: replyText },
-						],
-					}
-					: post
-			)
-		);
+	const handleReply = async (postId) => {
+		if (!replyText.trim() || !user) return;
+		const reply = { id: Date.now(), user: user.displayName || user.email || "Anonymous", content: replyText };
+		const postDoc = doc(db, "communityPosts", postId);
+		await updateDoc(postDoc, { replies: arrayUnion(reply) });
+		setPosts(prevPosts => prevPosts.map(post => post.id === postId ? { ...post, replies: [...(post.replies || []), reply] } : post));
 		setReplyingTo(null);
 		setReplyText("");
 	};
@@ -164,7 +151,19 @@ const CommunitySpacePage = () => {
 							style={{ minWidth: 140 }}
 						>
 							{categoryOptions.map(opt => (
-								<option key={opt} value={opt}>{opt.charAt(0).toUpperCase() + opt.slice(1)}</option>
+								<option key={opt} value={opt}>{
+									opt === "general" ? "General" :
+									opt === "frontend" ? "Frontend" :
+									opt === "backend" ? "Backend" :
+									opt === "ai-ml" ? "AI / ML" :
+									opt === "blockchain" ? "Blockchain" :
+									opt === "data-structures-algorithms" ? "Data Structures & Algorithms" :
+									opt === "career-interview" ? "Career & Interview" :
+									opt === "project-help" ? "Project Help" :
+									opt === "resources-links" ? "Resources & Links" :
+									opt === "motivation-stories" ? "Motivation & Stories" :
+									opt === "other" ? "Other" : opt
+								}</option>
 							))}
 						</select>
 						{category === "other" && (
@@ -173,8 +172,9 @@ const CommunitySpacePage = () => {
 								value={customCategory}
 								onChange={e => setCustomCategory(e.target.value)}
 								placeholder="Enter custom category"
-								className="rounded-md border px-3 py-2 text-base bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary flex-1"
-								style={{ minWidth: 180 }}
+								maxLength={30}
+								className="rounded-md border px-3 py-2 text-base bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary"
+								style={{ minWidth: 120, maxWidth: 220 }}
 							/>
 						)}
 						<Textarea
@@ -203,13 +203,13 @@ const CommunitySpacePage = () => {
 					</TabsContent>
 					<TabsContent value="mine">
 						<div className="space-y-4">
-							{posts.filter((p) => p.user === "You").length === 0 && (
+							{posts.filter((p) => (user && (p.user === user.displayName || p.user === user.email))).length === 0 && (
 								<div className="text-center text-zinc-400">
 									You haven't posted yet.
 								</div>
 							)}
 							{posts
-								.filter((p) => p.user === "You")
+								.filter((p) => user && (p.user === user.displayName || p.user === user.email))
 								.map(renderPost)}
 						</div>
 					</TabsContent>
