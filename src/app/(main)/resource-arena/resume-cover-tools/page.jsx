@@ -1,45 +1,48 @@
 "use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { DotBackground } from '@/components/ui/DotBackground';
-import { FileText, ArrowLeft, FileCheck, BookOpen } from 'lucide-react';
+import React from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { DotBackground } from "@/components/ui/DotBackground";
+import { FileText, ArrowLeft, FileCheck, BookOpen } from "lucide-react";
 
 const tools = [
   {
     title: "Cover Letter Generator",
-    description: "Generate tailored cover letters for different job applications and companies",
+    description:
+      "Generate tailored cover letters for different job applications and companies",
     link: "/resource-arena/resume-cover-tools/cover-letter-generator",
     features: [
       "Company-specific templates",
       "Role-based customization",
       "Professional formatting options",
-      "Multiple export formats"
-    ]
+      "Multiple export formats",
+    ],
   },
   {
     title: "Resume Builder",
-    description: "Build a professional resume with our easy-to-use tools and templates",
+    description:
+      "Build a professional resume with our easy-to-use tools and templates",
     link: "/resource-arena/resume-cover-tools/resume-builder",
     features: [
       "Industry-specific templates",
       "Skills and experience optimization",
       "Export to multiple formats",
-      "Real-time preview"
-    ]
+      "Real-time preview",
+    ],
   },
   {
     title: "ATS Resume Checker",
-    description: "Check your resume against Applicant Tracking Systems to ensure it gets through filters",
-    link: "/resource-arena/resume-cover-tools/ats-checker",
+    description:
+      "Check your resume against Applicant Tracking Systems to ensure it gets through filters",
+    link: "/resource-arena/resume-cover-tools/ats-resume-checker",
     features: [
       "Keyword optimization",
       "Format compatibility checking",
       "Improvement suggestions",
-      "Score analytics"
-    ]
-  }
+      "Score analytics",
+    ],
+  },
 ];
 
 const ResumeCoverToolsPage = () => {
@@ -48,7 +51,7 @@ const ResumeCoverToolsPage = () => {
       <DotBackground className="absolute inset-0" />
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
-      
+
       <div className="container max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">
         <motion.div
           className="text-center mb-12"
@@ -60,10 +63,11 @@ const ResumeCoverToolsPage = () => {
             Resume & Cover Letter Tools
           </h1>
           <p className="md:text-lg text-md text-gray-400 max-w-2xl mx-auto mb-8">
-            Professional tools to create, optimize, and track your job application materials
+            Professional tools to create, optimize, and track your job
+            application materials
           </p>
         </motion.div>
-        
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {tools.map((tool, index) => (
             <motion.div
@@ -72,13 +76,13 @@ const ResumeCoverToolsPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               className="relative"
-            >                
+            >
               <Link href={tool.link}>
                 <div className="group relative overflow-hidden h-full rounded-xl transition-all duration-300 cursor-pointer hover:border-card-foreground hover:border-1 border-1 border-transparent bg-gradient-to-b from-gray-700/40 to-gray-600/50 backdrop-blur-sm p-6">
                   <h3 className="text-2xl font-bold text-white mb-4">
                     {tool.title}
                   </h3>
-                  
+
                   <ul className="mb-6 space-y-2">
                     {tool.features.map((feature, idx) => (
                       <li key={idx} className="flex items-center text-gray-300">
@@ -87,13 +91,13 @@ const ResumeCoverToolsPage = () => {
                       </li>
                     ))}
                   </ul>
-                  
-                  <p className="text-gray-400 text-sm">
-                    {tool.description}
-                  </p>
-                  
+
+                  <p className="text-gray-400 text-sm">{tool.description}</p>
+
                   <div className="mt-4 flex items-center text-sm">
-                    <span className="text-white group-hover:text-white transition-colors">Get Started</span>
+                    <span className="text-white group-hover:text-white transition-colors">
+                      Get Started
+                    </span>
                     <svg
                       className="ml-2 w-4 h-4 mt-1 text-white group-hover:text-white transition-colors"
                       fill="none"
