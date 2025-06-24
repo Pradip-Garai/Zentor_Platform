@@ -4,14 +4,11 @@ import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { assessmentCategories } from "@/data/assessment";
-
 import { useRouter } from "next/navigation";
 
 const AssessmentCenterPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
-
   const assessments = assessmentCategories;
-  console.log("assessmentCategories:", assessmentCategories); // Log the imported data
 
   const filteredAssessments =
     searchQuery === ""
@@ -19,7 +16,6 @@ const AssessmentCenterPage = () => {
       : assessments.filter((assessment) =>
           assessment.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
-  console.log("filteredAssessments:", filteredAssessments); // Log the filtered data
 
   const router = useRouter();
   const handleAssessmentClick = (assessmentId) => {
@@ -42,47 +38,68 @@ const AssessmentCenterPage = () => {
           <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
             Assessment Center
           </h1>
+          <p className="text-gray-400 max-w-2xl mx-auto">
+            Test your knowledge and track your progress with our comprehensive
+            assessment tools
+          </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
-          {filteredAssessments.map((assessment, index) => {
-            return (
-              <motion.div
-                key={assessment.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="relative"
-              >
-                <button onClick={() => handleAssessmentClick(assessment.id)}>
-                  <div className="group relative overflow-hidden h-full rounded-xl transition-all duration-300 cursor-pointer hover:border-card-foreground hover:border-1 border-1 border-transparent bg-gradient-to-b from-gray-700/40 to-gray-600/50 backdrop-blur-sm p-6">
-                    <h3 className="text-2xl font-bold text-white mb-4">
-                      {assessment.name}
-                    </h3>
-
-                    <div className="mt-4 flex items-center text-sm">
-                      <span className="text-white group-hover:text-white transition-colors">
-                        Explore
-                      </span>
-                      <svg
-                        className={`ml-2 w-4 h-4 mt-1 text-white group-hover:text-white transition-colors`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="2"
-                          d="M17 8l4 4m0 0l-4 4m4-4H3"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                </button>
-              </motion.div>
-            );
-          })}
+          {filteredAssessments.map((assessment, index) => (
+            <motion.div
+              key={assessment.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+              onClick={() => handleAssessmentClick(assessment.id)}
+              className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-neutral-800/80 to-neutral-900/80 p-6 cursor-pointer border border-neutral-600/50 hover:border-neutral-400/50 transition-all duration-300"
+            >
+              <div className="relative z-10">
+                <div className="mb-4">
+                  <span className="inline-block p-3 rounded-2xl bg-gradient-to-br from-neutral-700 to-neutral-800 text-white">
+                    {/* Icon would go here */}
+                    <svg
+                      className="w-6 h-6"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <h3 className="text-xl font-semibold text-white mb-2">
+                  {assessment.name}
+                </h3>
+                <p className="text-sm text-gray-400 mb-4">
+                  Test your knowledge in {assessment.name.toLowerCase()} with
+                  our comprehensive assessments
+                </p>
+                <div className="flex items-center text-sm text-white">
+                  <span>Start Assessment</span>
+                  <svg
+                    className="ml-2 w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M17 8l4 4m0 0l-4 4m4-4H3"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </div>

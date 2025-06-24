@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import CircularProgress from "@/components/ui/CircularProgress";
 
 const ScorePage = () => {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const score = parseInt(searchParams.get("score"), 10);
   const totalQuestions = parseInt(searchParams.get("totalQuestions"), 10);
 
@@ -27,13 +28,13 @@ const ScorePage = () => {
   }, [score, totalQuestions]);
 
   return (
-    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center py-16">
+    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/80 flex flex-col items-center py-16">
       {/* Background elements */}
       <div className="absolute inset-0 bg-dot-pattern opacity-10"></div>
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
 
-      <div className="container max-w-4xl mx-auto px-4 md:px-8 py-12 relative z-10 text-center text-white bg-gray-900/60 rounded-xl shadow-lg">
+      <div className="container max-w-4xl mx-auto px-4 md:px-8 py-12 relative z-10 text-center text-white bg-card rounded-xl shadow-lg">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -82,22 +83,17 @@ const ScorePage = () => {
                   Keep practicing! You'll get there.
                 </p>
               )}
+
+              <button
+                className="mt-6 px-8 py-3 bg-primary text-black font-bold rounded-lg shadow-lg hover:scale-105 hover:bg-primary/90 transition-all hover:cursor-pointer duration-200"
+                onClick={() => router.push("/resource-arena/assessment-center")}
+              >
+                Back to Assessment Center
+              </button>
             </motion.div>
           ) : (
             <p className="text-2xl text-red-500">Score not available.</p>
           )}
-
-          {/* Add a button to go back to assessment center or home if needed */}
-          {/* Example: */}
-          {/* <motion.button
-            className="mt-10 px-8 py-3 bg-blue-600 text-white font-bold rounded-md hover:bg-blue-700 transition-colors"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-            onClick={() => router.push('/resource-arena/assessment-center')}
-          >
-            Back to Assessment Center
-          </motion.button> */}
         </motion.div>
       </div>
     </div>
