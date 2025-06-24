@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,7 @@ import { DotBackground } from "@/components/ui/DotBackground"
 import { RoadmapNode } from "@/components/ui/roadmap-node"
 import { FadeInContent, ProgressLine } from "@/components/ui/animation-elements"
 import { MultiStepLoader } from "@/components/ui/multi-step-loader"
+import { LoadingScreen } from '@/components/ui/loading-screen';
 
 const ResourceIcon = ({ type }) => {
   const iconClass = "h-5 w-5";
@@ -54,7 +55,15 @@ const Page = () => {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
+  const [pageLoading, setPageLoading] = useState(true);
+
+  // Show loading screen on initial mount
+  useEffect(() => {
+    // Simulate backend fetch or wait for first backend call
+    const timer = setTimeout(() => setPageLoading(false), 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
   // Loading states for multi-step loader
   const loadingStates = [
     {
@@ -135,6 +144,10 @@ const Page = () => {
     }
   };
 
+  if (pageLoading) {
+    return <LoadingScreen message="Loading Pathfinder..." />;
+  }
+
   return (
    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/90 flex flex-col items-center">
          <DotBackground className="absolute inset-0" />
@@ -179,7 +192,8 @@ const Page = () => {
                     disabled={loading}
                   />
                 </div>
-              </div>              <Button
+              </div>              
+              <Button
                 type="submit"
                 size="lg"
                 className="w-full h-12 text-lg transition-all hover:scale-[1.02] hover:shadow-lg shadow-sm bg-gradient-to-r from-primary to-primary/80"

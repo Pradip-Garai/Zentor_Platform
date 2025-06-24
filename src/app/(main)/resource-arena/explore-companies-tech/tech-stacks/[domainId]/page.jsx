@@ -278,8 +278,7 @@ export default function DomainPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                     >
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] bg-blue-500/30 rounded-full blur-3xl opacity-20"></div>
-                        <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[200px] bg-purple-500/30 rounded-full blur-3xl opacity-20 rotate-45"></div>
+
 
                         <motion.h1
                             className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white via-gray-200 to-gray-400 mb-3 uppercase relative"

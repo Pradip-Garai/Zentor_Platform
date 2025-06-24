@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/firebase";
 import { collection, addDoc, getDocs, updateDoc, doc, arrayUnion, Timestamp, orderBy, query } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 const categoryOptions = [
 	"general",
@@ -33,14 +34,17 @@ const CommunitySpacePage = () => {
 	const [replyText, setReplyText] = useState("");
 	const [category, setCategory] = useState("general");
 	const [customCategory, setCustomCategory] = useState("");
+	const [loading, setLoading] = useState(true);
 
 	// Fetch posts from Firestore on mount
 	useEffect(() => {
 		const fetchPosts = async () => {
+			setLoading(true);
 			const q = query(collection(db, "communityPosts"), orderBy("createdAt", "desc"));
 			const querySnapshot = await getDocs(q);
 			const postsData = querySnapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
 			setPosts(postsData);
+			setLoading(false);
 		};
 		fetchPosts();
 	}, []);
@@ -130,6 +134,10 @@ const CommunitySpacePage = () => {
 			</div>
 		</div>
 	);
+
+	if (loading) {
+		return <LoadingScreen message="Loading community posts..." />;
+	}
 
 	return (
 		<div className="relative mt-8 bg-black/70 min-h-screen flex flex-col items-center justify-start py-10 px-2 md:px-0">
