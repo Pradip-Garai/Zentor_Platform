@@ -3,6 +3,7 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { assessmentCategories } from "../../../data/assessment";
+import { slugify } from "../../../lib/slugify";
 
 // Initialize the Gemini API
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -28,8 +29,8 @@ export async function POST(request) {
               if (subcategory.id === subcategoryId) {
                 if (Array.isArray(subcategory.syllabus)) {
                   // Find the specific syllabus topic if syllabus is an array
-                  syllabusTopic = subcategory.syllabus.find((topic) =>
-                    topic.toLowerCase().includes(syllabusTopicId.toLowerCase())
+                  syllabusTopic = subcategory.syllabus.find(
+                    (topic) => slugify(topic) === syllabusTopicId
                   );
                 } else {
                   // If syllabus is a string, use the entire syllabus

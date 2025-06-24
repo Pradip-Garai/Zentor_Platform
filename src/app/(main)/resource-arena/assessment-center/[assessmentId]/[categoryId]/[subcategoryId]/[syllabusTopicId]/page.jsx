@@ -4,6 +4,8 @@ import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { assessmentCategories } from "../../../../../../../../data/assessment";
 import { motion } from "framer-motion";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+import { slugify } from "@/lib/slugify";
 
 const QuizPage = () => {
   const params = useParams();
@@ -31,11 +33,7 @@ const QuizPage = () => {
       (item) => item.id === subcategoryId
     );
     const topic = subcategory?.syllabus.find(
-      (item) =>
-        item
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "") === syllabusTopicId
+      (item) => slugify(item) === syllabusTopicId
     );
 
     if (topic) {
@@ -158,11 +156,7 @@ const QuizPage = () => {
   };
 
   if (loading) {
-    return (
-      <div className="mt-30 text-3xl text-white bg-black/80 min-h-screen flex justify-center items-center">
-        Loading quiz...
-      </div>
-    );
+    return <LoadingScreen message="Generating your quiz..." />;
   }
 
   if (error) {
