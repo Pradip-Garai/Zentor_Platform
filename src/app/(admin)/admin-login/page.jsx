@@ -14,7 +14,7 @@ const ADMIN_EMAIL = "zentor2026@gmail.com"; // Fixed the typo (was .comm)
 function AdminLoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""); 
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
