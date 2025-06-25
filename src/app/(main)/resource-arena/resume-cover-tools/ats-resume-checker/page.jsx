@@ -111,9 +111,9 @@ export default function ATSResumeChecker() {
   };
 
   return (
-    <div className="w-full min-h-screen flex justify-center items-start bg-gradient-to-br from-black via-gray-900 to-purple-950 py-12 px-2">
-      <div className="w-full my-10 max-w-4xl bg-black/60 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-800 p-8 md:p-14 transition-all duration-300 hover:shadow-[0_8px_40px_8px_rgba(80,0,255,0.15)] hover:border-purple-500/60">
-        <h1 className="text-5xl font-extrabold mb-6 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text text-center drop-shadow-lg">
+    <div className="w-full min-h-screen flex justify-center items-start bg-black/70 py-12 px-2">
+      <div className="w-full my-10 max-w-4xl bg-black/60 backdrop-blur-xl rounded-2xl shadow-2xl border border-gray-800 p-8 md:p-14 transition-all ">
+        <h1 className="text-5xl font-extrabold mb-6 text-transparent bg-clip-text text-center ">
           ATS Resume Evaluation
         </h1>
         <p className="mb-10 text-gray-300 text-lg text-center">
