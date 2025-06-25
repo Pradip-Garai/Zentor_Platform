@@ -137,7 +137,7 @@ export default function ATSResumeChecker() {
           <div className="hidden md:block absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-purple-700/30 via-gray-700/30 to-blue-700/30 z-0" />
           <div className="flex flex-col h-full min-h-[150px] justify-start z-10">
             <label className="block mt-8 md:mt-0 font-semibold text-white text-lg">
-              Upload Resume (PDF or DOCX):
+              Upload Resume (PDF or DOCX,):
             </label>
             <div
               className={`flex flex-col items-center justify-center gap-3 mt-1 border-2 border-dashed rounded-xl transition-all duration-200 bg-gray-900/60 px-4 py-6 cursor-pointer ${
@@ -160,7 +160,9 @@ export default function ATSResumeChecker() {
                   handleFileChange({ target: { files: e.dataTransfer.files } });
                 }
               }}
-              onClick={() => fileInputRef.current && fileInputRef.current.click()}
+              onClick={() =>
+                fileInputRef.current && fileInputRef.current.click()
+              }
             >
               <label className="relative cursor-pointer inline-block w-full text-center">
                 <input
