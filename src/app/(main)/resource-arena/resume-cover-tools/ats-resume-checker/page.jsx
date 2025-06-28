@@ -131,8 +131,8 @@ export default function ATSResumeChecker() {
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste the job description here..."
-            />
-          </div>
+            /> 
+          </div> 
           {/* Divider for desktop */}
           <div className="hidden md:block absolute left-1/2 top-0 h-full w-px bg-gradient-to-b from-purple-700/30 via-gray-700/30 to-blue-700/30 z-0" />
           <div className="flex flex-col h-full min-h-[150px] justify-start z-10">
