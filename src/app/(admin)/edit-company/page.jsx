@@ -10,8 +10,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { Search } from 'lucide-react';
+import AdminProtectedRoute from '@/components/admin-protected-route';
 
-export default function EditCompanyPage() {
+function EditCompanyPage() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingCompany, setEditingCompany] = useState(null);
@@ -360,3 +361,13 @@ export default function EditCompanyPage() {
     </div>
   );
 }
+
+const ProtectedEditCompanyPage = () => {
+  return (
+    <AdminProtectedRoute>
+      <EditCompanyPage />
+    </AdminProtectedRoute>
+  );
+};
+
+export default ProtectedEditCompanyPage;

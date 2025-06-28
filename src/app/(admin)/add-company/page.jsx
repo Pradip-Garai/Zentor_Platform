@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { collection, setDoc, doc } from "firebase/firestore";
 import { db } from "@/lib/firebase"; 
+import AdminProtectedRoute from '@/components/admin-protected-route';
 
 const CLOUDINARY_UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "pradip_garai";
 const CLOUDINARY_CLOUD_NAME = "dnppjlmjl";  // Hardcode for now since it's public anyway
@@ -27,7 +28,7 @@ const initialState = {
   portal: "",
 };
 
-export default function AddCompanyPage() {
+function AddCompanyPage() {
   const [form, setForm] = useState(initialState);
   const [logoPreview, setLogoPreview] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -200,3 +201,13 @@ export default function AddCompanyPage() {
     </div>
   );
 }
+
+const ProtectedAddCompanyPage = () => {
+  return (
+    <AdminProtectedRoute>
+      <AddCompanyPage />
+    </AdminProtectedRoute>
+  );
+};
+
+export default ProtectedAddCompanyPage;

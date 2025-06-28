@@ -7,8 +7,9 @@ import { db } from '@/lib/firebase';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { User, Building2, Video, BookMarked, Monitor, Ban, Loader2 } from 'lucide-react';
+import AdminProtectedRoute from '@/components/admin-protected-route';
 
-const OperationsDashboardPage = () => {
+const OperationsDashboard = () => {
   const [counts, setCounts] = useState({
     users: 0,
     companies: 0,
@@ -222,4 +223,12 @@ const OperationsDashboardPage = () => {
   );
 };
 
-export default OperationsDashboardPage;
+const ProtectedOperationsDashboard = () => {
+  return (
+    <AdminProtectedRoute>
+      <OperationsDashboard />
+    </AdminProtectedRoute>
+  );
+};
+
+export default ProtectedOperationsDashboard;
