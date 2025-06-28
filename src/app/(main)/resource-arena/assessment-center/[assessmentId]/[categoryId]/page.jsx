@@ -32,7 +32,7 @@ const AssessmentSubcategoriesPage = () => {
   };
 
   return (
-    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center py-16">
+    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/80 flex flex-col items-center py-16">
       {/* Background elements */}
       <div className="absolute inset-0 bg-dot-pattern opacity-10"></div>
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>

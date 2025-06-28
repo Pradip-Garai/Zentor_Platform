@@ -3,6 +3,8 @@ const {
   HarmCategory,
   HarmBlockThreshold,
 } = require("@google/generative-ai");
+import { NextResponse } from "next/server";
+import { geminiApiKeyManager } from "@/lib/utils";
 
 // Update Gemini API key to use NEXT_PUBLIC_ prefix for client-side access
 const apiKey =
@@ -48,3 +50,66 @@ export const chatSession = model.startChat({
   generationConfig,
   safetySettings,
 });
+
+export async function POST(request) {
+  try {
+    const { topic } = await request.json();
+    if (!topic) {
+      return NextResponse.json({ error: "Missing topic" }, { status: 400 });
+    }
+    const apiKeys = geminiApiKeyManager.getAllKeys();
+    if (apiKeys.length === 0) {
+      return NextResponse.json(
+        { error: "No Gemini API keys configured" },
+        { status: 500 }
+      );
+    }
+    let lastError = null;
+    for (let attempt = 0; attempt < apiKeys.length; attempt++) {
+      const currentKey = geminiApiKeyManager.getNextKey();
+      try {
+        const genAI = new GoogleGenerativeAI(currentKey);
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        const prompt = `Generate 10 technical interview questions and answers for the topic: ${topic}. Return ONLY a JSON array of objects with 'question' and 'answer' fields. Do not include any other text.`;
+        const result = await model.generateContent(prompt);
+        const response = result.response;
+        const text = response.text();
+        let formattedText = text.trim();
+        if (!formattedText.startsWith("[")) {
+          const jsonMatch = formattedText.match(/\[.*\]/s);
+          if (jsonMatch) {
+            formattedText = jsonMatch[0];
+          } else {
+            throw new Error("Could not find valid JSON array in response");
+          }
+        }
+        let questions;
+        try {
+          questions = JSON.parse(formattedText);
+        } catch (parseError) {
+          throw new Error(`Invalid JSON received: ${parseError.message}`);
+        }
+        if (!Array.isArray(questions)) {
+          throw new Error("Response is not a JSON array");
+        }
+        return NextResponse.json({ questions });
+      } catch (error) {
+        geminiApiKeyManager.markKeyAsFailed(currentKey);
+        lastError = error;
+      }
+    }
+    return NextResponse.json(
+      {
+        error:
+          "Failed to generate interview questions after trying all API keys",
+        details: lastError?.message,
+      },
+      { status: 500 }
+    );
+  } catch (error) {
+    return NextResponse.json(
+      { error: "Failed to generate interview questions", details: error.message },
+      { status: 500 }
+    );
+  }
+}

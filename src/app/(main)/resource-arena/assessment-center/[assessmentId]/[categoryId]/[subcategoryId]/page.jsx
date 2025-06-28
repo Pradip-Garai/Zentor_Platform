@@ -40,7 +40,7 @@ const SyllabusPage = () => {
   };
 
   return (
-    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center py-16">
+    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/80 flex flex-col items-center py-16">
       {/* Background elements */}
       <div className="absolute inset-0 bg-dot-pattern opacity-10"></div>
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
@@ -53,7 +53,7 @@ const SyllabusPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+          <h1 className="text-4xl md:text-5xl h-22 sm:h-15 font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
             {subcategory.name} Syllabus
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">

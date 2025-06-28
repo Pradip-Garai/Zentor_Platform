@@ -19,6 +19,8 @@ const QuizPage = () => {
   const [timeLeft, setTimeLeft] = useState(1200); // 20 minutes in seconds
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [userAnswers, setUserAnswers] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [quizStarted, setQuizStarted] = useState(false); // Add quizStarted state
   const timerRef = useRef(null);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ const QuizPage = () => {
   }, [assessmentId, categoryId, subcategoryId, syllabusTopicId]);
 
   useEffect(() => {
-    if (!loading && questions.length > 0 && !quizSubmitted) {
+    if (!loading && questions.length > 0 && quizStarted && !quizSubmitted) {
       timerRef.current = setInterval(() => {
         setTimeLeft((prevTime) => {
           if (prevTime <= 1) {
@@ -61,7 +63,7 @@ const QuizPage = () => {
     }
 
     return () => clearInterval(timerRef.current);
-  }, [loading, questions, quizSubmitted]);
+  }, [loading, questions, quizStarted, quizSubmitted]);
 
   const fetchQuestions = async (
     assessmentId,
@@ -121,7 +123,7 @@ const QuizPage = () => {
   };
 
   const handleSubmitQuiz = async () => {
-    setQuizSubmitted(true);
+    setSubmitting(true); // Only set submitting to true
     clearInterval(timerRef.current);
 
     try {
@@ -140,12 +142,22 @@ const QuizPage = () => {
       const scoreData = await scoreResponse.json();
       console.log("Quiz Score:", scoreData.score);
 
+      // Save quiz details for score breakdown
+      localStorage.setItem(
+        "zentor-quiz-details",
+        JSON.stringify({
+          questions: questions.map((q) => ({ ...q })),
+          userAnswers,
+        })
+      );
+
       // Navigate to the score page with score and total questions as query params
       router.push(
         `/resource-arena/assessment-center/score?score=${scoreData.score}&totalQuestions=${scoreData.totalQuestions}`
       );
     } catch (err) {
       setError(err.message);
+      setSubmitting(false); // Only set submitting to false if error
     }
   };
 
@@ -157,6 +169,10 @@ const QuizPage = () => {
 
   if (loading) {
     return <LoadingScreen message="Generating your quiz..." />;
+  }
+
+  if (submitting) {
+    return <LoadingScreen message="Submitting your quiz..." />;
   }
 
   if (error) {
@@ -175,8 +191,45 @@ const QuizPage = () => {
     );
   }
 
+  if (!quizStarted) {
+    return (
+      <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/80 flex flex-col items-center py-16">
+        {/* Background elements */}
+        <div className="absolute inset-0 bg-dot-pattern opacity-10"></div>
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
+        <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
+        <div className="container max-w-7xl mx-auto px-4 md:px-8 relative z-10">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <h1 className="text-4xl md:text-5xl h-23 sm:h-15 font-bold mb-4 bg-gradient-to-r capitalize from-white to-gray-400 text-transparent bg-clip-text">
+              {syllabusTopic} Quiz
+            </h1>
+            <div className="text-xl font-semibold text-white mb-8">
+              You have 20 minutes to complete this quiz.
+              <br />
+              Click below to start.
+            </div>
+            <motion.button
+              className="px-8 py-3 bg-primary text-black font-bold rounded-md hover:bg-primary/70 transition-colors"
+              onClick={() => setQuizStarted(true)}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              Start Quiz
+            </motion.button>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center py-16">
+    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/80 flex flex-col items-center py-16">
       {/* Background elements */}
       <div className="absolute inset-0 bg-dot-pattern opacity-10"></div>
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
@@ -189,7 +242,7 @@ const QuizPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+          <h1 className="text-4xl md:text-5xl h-23 sm:h-15 font-bold mb-4 bg-gradient-to-r from-white capitalize to-gray-400 text-transparent bg-clip-text">
             {syllabusTopic} Quiz
           </h1>
           <div className="text-2xl font-bold text-white mb-8">
@@ -206,7 +259,7 @@ const QuizPage = () => {
               transition={{ delay: index * 0.05 }}
               className="bg-gray-800/50 rounded-xl p-6"
             >
-              <p className="text-lg font-semibold text-white mb-4">
+              <p className="text-lg -ml-2 font-semibold text-white mb-4">
                 {index + 1}. {question.text}
               </p>
               <div className="space-y-3">
@@ -215,7 +268,7 @@ const QuizPage = () => {
                     key={optionIndex}
                     className={`w-full text-left p-3 rounded-md transition-colors ${
                       userAnswers[question.id] === option
-                        ? "bg-blue-600 text-white"
+                        ? "bg-blue-400/60 text-white"
                         : "bg-gray-700/50 text-gray-300 hover:bg-gray-600/50"
                     }`}
                     onClick={() => handleAnswerSelect(question.id, option)}
@@ -230,15 +283,17 @@ const QuizPage = () => {
         </div>
 
         {!quizSubmitted && (
-          <motion.button
-            className="mt-8 px-8 py-3 bg-green-600 text-white font-bold rounded-md hover:bg-green-700 transition-colors"
-            onClick={handleSubmitQuiz}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: questions.length * 0.05 + 0.2 }}
-          >
-            Submit Quiz
-          </motion.button>
+          <div className="flex justify-center mt-8">
+            <motion.button
+              className="px-8 py-3 bg-primary text-black font-bold rounded-md hover:bg-primary/70 transition-colors"
+              onClick={handleSubmitQuiz}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: questions.length * 0.05 + 0.2 }}
+            >
+              Submit Quiz
+            </motion.button>
+          </div>
         )}
       </div>
     </div>

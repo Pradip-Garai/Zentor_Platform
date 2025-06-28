@@ -23,7 +23,7 @@ const AssessmentCenterPage = () => {
   };
 
   return (
-    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
+    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/80 flex flex-col items-center">
       <DotBackground className="absolute inset-0" />
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
@@ -44,7 +44,7 @@ const AssessmentCenterPage = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-7xl mx-auto">
           {filteredAssessments.map((assessment, index) => (
             <motion.div
               key={assessment.id}
@@ -52,11 +52,11 @@ const AssessmentCenterPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               onClick={() => handleAssessmentClick(assessment.id)}
-              className="group relative overflow-hidden rounded-2xl bg-gradient-to-b from-neutral-800/80 to-neutral-900/80 p-6 cursor-pointer border border-neutral-600/50 hover:border-neutral-400/50 transition-all duration-300"
+              className="group relative overflow-hidden h-full rounded-xl transition-all duration-300 cursor-pointer hover:border-card-foreground hover:border-1 border-1 border-transparent bg-gradient-to-b from-gray-700/40 to-gray-600/50 backdrop-blur-sm p-6"
             >
               <div className="relative z-10">
                 <div className="mb-4">
-                  <span className="inline-block p-3 rounded-2xl bg-gradient-to-br from-neutral-700 to-neutral-800 text-white">
+                  <span className="inline-block p-3 rounded-2xl bg-white/10 text-white">
                     {/* Icon would go here */}
                     <svg
                       className="w-6 h-6"
@@ -73,17 +73,21 @@ const AssessmentCenterPage = () => {
                     </svg>
                   </span>
                 </div>
-                <h3 className="text-xl font-semibold text-white mb-2">
+                <h3 className="text-2xl font-bold text-white mb-4">
                   {assessment.name}
                 </h3>
-                <p className="text-sm text-gray-400 mb-4">
-                  Test your knowledge in {assessment.name.toLowerCase()} with
-                  our comprehensive assessments
-                </p>
-                <div className="flex items-center text-sm text-white">
-                  <span>Start Assessment</span>
+                <ul className="mb-6 space-y-2">
+                  <li className="flex items-center text-gray-300">
+            
+                    Test your knowledge in {assessment.name.toLowerCase()} with our comprehensive assessments
+                  </li>
+                </ul>
+                <div className="mt-4 flex items-center text-sm">
+                  <span className="text-white group-hover:text-white transition-colors">
+                    Start Assessment
+                  </span>
                   <svg
-                    className="ml-2 w-4 h-4"
+                    className="ml-2 w-4 h-4 mt-1 text-white group-hover:text-white transition-colors"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -97,7 +101,6 @@ const AssessmentCenterPage = () => {
                   </svg>
                 </div>
               </div>
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             </motion.div>
           ))}
         </div>

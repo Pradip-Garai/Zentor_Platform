@@ -4,9 +4,7 @@ import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { assessmentCategories } from "../../../data/assessment";
 import { slugify } from "../../../lib/slugify";
-
-// Initialize the Gemini API
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+import { geminiApiKeyManager } from "@/lib/utils";
 
 export async function POST(request) {
   try {
@@ -52,11 +50,21 @@ export async function POST(request) {
       );
     }
 
-    // Get the generative model
-    const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-    // Generate prompt for the AI
-    const prompt = `
+    // Gemini API key rotation logic
+    const apiKeys = geminiApiKeyManager.getAllKeys();
+    if (apiKeys.length === 0) {
+      return NextResponse.json(
+        { error: "No Gemini API keys configured" },
+        { status: 500 }
+      );
+    }
+    let lastError = null;
+    for (let attempt = 0; attempt < apiKeys.length; attempt++) {
+      const currentKey = geminiApiKeyManager.getNextKey();
+      try {
+        const genAI = new GoogleGenerativeAI(currentKey);
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+        const prompt = `
       Generate 20 multiple-choice questions about "${syllabusTopic}" from the broader topic of 
       "${syllabusContent.name}" in computer science/aptitude testing. Follow these guidelines:
       
@@ -73,25 +81,33 @@ export async function POST(request) {
       
       Focus specifically on: ${syllabusTopic}
     `;
-
-    // Generate content
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const text = response.text();
-
-    // Parse the generated questions
-    const generatedQuestions = parseGeneratedQuestions(text);
-
-    return NextResponse.json({
-      questions: generatedQuestions,
-      meta: {
-        assessmentId,
-        categoryId,
-        subcategoryId,
-        syllabusTopicId,
-        syllabusTopic,
+        const result = await model.generateContent(prompt);
+        const response = await result.response;
+        const text = response.text();
+        const generatedQuestions = parseGeneratedQuestions(text);
+        return NextResponse.json({
+          questions: generatedQuestions,
+          meta: {
+            assessmentId,
+            categoryId,
+            subcategoryId,
+            syllabusTopicId,
+            syllabusTopic,
+          },
+        });
+      } catch (error) {
+        geminiApiKeyManager.markKeyAsFailed(currentKey);
+        lastError = error;
+      }
+    }
+    // If we get here, all API keys failed
+    return NextResponse.json(
+      {
+        error: "Failed to generate quiz after trying all API keys",
+        details: lastError?.message,
       },
-    });
+      { status: 500 }
+    );
   } catch (error) {
     console.error("Error generating quiz:", error);
     return NextResponse.json(
