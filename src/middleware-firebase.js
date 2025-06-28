@@ -9,7 +9,16 @@ const protectedRoutes = [
 // Admin routes that require authentication (but NOT admin-login)
 const adminProtectedRoutes = [
   '/admin-dashboard',
-  '/admin-test',
+  '/operations-dashboard',
+  '/add-company',
+  '/edit-company',
+  '/add-resources',
+  '/edit-resource',
+  '/add-paid-resources',
+  '/edit-paid-resources',
+  '/add-practice-resources',
+  '/edit-practice-resources',
+  '/suspense-user'
 ];
 
 // Routes that should be excluded from protection
@@ -20,7 +29,7 @@ const publicRoutes = [
   '/auth/reset-password',
 ];
 
-const ADMIN_EMAIL = "zentor2026@gmail.com";
+const ADMIN_EMAIL = "zentor2k26@gmail.com";
 
 async function verifyToken(token) {
   try {

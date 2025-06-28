@@ -7,8 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
-const ADMIN_EMAIL = "zentor2026@gmail.com"; // Fixed the typo (was .comm)
+const ADMIN_EMAIL = "zentor2k26@gmail.com"; // Fixed the typo (was .comm)
 
 // Create a separate component to use searchParams
 function AdminLoginForm() {
@@ -33,8 +35,24 @@ function AdminLoginForm() {
     }
     
     try {
-      await login(email, password);
-      const callbackUrl = searchParams.get('callbackUrl') || '/admin-dashboard';
+      const userCredential = await login(email, password);
+      const user = userCredential.user;
+
+      // Verify admin status from Firestore
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (!userSnap.exists() || !userSnap.data().isAdmin) {
+        // If user document doesn't exist or isAdmin is not true
+        setError("Access denied. Your account is not authorized as admin.");
+        // Optionally log out the user from Firebase Auth if they shouldn't be logged in at all
+        // await logout(); // Assuming logout is available from useAuth
+        setLoading(false);
+        return;
+      }
+
+      // If admin verification successful, proceed to dashboard
+      const callbackUrl = searchParams.get('callbackUrl') || '/operations-dashboard';
       router.push(callbackUrl);
     } catch (err) {
       console.error("Admin login error:", err);
