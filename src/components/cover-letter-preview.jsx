@@ -9,7 +9,7 @@ function simpleMarkdownToHTML(markdown) {
   if (!markdown) return "";
   
   // Clean up any potential issues with the markdown
-  let cleanMarkdown = markdown.trim();
+  let cleanMarkdown = markdown.trim(); 
   
   // Handle common markdown patterns
   let html = cleanMarkdown
