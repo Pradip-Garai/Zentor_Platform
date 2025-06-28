@@ -3,19 +3,31 @@
 import { NextResponse } from "next/server";
 
 export async function POST(request) {
-  const { userAnswers } = await request.json();
+  const { userAnswers, questions } = await request.json();
 
-  // TODO: Implement logic to compare userAnswers with correct answers
-  // You will need to have access to the correct answers for the questions.
-  // This might involve fetching the correct answers based on the quiz parameters
-  // or having them stored alongside the generated questions.
-
-  // Placeholder for scoring logic
   let score = 0;
-  const totalQuestions = Object.keys(userAnswers).length;
+  let attempted = 0;
+  let correct = 0;
+  let incorrect = 0;
 
-  // Dummy scoring: Award 1 point for each answer provided (replace with actual checking)
-  score = totalQuestions > 0 ? Math.floor(totalQuestions / 2) : 0; // Example: 50% score
+  questions.forEach((q) => {
+    const userAns = userAnswers[q.id];
+    if (userAns !== undefined && userAns !== null && userAns !== "") {
+      attempted++;
+      if (String(userAns) === String(q.correctAnswer)) {
+        correct++;
+        score++;
+      } else {
+        incorrect++;
+      }
+    }
+  });
 
-  return NextResponse.json({ score: score, totalQuestions: totalQuestions });
+  return NextResponse.json({
+    score,
+    attempted,
+    correct,
+    incorrect,
+    totalQuestions: questions.length,
+  });
 }
