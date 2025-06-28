@@ -222,7 +222,7 @@ export default function ATSResumeChecker() {
             </div>
           )}
           {analysisText && (
-            <div className="mt-6 bg-zinc-100/90 dark:bg-zinc-900/90 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xl">
+            <div className="mt-6 bg-zinc-100/90 dark:bg-zinc-900/90 p-3 md:p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xl">
               <h2 className="text-2xl font-bold mb-6 text-primary text-center">
                 Resume Analysis
               </h2>
