@@ -1,6 +1,6 @@
 import { Loader2Icon, MoreVertical, Notebook } from 'lucide-react'
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useRouter } from 'next/navigation'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,53 +20,45 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import GlobalApi from './../../../service/GlobalApi'
+import GlobalApi from '../service/GlobalApi'
 import { toast } from 'sonner'
 
 function ResumeCardItem({resume,refreshData}) {
-
-  const navigation=useNavigate();
+  const router = useRouter();
   const [openAlert,setOpenAlert]=useState(false);
   const [loading,setLoading]=useState(false);
   // const onMenuClick=(url)=>{
   //   navigation(url)
   // }
 
-  const onDelete=()=>{
+  const onDelete = () => {
     setLoading(true);
-    GlobalApi.DeleteResumeById(resume._id).then(resp=>{
-      console.log(resp);
-      toast('Resume Deleted!');
-      refreshData()
-      setLoading(false);
-      setOpenAlert(false);
-    })
-    .catch(error => {
-      console.error("Error deleting resume:", error);
-      setLoading(false);
-    })
-  }
+    GlobalApi.DeleteResumeById(resume._id)
+      .then((resp) => {
+        console.log(resp);
+        toast('Resume Deleted!');
+        refreshData();
+        setLoading(false);
+        setOpenAlert(false);
+      })
+      .catch((error) => {
+        console.error("Error deleting resume:", error);
+        setLoading(false);
+      });
+  }  
   return (
     
-       <div className=''>          
-       <Link to={'/dashboard/resume/'+resume._id+"/edit"}>
-        <div className='p-14  bg-gradient-to-b
-          from-pink-100 via-purple-200 to-blue-200
-        h-[280px] 
-          rounded-t-lg border-t-4
-        '
-        style={{
-          borderColor:resume?.themeColor || "#9f5bff"
-        }}
+       <div className=''>
+        <div
+          className='p-14  bg-gradient-to-b from-pink-100 via-purple-200 to-blue-200 h-[280px] rounded-t-lg border-t-4'
+          style={{ borderColor: resume?.themeColor || "#9f5bff" }}
+          onClick={() => router.push('/dashboard/resume/' + resume._id + '/edit')}
         >
-              
-        <div className='flex 
-        items-center justify-center h-[180px] '>
-                {/* <Notebook/> */}
-                <img src="/cv.png" width={80} height={80} />
-              </div>
+          <div className='flex items-center justify-center h-[180px] '>
+            {/* <Notebook/> */}
+            <img src="/cv.png" width={80} height={80} />
+          </div>
         </div>
-        </Link>
         <div className='border p-3 flex justify-between  text-white rounded-b-lg shadow-lg'
          style={{
           background:resume?.themeColor
@@ -78,9 +70,9 @@ function ResumeCardItem({resume,refreshData}) {
           <MoreVertical className='h-4 w-4 cursor-pointer'/>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuItem  onClick={()=>navigation('/dashboard/resume/'+resume._id+"/edit")}>Edit</DropdownMenuItem>
-            <DropdownMenuItem onClick={()=>navigation('/my-resume/'+resume._id+"/view")}>View</DropdownMenuItem>
-            <DropdownMenuItem onClick={()=>navigation('/my-resume/'+resume._id+"/view")}>Download</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push('/dashboard/resume/' + resume._id + '/edit')}>Edit</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push('/my-resume/' + resume._id + '/view')}>View</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => router.push('/my-resume/' + resume._id + '/view')}>Download</DropdownMenuItem>
             <DropdownMenuItem onClick={()=>setOpenAlert(true)}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

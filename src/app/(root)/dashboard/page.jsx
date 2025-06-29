@@ -42,8 +42,8 @@ const DashboardContent = () => {
   const error = searchParams.get('error');
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-start">
-      <DotBackground className="absolute inset-0" />
+    <div className="relative min-h-screen mt-6 w-full overflow-hidden flex flex-col items-center justify-start bg-black/80">
+      {/* <DotBackground className="absolute inset-0" /> */}
       <div className="container max-w-7xl mx-auto px-4 md:px-8 py-12 relative z-10">
         {error === 'admin-access-denied' && (
           <Alert variant="destructive" className="mb-6">
@@ -55,8 +55,8 @@ const DashboardContent = () => {
         )}
 
         {/* Welcome & Quick Actions */}
-        <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div>
+        <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between bg-black/80 gap-6">
+          <div className='bg-black/80'>
             <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text mb-2">Welcome to Your Dashboard</h1>
             <p className="text-lg text-gray-300 max-w-2xl">
               Accelerate your career with Zentor. Access all your tools, progress, and insights in one place.
