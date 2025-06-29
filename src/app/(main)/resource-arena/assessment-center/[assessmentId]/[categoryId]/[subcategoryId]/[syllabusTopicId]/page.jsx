@@ -132,11 +132,18 @@ const QuizPage = () => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ userAnswers }),
+        body: JSON.stringify({ userAnswers, questions }),
       });
 
       if (!scoreResponse.ok) {
-        throw new Error(`Error checking answers: ${scoreResponse.statusText}`);
+        const errorData = await scoreResponse
+          .json()
+          .catch(() => ({ error: scoreResponse.statusText }));
+        throw new Error(
+          `Error checking answers: ${
+            errorData.error || scoreResponse.statusText
+          }`
+        );
       }
 
       const scoreData = await scoreResponse.json();
@@ -263,20 +270,30 @@ const QuizPage = () => {
                 {index + 1}. {question.text}
               </p>
               <div className="space-y-3">
-                {question.options.map((option, optionIndex) => (
-                  <button
-                    key={optionIndex}
-                    className={`w-full text-left p-3 rounded-md transition-colors ${
-                      userAnswers[question.id] === option
-                        ? "bg-blue-400/60 text-white"
-                        : "bg-gray-700/50 text-gray-300 hover:bg-gray-600/50"
-                    }`}
-                    onClick={() => handleAnswerSelect(question.id, option)}
-                    disabled={quizSubmitted}
-                  >
-                    {option}
-                  </button>
-                ))}
+                {question.options.map((option, optionIndex) => {
+                  // Convert index to letter option (0=A, 1=B, etc.)
+                  const optionLetter = String.fromCharCode(65 + optionIndex); // 65 is ASCII for 'A'
+
+                  // Remove any existing letter prefix (like "A) ", "B) ", etc.) from the option
+                  const cleanOption = option.replace(/^[A-D][\)\.]?\s*/, "");
+
+                  return (
+                    <button
+                      key={optionIndex}
+                      className={`w-full text-left p-3 rounded-md transition-colors ${
+                        userAnswers[question.id] === optionLetter
+                          ? "bg-blue-400/60 text-white"
+                          : "bg-gray-700/50 text-gray-300 hover:bg-gray-600/50"
+                      }`}
+                      onClick={() =>
+                        handleAnswerSelect(question.id, optionLetter)
+                      }
+                      disabled={quizSubmitted}
+                    >
+                      {optionLetter}. {cleanOption}
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           ))}
