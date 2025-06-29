@@ -158,7 +158,7 @@ const ResourceArenaPage = () => {
             >
               {userProfile ? (
                 <>
-                  <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+                  <h1 className="text-4xl h-20 md:h-15 md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
                     Welcome,{" "}
                     {userProfile.displayName || user?.displayName || "there"}!
                   </h1>
