@@ -31,28 +31,73 @@ const ScorePage = () => {
     }
   }, [score, totalQuestions]);
 
-  const attempted = quizDetails?.questions?.filter((q) =>
-    quizDetails?.userAnswers && Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id)
-  )?.length || 0;
-  const correct = quizDetails?.questions?.filter((q) =>
-    quizDetails?.userAnswers && Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id) && String(quizDetails.userAnswers[q.id]) === String(q.correctAnswer)
-  )?.length || 0;
-  const incorrect = quizDetails?.questions?.filter(
-    (q) => quizDetails?.userAnswers && Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id) && quizDetails.userAnswers[q.id] !== q.correctAnswer
-  )?.length || 0;
+  const attempted =
+    quizDetails?.questions?.filter(
+      (q) =>
+        quizDetails?.userAnswers &&
+        Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id)
+    )?.length || 0;
+  const correct =
+    quizDetails?.questions?.filter((q) => {
+      const isCorrect =
+        quizDetails?.userAnswers &&
+        Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id) &&
+        String(quizDetails.userAnswers[q.id]) === String(q.correctAnswer);
+      if (isCorrect) {
+        console.log(
+          `Correct answer for ${q.id}: user=${
+            quizDetails.userAnswers[q.id]
+          }, correct=${q.correctAnswer}`
+        );
+      }
+      return isCorrect;
+    })?.length || 0;
+
+  const incorrect =
+    quizDetails?.questions?.filter((q) => {
+      const isIncorrect =
+        quizDetails?.userAnswers &&
+        Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id) &&
+        String(quizDetails.userAnswers[q.id]) !== String(q.correctAnswer);
+      if (isIncorrect) {
+        console.log(
+          `Incorrect answer for ${q.id}: user=${
+            quizDetails.userAnswers[q.id]
+          }, correct=${q.correctAnswer}`
+        );
+      }
+      return isIncorrect;
+    })?.length || 0;
+
+  const totalQuestionCount = quizDetails?.questions?.length || 0;
+  const unattempted = totalQuestionCount - attempted;
 
   return (
     <div className="min-h-screen bg-black/70 mt-4 text-white py-12 px-4">
       <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
-            Test Results
-          </h1>
+        <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+          Test Results
+        </h1>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-10">
-          <InfoCard label="Total" value={quizDetails?.questions?.length || 0} color="gray" />
-          <InfoCard label="Attempted" value={attempted} color="blue" />
-          <InfoCard label="Correct" value={correct} color="green" />
-          <InfoCard label="Incorrect" value={incorrect} color="red" />
+        <div className="flex flex-wrap mb-10">
+          {/* Total questions card - full width on mobile, normal on larger screens */}
+          <div className="w-full md:w-1/5 p-2">
+            <InfoCard label="Total" value={totalQuestionCount} color="gray" />
+          </div>
+
+          {/* Main metrics - 2x2 grid on mobile, row on larger screens */}
+          <div className="w-1/2 md:w-1/5 p-2">
+            <InfoCard label="Attempted" value={attempted} color="blue" />
+          </div>
+          <div className="w-1/2 md:w-1/5 p-2">
+            <InfoCard label="Unattempted" value={unattempted} color="purple" />
+          </div>
+          <div className="w-1/2 md:w-1/5 p-2">
+            <InfoCard label="Correct" value={correct} color="green" />
+          </div>
+          <div className="w-1/2 md:w-1/5 p-2">
+            <InfoCard label="Incorrect" value={incorrect} color="red" />
+          </div>
         </div>
 
         {displayScore !== null ? (
@@ -63,7 +108,11 @@ const ScorePage = () => {
             className="space-y-8"
           >
             <div className="flex justify-center">
-              <CircularProgress percentage={scorePercentage} size={180} strokeWidth={18} />
+              <CircularProgress
+                percentage={scorePercentage}
+                size={180}
+                strokeWidth={18}
+              />
             </div>
             <p className="text-2xl font-semibold text-green-400">
               Your score: {displayScore} / 20 questions correct
@@ -73,11 +122,17 @@ const ScorePage = () => {
             </p>
 
             {scorePercentage >= 80 ? (
-              <p className="text-xl font-semibold text-yellow-400">Excellent work! Keep it up!</p>
+              <p className="text-xl font-semibold text-yellow-400">
+                Excellent work! Keep it up!
+              </p>
             ) : scorePercentage >= 50 ? (
-              <p className="text-xl font-semibold text-blue-400">Good job! You're on the right track.</p>
+              <p className="text-xl font-semibold text-blue-400">
+                Good job! You're on the right track.
+              </p>
             ) : (
-              <p className="text-xl font-semibold text-red-400">Keep practicing! You'll get there.</p>
+              <p className="text-xl font-semibold text-red-400">
+                Keep practicing! You'll get there.
+              </p>
             )}
 
             <div className="text-left mt-10">
@@ -85,37 +140,76 @@ const ScorePage = () => {
               <div className="space-y-4">
                 {quizDetails?.questions?.map((q, idx) => {
                   const userAns = quizDetails.userAnswers[q.id];
-                  const isAttempted = quizDetails.userAnswers && Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id);
-                  const isCorrect = isAttempted && String(userAns) === String(q.correctAnswer);
+                  const isAttempted =
+                    quizDetails.userAnswers &&
+                    Object.prototype.hasOwnProperty.call(
+                      quizDetails.userAnswers,
+                      q.id
+                    );
+                  const isCorrect =
+                    isAttempted && String(userAns) === String(q.correctAnswer);
                   // Map correctAnswer letter to index (A=0, B=1, ...)
                   const correctIndex = q.correctAnswer
                     ? q.correctAnswer.charCodeAt(0) - 65
                     : -1;
-                  const correctOption =
+                  const userIndex = userAns ? userAns.charCodeAt(0) - 65 : -1;
+                  // Get the correct option text and clean it
+                  const rawCorrectOption =
                     correctIndex >= 0 && q.options && q.options[correctIndex]
                       ? q.options[correctIndex]
                       : null;
+                  const correctOption = rawCorrectOption
+                    ? rawCorrectOption.replace(/^[A-D][\)\.]?\s*/, "")
+                    : null;
+
+                  // Get the user option text and clean it
+                  const rawUserOption =
+                    userIndex >= 0 && q.options && q.options[userIndex]
+                      ? q.options[userIndex]
+                      : null;
+                  const userOption = rawUserOption
+                    ? rawUserOption.replace(/^[A-D][\)\.]?\s*/, "")
+                    : null;
                   return (
                     <div
                       key={q.id}
                       className={`p-5 rounded-xl border-l-4 shadow-lg transition-all duration-300
-                        ${isCorrect ? "bg-green-900/30 border-green-400" :
-                          isAttempted ? "bg-red-900/30 border-red-400" : "bg-gray-800/40 border-gray-400"}`}
+                        ${
+                          isCorrect
+                            ? "bg-green-900/30 border-green-400"
+                            : isAttempted
+                            ? "bg-red-900/30 border-red-400"
+                            : "bg-gray-800/40 border-gray-400"
+                        }`}
                     >
                       <p className="font-bold mb-2">
-                        <span className="mr-2">{idx + 1}.</span>{q.text}
+                        <span className="mr-2">{idx + 1}.</span>
+                        {q.text}
                       </p>
                       <p>
-                        <span className="font-semibold mr-2 text-gray-300">Your answer:</span>
-                        <span className={`${isCorrect ? "text-green-400" : isAttempted ? "text-red-400" : "text-gray-400"}`}>
-                          {isAttempted ? userAns : <i>Not Attempted</i>}
+                        <span className="font-semibold mr-2 text-gray-300">
+                          Your answer:
+                        </span>
+                        <span
+                          className={`${
+                            isCorrect
+                              ? "text-green-400"
+                              : isAttempted
+                              ? "text-red-400"
+                              : "text-gray-400"
+                          }`}
+                        >
+                          {isAttempted ? (
+                            <>
+                              {userAns}) {userOption}
+                            </>
+                          ) : (
+                            <i>Not Attempted</i>
+                          )}
                         </span>
                       </p>
                       <p className="text-blue-300 font-semibold">
-                        Correct answer: {q.correctAnswer}
-                        {correctOption && (
-                          <span>){" "}{correctOption.replace(/^\w\)\s*/, "")}</span>
-                        )}
+                        Correct answer: {q.correctAnswer}) {correctOption}
                       </p>
                     </div>
                   );
@@ -138,11 +232,53 @@ const ScorePage = () => {
   );
 };
 
-const InfoCard = ({ label, value, color }) => (
-  <div className={`bg-${color}-800/80 rounded-lg px-4 py-6 text-center`}>
-    <p className={`text-${color}-300 text-lg font-semibold`}>{label}</p>
-    <p className={`text-${color}-400 text-3xl font-bold`}>{value}</p>
-  </div>
-);
+const InfoCard = ({ label, value, color }) => {
+  // Define color classes based on the color prop
+  const getColorClasses = (colorName) => {
+    switch (colorName) {
+      case "gray":
+        return {
+          textLabel: "text-gray-300",
+          textValue: "text-gray-400",
+        };
+      case "blue":
+        return {
+          textLabel: "text-blue-300",
+          textValue: "text-blue-400",
+        };
+      case "green":
+        return {
+          textLabel: "text-green-300",
+          textValue: "text-green-400",
+        };
+      case "red":
+        return {
+          textLabel: "text-red-300",
+          textValue: "text-red-400",
+        };
+      case "purple":
+        return {
+          textLabel: "text-purple-300",
+          textValue: "text-purple-400",
+        };
+      default:
+        return {
+          textLabel: "text-gray-300",
+          textValue: "text-gray-400",
+        };
+    }
+  };
+
+  const colorClasses = getColorClasses(color);
+
+  return (
+    <div className="rounded-lg px-4 py-6 text-center">
+      <p className={`${colorClasses.textLabel} text-lg font-semibold`}>
+        {label}
+      </p>
+      <p className={`${colorClasses.textValue} text-3xl font-bold`}>{value}</p>
+    </div>
+  );
+};
 
 export default ScorePage;

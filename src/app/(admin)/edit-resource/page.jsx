@@ -1,146 +1,384 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { collection, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { useState, useEffect } from "react";
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+} from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Search, Youtube } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
+import AdminProtectedRoute from "@/components/admin-protected-route";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 const EditResourcePage = () => {
   const [courses, setCourses] = useState([]);
   const [editingCourse, setEditingCourse] = useState(null);
   const [formData, setFormData] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filteredCourses, setFilteredCourses] = useState([]);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [courseToDelete, setCourseToDelete] = useState(null);
 
   useEffect(() => {
-    const fetchCourses = async () => {
-      const querySnapshot = await getDocs(collection(db, 'youtube-resources'));
-      const coursesList = querySnapshot.docs.map(doc => ({
-        firestoreId: doc.id, // 🔥 Store actual Firestore document ID
-        ...doc.data()
-      }));
-      setCourses(coursesList);
-    };
-
     fetchCourses();
   }, []);
 
-  const handleDelete = async (firestoreId) => {
-    if (confirm('Are you sure you want to delete this course?')) {
-      try {
-        await deleteDoc(doc(db, 'youtube-resources', firestoreId));
-        setCourses(courses.filter(course => course.firestoreId !== firestoreId));
-        alert('Course deleted successfully!');
-      } catch (error) {
-        console.error('Error deleting course:', error);
-        alert('Error deleting course.');
-      }
+  useEffect(() => {
+    // Filter courses based on search query
+    const filtered = courses.filter((course) => {
+      const searchRegex = new RegExp(searchQuery, "i"); // 'i' for case-insensitive search
+      return searchRegex.test(course.title);
+    });
+    setFilteredCourses(filtered);
+  }, [searchQuery, courses]);
+
+  const fetchCourses = async () => {
+    setLoading(true);
+    try {
+      const querySnapshot = await getDocs(collection(db, "youtube-resources"));
+      const coursesList = querySnapshot.docs.map((doc) => ({
+        firestoreId: doc.id,
+        ...doc.data(),
+      }));
+      setCourses(coursesList);
+      setFilteredCourses(coursesList);
+    } catch (error) {
+      console.error("Error fetching courses:", error);
+      toast.error("Failed to fetch courses.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleEdit = (course) => {
     setEditingCourse(course);
     setFormData(course);
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDeleteClick = (course) => {
+    setCourseToDelete(course);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!courseToDelete) return;
+    setLoading(true);
+    try {
+      await deleteDoc(doc(db, "youtube-resources", courseToDelete.firestoreId));
+      toast.success(`Course deleted successfully!`);
+      fetchCourses();
+    } catch (error) {
+      console.error("Error deleting course:", error);
+      toast.error(`Failed to delete course.`);
+    } finally {
+      setLoading(false);
+      setIsDeleteDialogOpen(false);
+      setCourseToDelete(null);
+    }
   };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: value
+      [name]: value,
     });
   };
 
-  const handleUpdate = async (e) => {
-    e.preventDefault();
-    if (!editingCourse) {
-      alert("No course selected for editing.");
-      return;
-    }
+  const handleUpdateCourse = async () => {
+    if (!editingCourse) return;
+    setLoading(true);
     try {
-      const courseRef = doc(db, 'youtube-resources', editingCourse.firestoreId); // ✅ Use Firestore ID
+      const courseRef = doc(db, "youtube-resources", editingCourse.firestoreId);
       await updateDoc(courseRef, formData);
-      setCourses(courses.map(course =>
-        course.firestoreId === editingCourse.firestoreId ? { ...course, ...formData } : course
-      ));
+      toast.success(`Course updated successfully!`);
+      fetchCourses();
+      setIsEditDialogOpen(false);
       setEditingCourse(null);
-      setFormData({});
-      alert('Course updated successfully!');
     } catch (error) {
-      console.error('Error updating course:', error);
-      if (error.message.includes('No document to update')) {
-        alert('Error updating course: The document may have been deleted.');
-      } else {
-        alert('Error updating course.');
-      }
+      console.error("Error updating course:", error);
+      toast.error(`Failed to update course.`);
+    } finally {
+      setLoading(false);
     }
   };
 
+  if (loading && courses.length === 0) {
+    return <LoadingScreen message="Loading courses..." />;
+  }
+
   return (
-    <div className="container mx-auto p-4 mt-25">
-      <h1 className="text-2xl font-bold mb-4">Edit/Delete Courses</h1>
-
-      {editingCourse ? (
+    <div className="min-h-screen bg-black p-6 pt-24">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
         <div className="mb-8">
-          <h2 className="text-xl font-semibold mb-2">Edit Course</h2>
-          <form onSubmit={handleUpdate} className="bg-white p-6 rounded shadow-md">
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="title">Title:</label>
-              <input
-                type="text"
-                id="title"
-                name="title"
-                value={formData.title || ''}
-                onChange={handleInputChange}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              />
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-gray-700 text-sm font-bold mb-2" htmlFor="url">URL:</label>
-              <input
-                type="text"
-                id="url"
-                name="url"
-                value={formData.url || ''}
-                onChange={handleInputChange}
-                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-              />
-            </div>
-
-            {/* Add more fields here if needed */}
-
-            <div className="flex items-center justify-between">
-              <button type="submit" className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">Update Course</button>
-              <button type="button" onClick={() => setEditingCourse(null)} className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">Cancel</button>
-            </div>
-          </form>
+          <h1 className="text-3xl font-bold text-white mb-2 relative inline-block">
+            <span className="relative z-10">Edit YouTube Resources</span>
+            <span className="absolute -bottom-1 left-0 w-full h-0.5 bg-white z-0"></span>
+          </h1>
+          <p className="text-gray-400 font-light">
+            Manage all YouTube learning resources
+          </p>
         </div>
-      ) : (
-        <div>
-          <h2 className="text-xl font-semibold mb-2">Courses List</h2>
-          <ul>
-            {courses.map(course => (
-              <li key={course.firestoreId} className="mb-2 p-4 border rounded flex justify-between items-center">
-                <span>{course.title}</span>
+
+        {/* Search Input */}
+        <div className="mb-6 flex items-center space-x-2">
+          <Search className="h-5 w-5 text-gray-500" />
+          <Input
+            type="text"
+            placeholder="Search resources..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="bg-black border-gray-800 text-white focus:ring-white focus:border-white"
+          />
+        </div>
+
+        {/* Main Content */}
+        <div className="bg-black border border-gray-800 rounded-xl shadow-2xl shadow-black/50 overflow-hidden hover:border-white/20 transition-all duration-300">
+          {loading ? (
+            <div className="flex justify-center items-center p-12">
+              <div className="animate-pulse flex flex-col items-center">
+                <div className="h-12 w-12 rounded-full bg-white/20 mb-4"></div>
+                <p className="text-gray-400">Loading resources...</p>
+              </div>
+            </div>
+          ) : filteredCourses.length === 0 ? (
+            <div className="p-8 text-center text-gray-400">
+              No YouTube resources found in database
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-800">
+                <thead className="bg-black">
+                  <tr>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Title
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      URL
+                    </th>
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-800 bg-black">
+                  {filteredCourses.map((course) => (
+                    <tr
+                      key={course.firestoreId}
+                      className="hover:bg-white/5 transition-colors"
+                    >
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                        {course.title}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300 truncate max-w-xs">
+                        {course.url}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="border-white/30 text-white hover:bg-white/10 hover:text-white hover:border-white"
+                          onClick={() => handleEdit(course)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="border-red-500/30 text-red-300 hover:bg-red-500/10 hover:text-red-200 hover:border-red-500/50"
+                          onClick={() => handleDeleteClick(course)}
+                        >
+                          Delete
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Edit Course Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="!max-w-2xl bg-black border border-gray-800 rounded-xl shadow-xl">
+            <DialogHeader>
+              <DialogTitle className="text-white text-xl">
+                Edit YouTube Resource
+              </DialogTitle>
+              <DialogDescription className="text-gray-400">
+                Update the resource details below
+              </DialogDescription>
+            </DialogHeader>
+            {editingCourse && (
+              <div className="space-y-4 py-4">
                 <div>
-                  <button
-                    onClick={() => handleEdit(course)}
-                    className="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-1 px-2 rounded mr-2"
+                  <Label
+                    htmlFor="edit-title"
+                    className="block text-sm font-medium text-gray-400 mb-2"
                   >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(course.firestoreId)}
-                    className="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-2 rounded"
-                  >
-                    Delete
-                  </button>
+                    Title
+                  </Label>
+                  <Input
+                    id="edit-title"
+                    name="title"
+                    value={formData.title || ""}
+                    onChange={handleInputChange}
+                    className="w-full bg-black border-gray-800 text-white focus:ring-white focus:border-white"
+                  />
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+                <div>
+                  <Label
+                    htmlFor="edit-url"
+                    className="block text-sm font-medium text-gray-400 mb-2"
+                  >
+                    URL
+                  </Label>
+                  <Input
+                    id="edit-url"
+                    name="url"
+                    value={formData.url || ""}
+                    onChange={handleInputChange}
+                    className="w-full bg-black border-gray-800 text-white focus:ring-white focus:border-white"
+                  />
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setIsEditDialogOpen(false)}
+                className="border-gray-800 text-gray-300 hover:bg-white/10 hover:text-white hover:border-white"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleUpdateCourse}
+                disabled={loading}
+                className="bg-white hover:bg-gray-200 text-black"
+              >
+                {loading ? (
+                  <span className="flex items-center">
+                    <svg
+                      className="animate-spin -ml-1 mr-2 h-4 w-4 text-black"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                    Updating...
+                  </span>
+                ) : (
+                  "Save Changes"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Course Dialog */}
+        <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <DialogContent className="!max-w-sm bg-black border border-gray-800 rounded-xl shadow-xl">
+            <DialogHeader>
+              <DialogTitle className="text-white text-xl">
+                Confirm Deletion
+              </DialogTitle>
+              <DialogDescription className="text-gray-400">
+                Are you sure you want to delete{" "}
+                <span className="font-medium text-white">
+                  {courseToDelete?.title}
+                </span>
+                ? This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setIsDeleteDialogOpen(false)}
+                className="border-gray-800 text-gray-300 hover:bg-white/10 hover:text-white hover:border-white"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={confirmDelete}
+                disabled={loading}
+                className="bg-red-500 hover:bg-red-600 text-white"
+              >
+                {loading ? (
+                  <span className="flex items-center">
+                    <svg
+                      className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
+                    </svg>
+                    Deleting...
+                  </span>
+                ) : (
+                  "Delete"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
     </div>
   );
 };
 
-export default EditResourcePage;
+const ProtectedEditResourcePage = () => {
+  return (
+    <AdminProtectedRoute>
+      <EditResourcePage />
+    </AdminProtectedRoute>
+  );
+};
+
+export default ProtectedEditResourcePage;

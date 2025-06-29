@@ -46,7 +46,7 @@ export function ProfileImage({ user, size = 'md', className = '' }) {
                    user?.email ? generateAvatarUrl(user.email.split('@')[0]) : null);
 
   return (
-    <Avatar className={`${sizeClass} ${className}`}>
+    <Avatar className={`${sizeClass} cursor-pointer ${className}`}>
       {photoURL && <AvatarImage src={photoURL} alt={user?.displayName || 'User'} />}
       <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
     </Avatar>
