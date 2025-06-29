@@ -65,45 +65,46 @@ async function verifyToken(token) {
 }
 
 async function verifyAdminAccess(token) {
-  try {
-    if (!token || typeof token !== "string") {
-      return false;
-    }
-
-    const parts = token.split(".");
-    if (parts.length !== 3) {
-      return false;
-    }
-
     try {
-      const payload = JSON.parse(atob(parts[1]));
-      const currentTime = Math.floor(Date.now() / 1000);
-
-      // Check if token is expired
-      if (payload.exp && payload.exp < currentTime) {
+      if (!token || typeof token !== "string") {
         return false;
       }
 
-      // Check if the token has admin claims
-      // Firebase custom claims would be in payload.claims or directly in payload
-      if (
-        (payload.claims && payload.claims.isAdmin === true) ||
-        payload.isAdmin === true
-      ) { 
-        return true;
+      const parts = token.split(".");
+      if (parts.length !== 3) {
+        return false;
       }
 
-      // If we don't have admin claims in the token, the middleware will
-      // need to check Firestore directly - we'll handle this in the middleware function
+      try {
+        const payload = JSON.parse(atob(parts[1]));
+        const currentTime = Math.floor(Date.now() / 1000);
 
-      return false;
-    } catch (decodeError) {
+        // Check if token is expired
+        if (payload.exp && payload.exp < currentTime) {
+          return false;
+        }
+
+        // Check if the token has admin claims
+        // Firebase custom claims would be in payload.claims or directly in payload
+        if (
+          (payload.claims && (payload.claims.isAdmin === true || payload.claims.admin === true)) ||
+          payload.isAdmin === true ||
+          payload.admin === true
+        ) {
+          return true;
+        }
+
+        // If we don't have admin claims in the token, the middleware will
+        // need to check Firestore directly - we'll handle this in the middleware function
+
+        return false;
+      } catch (decodeError) {
+        return false;
+      }
+    } catch (error) {
+      console.error("Admin verification error:", error);
       return false;
     }
-  } catch (error) {
-    console.error("Admin verification error:", error);
-    return false;
-  }
 }
 
 export async function middleware(request) {
