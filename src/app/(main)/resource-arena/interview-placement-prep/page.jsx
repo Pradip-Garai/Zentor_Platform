@@ -82,7 +82,7 @@ const InterviewPlacementPrepPage = () => {
         );
 
   return (
-    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-[#0A0A0A] flex flex-col items-center">
+    <div className="relative mt-5 min-h-screen w-full overflow-hidden bg-black/70 flex flex-col items-center">
       <DotBackground className="absolute inset-0" />
       <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/20 rounded-full blur-3xl opacity-20"></div>
       <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/20 rounded-full blur-3xl opacity-20"></div>
@@ -94,7 +94,7 @@ const InterviewPlacementPrepPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r h-20 sm:h-15 from-white to-gray-400 text-transparent bg-clip-text">
             Interview & Placement Prep
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">

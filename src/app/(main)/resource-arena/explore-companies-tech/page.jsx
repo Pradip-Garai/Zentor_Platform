@@ -61,7 +61,7 @@ const ExploreCompaniesPage = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
+          <h1 className="text-4xl h-20 sm:h-15 md:text-5xl font-bold mb-4 bg-gradient-to-r from-white to-gray-400 text-transparent bg-clip-text">
             Explore Companies & Tech
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">

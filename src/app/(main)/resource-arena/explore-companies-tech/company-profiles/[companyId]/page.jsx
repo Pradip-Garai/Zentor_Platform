@@ -92,31 +92,6 @@ export default function CompanyPage() {
               </motion.div>
             </div>
             <h1 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-white">Company Not Found</h1>
-            <div className="bg-gray-800/50 rounded-lg p-4 backdrop-blur-sm border border-gray-700/50">
-              <p className="text-gray-300 mb-4">We couldn't find the company you're looking for. It may have been removed or the URL might be incorrect.</p>
-              <Link href="/resource-arena/explore-companies-tech/company-profiles">
-                <motion.button
-                  className="inline-flex items-center justify-center px-5 py-3 bg-blue-600/80 hover:bg-blue-600 text-white rounded-lg transition-colors text-base w-full"
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <svg
-                    className="w-5 h-5 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 19l-7-7 7-7"
-                    />
-                  </svg>
-                  Back to Companies List
-                </motion.button>
-              </Link>
-            </div>
           </motion.div>
         </div>
       </div>
@@ -391,31 +366,6 @@ export default function CompanyPage() {
     <div className="min-h-screen mt-12  bg-black/70">
       <div className="sticky z-10 w-full bg-black px-4 py-4 md:py-6">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center mb-4">
-            <Link href="/resource-arena/explore-companies-tech/company-profiles">
-              <motion.button
-                className="inline-flex items-center text-gray-400 hover:text-white transition-colors text-sm md:text-base group"
-                whileHover={{ x: -4 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <svg
-                  className="w-4 h-4 md:w-5 md:h-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 19l-7-7 7-7"
-                  />
-                </svg>
-                Back to Companies
-              </motion.button>
-            </Link>
-          </div>
-          
           <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
             <div className="w-16 h-16 md:w-20 md:h-20 relative">
               <Image
