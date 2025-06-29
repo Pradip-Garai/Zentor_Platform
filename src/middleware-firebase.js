@@ -89,7 +89,7 @@ async function verifyAdminAccess(token) {
       if (
         (payload.claims && payload.claims.isAdmin === true) ||
         payload.isAdmin === true
-      ) {
+      ) { 
         return true;
       }
 
