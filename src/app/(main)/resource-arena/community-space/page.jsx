@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, getDocs, updateDoc, doc, arrayUnion, Timestamp, orderBy, query } from "firebase/firestore";
+import { collection, addDoc, getDocs, updateDoc, doc, arrayUnion, Timestamp, orderBy, query, deleteDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 
@@ -21,7 +21,6 @@ const categoryOptions = [
 	"career-interview",
 	"project-help",
 	"resources-links",
-	"motivation-stories",
 	"other",
 ];
 
@@ -35,6 +34,76 @@ const CommunitySpacePage = () => {
 	const [category, setCategory] = useState("general");
 	const [customCategory, setCustomCategory] = useState("");
 	const [loading, setLoading] = useState(true);
+
+// Delete post handler with custom confirmation UI
+const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+const [editingPostId, setEditingPostId] = useState(null);
+const [editingPostContent, setEditingPostContent] = useState("");
+const [editingReply, setEditingReply] = useState({ postId: null, replyId: null, content: "" });
+const handleDeletePost = async (postId) => {
+	if (!user) return;
+	setLoading(true);
+	try {
+		await deleteDoc(doc(db, "communityPosts", postId));
+		setPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
+	} catch (err) {
+		console.error("Failed to delete post", err);
+	} finally {
+		setLoading(false);
+		setDeleteConfirmId(null);
+	}
+};
+
+// Edit post handlers
+const startEditPost = (post) => {
+	setEditingPostId(post.id);
+	setEditingPostContent(post.content);
+};
+const cancelEditPost = () => {
+	setEditingPostId(null);
+	setEditingPostContent("");
+};
+const saveEditPost = async (postId) => {
+	if (!editingPostContent.trim()) return;
+	setLoading(true);
+	try {
+		const postDoc = doc(db, "communityPosts", postId);
+		await updateDoc(postDoc, { content: editingPostContent });
+		setPosts(prevPosts => prevPosts.map(post => post.id === postId ? { ...post, content: editingPostContent } : post));
+		setEditingPostId(null);
+		setEditingPostContent("");
+	} catch (err) {
+		console.error("Failed to edit post", err);
+	} finally {
+		setLoading(false);
+	}
+};
+
+// Edit reply handlers
+const startEditReply = (postId, reply) => {
+	setEditingReply({ postId, replyId: reply.id, content: reply.content });
+};
+const cancelEditReply = () => {
+	setEditingReply({ postId: null, replyId: null, content: "" });
+};
+const saveEditReply = async (postId, replyId) => {
+	if (!editingReply.content.trim()) return;
+	setLoading(true);
+	try {
+		const postDoc = doc(db, "communityPosts", postId);
+		// Get the post's replies, update the content of the reply with replyId
+		const post = posts.find(p => p.id === postId);
+		if (!post) return;
+		const updatedReplies = (post.replies || []).map(r => r.id === replyId ? { ...r, content: editingReply.content } : r);
+		await updateDoc(postDoc, { replies: updatedReplies });
+		setPosts(prevPosts => prevPosts.map(p => p.id === postId ? { ...p, replies: updatedReplies } : p));
+		setEditingReply({ postId: null, replyId: null, content: "" });
+	} catch (err) {
+		console.error("Failed to edit reply", err);
+	} finally {
+		setLoading(false);
+	}
+};
 
 	// Fetch posts from Firestore on mount
 	useEffect(() => {
@@ -77,63 +146,119 @@ const CommunitySpacePage = () => {
 		setReplyText("");
 	};
 
-	const renderPost = (post) => (
-		<div
-			key={post.id}
-			className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-4 shadow flex flex-col gap-2"
-		>
-			<div className="flex items-center gap-2">
-				<span className="font-semibold text-zinc-700 dark:text-zinc-200">
-					{post.user}
-				</span>
-				{post.tags.map((tag) => (
-					<Badge key={tag} variant="secondary">
-						{tag}
-					</Badge>
-				))}
-			</div>
-			<div className="text-zinc-600 dark:text-zinc-300">{post.content}</div>
-			<div className="text-xs text-zinc-400">
-				Replies: {post.replies?.length || 0}
-			</div>
-			<div className="space-y-2 mt-2">
-				{post.replies && post.replies.length > 0 && (
-					<div className="pl-4 border-l border-zinc-300 dark:border-zinc-700 space-y-2">
-						{post.replies.map((reply) => (
-							<div key={reply.id} className="flex gap-2 items-start">
-								<span className="font-semibold text-xs text-zinc-500 dark:text-zinc-400">
-									{reply.user}:
-								</span>
-								<span className="text-xs text-zinc-700 dark:text-zinc-200">{reply.content}</span>
-							</div>
-						))}
-					</div>
-				)}
-				{replyingTo === post.id ? (
-					<div className="flex flex-col gap-2 mt-2">
-						<Textarea
-							value={replyText}
-							onChange={(e) => setReplyText(e.target.value)}
-							placeholder="Write your reply..."
-							className="mb-1"
-						/>
-						<div className="flex gap-2">
-							<Button size="sm" onClick={() => handleReply(post.id)} disabled={!replyText.trim()}>
-								Reply
+const renderPost = (post) => (
+	<div
+		key={post.id}
+		className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-4 shadow flex flex-col gap-2"
+	>
+		<div className="flex items-center gap-2">
+			<span className="font-semibold text-zinc-700 dark:text-zinc-200">
+				{post.user}
+			</span>
+			{post.tags.map((tag) => (
+				<Badge key={tag} className="border-2 bg-primary/80 text-black" variant="outline">
+					{tag}
+				</Badge>
+			))}
+			{/* Show edit/delete buttons if user is the post owner */}
+			{user && (post.user === user.displayName || post.user === user.email) && (
+				<>
+					{deleteConfirmId === post.id ? (
+						<div className="flex gap-2 ml-auto items-center">
+							<span className="text-xs text-zinc-500 dark:text-zinc-300 justify-center items-center">Confirm delete?</span>
+							<Button size="sm" variant="destructive" onClick={() => handleDeletePost(post.id)}>
+								Yes
 							</Button>
-							<Button size="sm" variant="ghost" onClick={() => { setReplyingTo(null); setReplyText(""); }}>
-								Cancel
+							<Button size="sm" variant="outline" onClick={() => setDeleteConfirmId(null)}>
+								No
 							</Button>
 						</div>
-					</div>
-				) : (
-					<Button size="sm" variant="outline" onClick={() => setReplyingTo(post.id)}>
-						Reply
-					</Button>
-				)}
-			</div>
+					) : editingPostId === post.id ? (
+						<div className="flex gap-2 ml-auto">
+							<Button size="sm" variant="outline" onClick={cancelEditPost}>Cancel</Button>
+							<Button size="sm" onClick={() => saveEditPost(post.id)} disabled={!editingPostContent.trim()}>Save</Button>
+						</div>
+					) : (
+						<div className="flex gap-2 ml-auto">
+							<Button size="sm" variant="outline" onClick={() => startEditPost(post)}>Edit</Button>
+							<Button size="sm" variant="destructive" onClick={() => setDeleteConfirmId(post.id)}>Delete</Button>
+						</div>
+					)}
+				</>
+			)}
 		</div>
-	);
+		{editingPostId === post.id ? (
+			<Textarea
+				value={editingPostContent}
+				onChange={e => setEditingPostContent(e.target.value)}
+				className="mb-2"
+				autoFocus
+			/>
+		) : (
+			<div className="text-zinc-600 dark:text-zinc-300">{post.content}</div>
+		)}
+		<div className="text-xs text-zinc-400">
+			Replies: {post.replies?.length || 0}
+		</div>
+		<div className="space-y-2 mt-2">
+			{post.replies && post.replies.length > 0 && (
+				<div className="pl-4 border-l border-zinc-300 dark:border-zinc-700 space-y-2">
+					{post.replies.map((reply) => (
+						<div key={reply.id} className="flex gap-2 items-center">
+							<span className="font-semibold text-xs text-zinc-500 dark:text-zinc-400">
+								{reply.user}:
+							</span>
+							{editingReply.postId === post.id && editingReply.replyId === reply.id ? (
+								<>
+									<Textarea
+										value={editingReply.content}
+										onChange={e => setEditingReply(r => ({ ...r, content: e.target.value }))}
+										className="mb-1"
+										autoFocus
+										style={{ minHeight: 30, fontSize: 12 }}
+									/>
+									<Button className="text-xs h-6 w-12"  size="xs" variant="outline" onClick={cancelEditReply}>Cancel</Button>
+									<Button className="text-xs h-6 w-9"  size="xs" onClick={() => saveEditReply(post.id, reply.id)} disabled={!editingReply.content.trim()}>Save</Button>
+								</>
+							) : (
+								<>
+									<span className="text-xs text-zinc-700 dark:text-zinc-200">{reply.content}</span>
+									{user && (reply.user === user.displayName || reply.user === user.email) && (
+										<Button className="text-xs h-6 w-12" size="md" variant="outline" onClick={() => startEditReply(post.id, reply)}>
+											Edit
+										</Button>
+									)}
+								</>
+							)}
+						</div>
+					))}
+				</div>
+			)}
+			{replyingTo === post.id ? (
+				<div className="flex flex-col gap-2 mt-2">
+					<Textarea
+						value={replyText}
+						onChange={(e) => setReplyText(e.target.value)}
+						placeholder="Write your reply..."
+						className="mb-1"
+					/>
+					<div className="flex gap-2">
+						<Button size="sm" onClick={() => handleReply(post.id)} disabled={!replyText.trim()}>
+							Reply
+						</Button>
+						<Button size="sm" variant="ghost" onClick={() => { setReplyingTo(null); setReplyText(""); }}>
+							Cancel
+						</Button>
+					</div>
+				</div>
+			) : (
+				<Button size="sm" variant="outline" onClick={() => setReplyingTo(post.id)}>
+					Reply
+				</Button>
+			)}
+		</div>
+	</div>
+);
 
 	if (loading) {
 		return <LoadingScreen message="Loading community posts..." />;
@@ -155,7 +280,7 @@ const CommunitySpacePage = () => {
 						<select
 							value={category}
 							onChange={e => setCategory(e.target.value)}
-							className="rounded-md border px-3 py-2 text-base bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary"
+							className="rounded-md px-3 py-2 text-base bg-zinc-50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary h-full border-2"
 							style={{ minWidth: 140 }}
 						>
 							{categoryOptions.map(opt => (
@@ -169,7 +294,6 @@ const CommunitySpacePage = () => {
 									opt === "career-interview" ? "Career & Interview" :
 									opt === "project-help" ? "Project Help" :
 									opt === "resources-links" ? "Resources & Links" :
-									opt === "motivation-stories" ? "Motivation & Stories" :
 									opt === "other" ? "Other" : opt
 								}</option>
 							))}
