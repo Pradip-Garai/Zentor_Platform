@@ -57,32 +57,24 @@ export default function CoverLetterGenerator() {  const router = useRouter();
           // Ensure loader is dismissed first to avoid UI glitches
       setIsLoading(false);
       
-      // Small delay to ensure animations complete smoothly
-      const redirectTimeout = setTimeout(() => {
-        if (generatedLetter.id) {
-          // Log the successful generation
-          console.log("Cover letter generated successfully with ID:", generatedLetter.id);
-          toast.success("Cover letter generated successfully!", {
-            description: "Your personalized cover letter is ready to view."
-          });
-          
-          // First reset the form
-          reset();
-          
-          // Navigate to the detail page directly
-          const targetUrl = `/resource-arena/resume-cover-tools/cover-letter-generator/${generatedLetter.id}`;
-          console.log("Redirecting to:", targetUrl);
-          router.push(targetUrl);
-        } else {
-          console.error("Generated letter missing ID");        
-          toast.error("Could not access the generated cover letter");
-          
-          // Redirect to the cover letter list as a fallback
-          router.push("/resource-arena/resume-cover-tools/cover-letter-generator");
-        }
-      }, 300);
-      
-      return () => clearTimeout(redirectTimeout);
+      if (generatedLetter.id) {
+        // Log the successful generation
+        console.log("Cover letter generated successfully with ID:", generatedLetter.id);
+        toast.success("Cover letter generated successfully!", {
+          description: "Your personalized cover letter is ready to view."
+        });
+        // First reset the form
+        reset();
+        // Navigate to the detail page directly
+        const targetUrl = `/resource-arena/resume-cover-tools/cover-letter-generator/${generatedLetter.id}`;
+        console.log("Redirecting to:", targetUrl);
+        router.push(targetUrl);
+      } else {
+        console.error("Generated letter missing ID");        
+        toast.error("Could not access the generated cover letter");
+        // Redirect to the cover letter list as a fallback
+        router.push("/resource-arena/resume-cover-tools/cover-letter-generator");
+      }
     }
   }, [generatedLetter, router, reset]);  // Check if user is authenticated
   useEffect(() => {
