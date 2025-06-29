@@ -31,11 +31,20 @@ function Summery({ enabledNext }) {
         try {
             const result = await AIChatSession.sendMessage(PROMPT);
             const parsedResponse = JSON.parse(result.response.text());
-            console.log(parsedResponse);
-            setAiGenerateSummeryList(parsedResponse);
+            console.log("AI Response Parsed:", parsedResponse);
+            
+            // Validate if the parsed response is an array
+            if (Array.isArray(parsedResponse)) {
+                setAiGenerateSummeryList(parsedResponse);
+            } else {
+                console.error("AI response is not an array:", parsedResponse);
+                toast.error("Failed to generate AI summary: Unexpected response format.");
+                setAiGenerateSummeryList([]); // Clear previous suggestions if format is wrong
+            }
+            
         } catch (error) {
             console.error("Error generating AI summary:", error);
-            toast("Failed to generate AI summary");
+            toast.error("Failed to generate AI summary");
         } finally {
             setLoading(false);
         }

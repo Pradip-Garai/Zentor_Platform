@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ResumeInfoContext } from '@/context/ResumeInfoContext'
 import { LoaderCircle } from 'lucide-react';
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { getFirestore, doc, updateDoc } from 'firebase/firestore';
@@ -12,79 +12,45 @@ function PersonalDetail({ enabledNext }) {
     const params = useParams();
     const resumeId = params?.resumeId;
     const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        jobTitle: '',
-        address: '',
-        phone: '',
-        email: '',
-        linkedin: '',
-        github: '',
-        portfolio: '',
-        customContacts: [] // array of { label, value }
-    });
     const [loading, setLoading] = useState(false);
     const db = getFirestore();
-
-    useEffect(() => {
-        if (resumeInfo?.personalDetails) {
-            const personalDetails = {
-                firstName: resumeInfo.personalDetails.firstName || '',
-                lastName: resumeInfo.personalDetails.lastName || '',
-                jobTitle: resumeInfo.personalDetails.jobTitle || '',
-                address: resumeInfo.personalDetails.address || '',
-                phone: resumeInfo.personalDetails.phone || '',
-                email: resumeInfo.personalDetails.email || '',
-                linkedin: resumeInfo.personalDetails.linkedin || '',
-                github: resumeInfo.personalDetails.github || '',
-                portfolio: resumeInfo.personalDetails.portfolio || '',
-                customContacts: resumeInfo.personalDetails.customContacts || []
-            };
-            setFormData(personalDetails);
-        }
-    }, [resumeId, resumeInfo?.personalDetails]);
 
     const handleInputChange = (e) => {
         enabledNext(true);
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-        // Update context live for preview
+        console.log(`PersonalDetail: Input change - Name: ${name}, Value: ${value}`);
+        
+        // Directly update the personalDetails in the context
         setResumeInfo(prev => ({
             ...prev,
             personalDetails: {
-                ...prev.personalDetails,
+                ...(prev.personalDetails || {}), // Ensure personalDetails object exists
                 [name]: value
             }
         }));
+        console.log("PersonalDetail: resumeInfo context updated via handleInputChange");
     };
 
     const handleAddContactField = () => {
-        setFormData(prev => ({
-            ...prev,
-            customContacts: [...(prev.customContacts || []), { label: '', value: '' }]
-        }));
+        // Update context directly for custom contacts
         setResumeInfo(prev => ({
             ...prev,
             personalDetails: {
-                ...prev.personalDetails,
+                ...(prev.personalDetails || {}),
                 customContacts: [...((prev.personalDetails?.customContacts) || []), { label: '', value: '' }]
             }
         }));
     };
 
     const handleCustomContactChange = (idx, field, value) => {
-        const updatedContacts = formData.customContacts.map((c, i) =>
+        const updatedContacts = (resumeInfo.personalDetails?.customContacts || []).map((c, i) =>
             i === idx ? { ...c, [field]: value } : c
         );
-        setFormData(prev => ({ ...prev, customContacts: updatedContacts }));
+        // Update context directly for custom contacts
         setResumeInfo(prev => ({
             ...prev,
             personalDetails: {
-                ...prev.personalDetails,
+                ...(prev.personalDetails || {}),
                 customContacts: updatedContacts
             }
         }));
@@ -93,24 +59,17 @@ function PersonalDetail({ enabledNext }) {
     const onSave = async (e) => {
         e.preventDefault();
         setLoading(true);
-        const personalDetails = {
-            firstName: formData.firstName || '',
-            lastName: formData.lastName || '',
-            jobTitle: formData.jobTitle || '',
-            address: formData.address || '',
-            phone: formData.phone || '',
-            email: formData.email || '',
-            linkedin: formData.linkedin || '',
-            github: formData.github || '',
-            portfolio: formData.portfolio || ''
-        };
-        setResumeInfo(prev => ({
-            ...prev,
-            personalDetails: personalDetails
-        }));
+        
+        // Use personalDetails directly from context for saving
+        const personalDetailsToSave = resumeInfo.personalDetails || {};
+        console.log("PersonalDetail: Data prepared for save:", personalDetailsToSave);
+        
+        // No need to update context here, as handleInputChange already does it
+        // setResumeInfo(prev => ({ ... }));
+
         if (resumeId) {
             try {
-                await updateDoc(doc(db, 'resumes', resumeId), { personalDetails });
+                await updateDoc(doc(db, 'resumes', resumeId), { personalDetails: personalDetailsToSave });
                 setLoading(false);
                 toast('Personal details saved successfully!');
             } catch (error) {
@@ -123,6 +82,9 @@ function PersonalDetail({ enabledNext }) {
             toast('Resume ID not found.');
         }
     };
+
+    // Ensure personalDetails is available for rendering, use empty object as fallback
+    const currentPersonalDetails = resumeInfo?.personalDetails || {};
 
     return loading ? (
         <div className="flex items-center justify-center min-h-[200px]">
@@ -138,7 +100,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>First Name</label>
                     <Input
                         name='firstName'
-                        value={formData.firstName}
+                        value={currentPersonalDetails.firstName || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -146,7 +108,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>Last Name</label>
                     <Input
                         name='lastName'
-                        value={formData.lastName}
+                        value={currentPersonalDetails.lastName || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -154,7 +116,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>Job Title</label>
                     <Input
                         name='jobTitle'
-                        value={formData.jobTitle}
+                        value={currentPersonalDetails.jobTitle || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -162,7 +124,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>Address</label>
                     <Input
                         name='address'
-                        value={formData.address}
+                        value={currentPersonalDetails.address || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -170,7 +132,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>Phone</label>
                     <Input
                         name='phone'
-                        value={formData.phone}
+                        value={currentPersonalDetails.phone || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -178,7 +140,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>Email</label>
                     <Input
                         name='email'
-                        value={formData.email}
+                        value={currentPersonalDetails.email || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -186,7 +148,7 @@ function PersonalDetail({ enabledNext }) {
                     <label>LinkedIn</label>
                     <Input
                         name='linkedin'
-                        value={formData.linkedin}
+                        value={currentPersonalDetails.linkedin || ''}
                         onChange={handleInputChange}
                     />
                 </div>
@@ -194,51 +156,44 @@ function PersonalDetail({ enabledNext }) {
                     <label>GitHub</label>
                     <Input
                         name='github'
-                        value={formData.github}
+                        value={currentPersonalDetails.github || ''}
                         onChange={handleInputChange}
                     />
                 </div>
                 <div>
-                    <label>Portfolio Website</label>
+                    <label>Portfolio</label>
                     <Input
                         name='portfolio'
-                        value={formData.portfolio}
+                        value={currentPersonalDetails.portfolio || ''}
                         onChange={handleInputChange}
                     />
                 </div>
-
-                {formData.customContacts && formData.customContacts.map((c, idx) => (
-                    <div key={idx} className="col-span-full">
-                        <label className="block mb-1 ml-1 text-white">{c.label || 'Custom Contact'}</label>
+                {/* Render custom contact fields */}
+                {Array.isArray(currentPersonalDetails.customContacts) && currentPersonalDetails.customContacts.map((contact, index) => (
+                    <div key={index} className='grid grid-cols-2 gap-2'>
                         <Input
-                            className="w-full"
-                            placeholder="Value or URL"
-                            value={c.value}
-                            onChange={e => handleCustomContactChange(idx, 'value', e.target.value)}
+                            placeholder='Label (e.g., Twitter)'
+                            value={contact.label || ''}
+                            onChange={(e) => handleCustomContactChange(index, 'label', e.target.value)}
                         />
                         <Input
-                            className="w-full mt-2"
-                            placeholder="Label (e.g. Twitter)"
-                            value={c.label}
-                            onChange={e => handleCustomContactChange(idx, 'label', e.target.value)}
+                            placeholder='Value (e.g., @mytwitter)'
+                            value={contact.value || ''}
+                            onChange={(e) => handleCustomContactChange(index, 'value', e.target.value)}
                         />
                     </div>
                 ))}
-
-                <div className="col-span-full flex justify-between items-center mt-2">
-                    <Button type="button" variant="outline" onClick={handleAddContactField}>
-                        + Add Contact Field
-                    </Button>
-                    <Button
-                        disabled={loading}
-                        onClick={onSave}
-                    >
-                        {loading ? <LoaderCircle className='animate-spin' /> : 'Save'}
-                    </Button>
+                <div>
+                    <Button type="button" onClick={handleAddContactField}>Add Custom Contact</Button>
                 </div>
             </form>
+            <div className='flex justify-end mt-3'>
+                <Button onClick={onSave} disabled={loading}>
+                    {loading ? <LoaderCircle className='animate-spin' /> : 'Save'}
+                </Button>
+            </div>
         </div>
-    )
+    );
 }
 
-export default PersonalDetail
+export default PersonalDetail;
