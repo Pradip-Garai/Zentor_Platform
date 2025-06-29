@@ -4,7 +4,7 @@ function PersonalDetailPreview({resumeInfo}) {
   console.log("PersonalDetailPreview rendering with:", resumeInfo?.personalDetails);
   
   useEffect(() => {
-    console.log("PersonalDetailPreview mounted/updated with:", resumeInfo?.personalDetails);
+    console.log("PersonalDetailPreview mounted/updated with resumeInfo:", resumeInfo);
   }, [resumeInfo]);
   
   if (!resumeInfo) {
@@ -27,6 +27,7 @@ function PersonalDetailPreview({resumeInfo}) {
     email = '',
     linkedin = '',
     github = '',
+    portfolio = '',
     customContacts = []
   } = personalDetails;
   
@@ -37,58 +38,68 @@ function PersonalDetailPreview({resumeInfo}) {
     name: `${firstName} ${lastName}`,
     jobTitle,
     address,
-    contact: `${phone} | ${email}`,
+    phone,
+    email,
+    linkedin,
+    portfolio,
     themeColor
   });
   
   return (
     <div className="personal-details-preview" style={{ color: themeColor }}>
+        
+        {/* Restored original rendering logic */}
         <h2 className='font-bold text-xl text-center'
           style={{
               color: themeColor
           }}
         >
-            {firstName} {lastName}
+            {firstName || 'Your'} {lastName || 'Name'}
         </h2>
         
-        {jobTitle && (
-          <h2 className='text-center text-sm font-medium my-1'>
-            {jobTitle}
-          </h2>
-        )}
+        <h2 className='text-center text-sm font-medium my-1'>
+          {jobTitle || 'Your Job Title'}
+        </h2>
         
-        {address && (
-          <h2 className='text-center font-normal text-xs'
-            style={{
-                color: themeColor
-            }}>
-            {address}
-          </h2>
-        )}
+        <h2 className='text-center font-normal text-xs'
+          style={{
+              color: themeColor
+          }}>
+          {address || 'Your Address'}
+        </h2>
         
-        <div className='flex flex-wrap justify-between my-2 gap-2'>
-            {phone && (
-              <h2 className='font-normal text-xs' style={{ color: themeColor }}>{phone}</h2>
-            )}
-            {email && (
-              <h2 className='font-normal text-xs' style={{ color: themeColor }}>{email}</h2>
-            )}
-            {linkedin && (
+        <div className='flex flex-wrap justify-center my-2 gap-4'>
+            <h2 className='font-normal text-xs' style={{ color: themeColor }}>{phone || 'Your Phone Number'}</h2>
+            <h2 className='font-normal text-xs' style={{ color: themeColor }}>{email || 'your.email@example.com'}</h2>
+            {linkedin ? (
               <a href={linkedin.startsWith('http') ? linkedin : `https://linkedin.com/in/${linkedin}`}
                  target="_blank" rel="noopener noreferrer"
                  className='font-normal text-xs underline' style={{ color: themeColor }}>
                 LinkedIn
               </a>
+            ) : (
+              <span className='font-normal text-xs' style={{ color: themeColor }}>No LinkedIn</span>
             )}
-            {github && (
+            {github ? (
               <a href={github.startsWith('http') ? github : `https://github.com/${github}`}
                  target="_blank" rel="noopener noreferrer"
                  className='font-normal text-xs underline' style={{ color: themeColor }}>
                 GitHub
               </a>
+            ) : (
+              <span className='font-normal text-xs' style={{ color: themeColor }}>No GitHub</span>
+            )}
+            {portfolio ? (
+              <a href={portfolio.startsWith('http') ? portfolio : `https://${portfolio}`}
+                 target="_blank" rel="noopener noreferrer"
+                 className='font-normal text-xs underline' style={{ color: themeColor }}>
+                Portfolio
+              </a>
+            ) : (
+              <span className='font-normal text-xs' style={{ color: themeColor }}>No Portfolio</span>
             )}
             {Array.isArray(customContacts) && customContacts.map((c, i) => (
-              <span key={i} className='font-normal text-xs' style={{ color: themeColor }}>{c.label}: {c.value}</span>
+              <span key={i} className='font-normal text-xs' style={{ color: themeColor }}>{c.label}: {c.value || 'Not provided'}</span>
             ))}
         </div>
         

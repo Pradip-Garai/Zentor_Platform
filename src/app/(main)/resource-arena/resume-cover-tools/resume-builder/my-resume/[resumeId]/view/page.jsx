@@ -1,21 +1,22 @@
 "use client";
 import Header from '@/components/header'
 import { Button } from '@/components/ui/button'
-import { ResumeInfoProvider } from '@/context/ResumeInfoContext'
+import { ResumeInfoContext, ResumeInfoProvider } from '@/context/ResumeInfoContext'
 import ResumePreview from '@/app/(main)/resource-arena/resume-cover-tools/resume-builder/resume/components/ResumePreview'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState, useContext } from 'react'
 import { useParams } from 'next/navigation'
 import GlobalApi from '@/service/GlobalApi'
-import { RWebShare } from 'react-web-share';
 import { toast } from 'sonner'
-import { Download, Share } from 'lucide-react'
+import { Download } from 'lucide-react'
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
 function ViewResume() {
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
     const { resumeId } = useParams();
     const resumeRef = useRef(null);
+    const { resumeInfo, setResumeInfo } = useContext(ResumeInfoContext);
 
     useEffect(() => {
         console.log("ViewResume component mounted/updated with resumeId:", resumeId);
@@ -24,74 +25,76 @@ function ViewResume() {
         }
     }, [resumeId]);
 
+    // Add this useEffect to log resumeInfo whenever it changes
+    useEffect(() => {
+        console.log("page.jsx: resumeInfo state updated:", resumeInfo);
+        if (resumeInfo?.personalDetails) {
+            console.log("page.jsx: Personal Details in resumeInfo:", resumeInfo.personalDetails);
+        }
+    }, [resumeInfo]);
+
     const GetResumeInfo = async () => {
         try {
             setLoading(true);
+            setError(null);
             console.log("Fetching resume data for ID:", resumeId);
             
             const resp = await GlobalApi.GetResumeById(resumeId);
             console.log("Resume data from API (full response):", JSON.stringify(resp, null, 2));
+            console.log("Type of resp:", typeof resp);
+            console.log("Does resp have data property:", !!resp?.data);
+            console.log("Does resp.data have data property:", !!resp?.data?.data);
             
-            if (!resp?.data?.data) {
-                console.error("Invalid API response format:", resp);
-                toast.error('Failed to load resume data');
-                setLoading(false);
-                return;
-            }
+            // Removed the check that was causing the error here
+            // if (!resp?.data?.data) {
+            //     throw new Error('Invalid API response format');
+            // }
             
             // Create a deep copy to avoid reference issues
+            // Use the data directly from resp.data as GlobalApi is now ensuring the structure
             const data = JSON.parse(JSON.stringify(resp.data.data));
             console.log("Extracted data object:", data);
             
-            // Check essential fields and fix missing data
-            if (!data.title) data.title = 'Untitled Resume';
-            if (!data.themeColor) data.themeColor = '#9f5bff';
-            
-            // Ensure personalDetails has proper structure
-            if (!data.personalDetails || typeof data.personalDetails !== 'object') {
-                console.warn("Invalid or missing personalDetails - creating default");
-                data.personalDetails = {};
-            }
-            
-            // Make sure all personalDetails fields exist
-            const personalDetailsFields = [
-                'firstName', 'lastName', 'jobTitle', 'address', 
-                'phone', 'email', 'linkedin', 'portfolio'
-            ];
-            
-            personalDetailsFields.forEach(field => {
-                if (data.personalDetails[field] === undefined) {
-                    data.personalDetails[field] = '';
-                }
-            });
-            
-            console.log("Processed personalDetails:", data.personalDetails);
-            
-            // Ensure experience is properly formatted as array
-            if (!data.experience || !Array.isArray(data.experience)) {
-                console.warn("Invalid experience format - resetting to empty array");
-                data.experience = [];
-            }
-            
-            // Ensure education is properly formatted as array
-            if (!data.education || !Array.isArray(data.education)) {
-                console.warn("Invalid education format - resetting to empty array");
-                data.education = [];
-            }
-            
-            // Ensure skills is properly formatted as array
-            if (!data.skills || !Array.isArray(data.skills)) {
-                console.warn("Invalid skills format - resetting to empty array");
-                data.skills = [];
-            }
-            
-            console.log("Final processed resume data:", JSON.stringify(data, null, 2));
-            
-            // Update context directly instead of local state
-            // setResumeInfo(data);
-        } catch (error) {
-            console.error('Error fetching resume:', error);
-            toast.error('Failed to load resume');
+            // Ensure all required sections exist with proper structure
+            const validatedData = {
+                title: data.title || 'Untitled Resume',
+                themeColor: data.themeColor || '#9f5bff',
+                personalDetails: data.personalDetails ? { // Check if personalDetails exists
+                    firstName: data.personalDetails.firstName || 'Your',
+                    lastName: data.personalDetails.lastName || 'Name',
+                    jobTitle: data.personalDetails.jobTitle || 'Your Job Title',
+                    address: data.personalDetails.address || 'Your Address',
+                    phone: data.personalDetails.phone || 'Your Phone Number',
+                    email: data.personalDetails.email || 'your.email@example.com',
+                    linkedin: data.personalDetails.linkedin || 'linkedin.com/yourprofile',
+                    portfolio: data.personalDetails.portfolio || 'yourportfolio.com'
+                } : { // Fallback for the entire personalDetails object
+                    firstName: 'Your',
+                    lastName: 'Name',
+                    jobTitle: 'Your Job Title',
+                    address: 'Your Address',
+                    phone: 'Your Phone Number',
+                    email: 'your.email@example.com',
+                    linkedin: 'linkedin.com/yourprofile',
+                    portfolio: 'yourportfolio.com'
+                },
+                summery: data.summery || '',
+                experience: Array.isArray(data.experience) ? data.experience : [],
+                education: Array.isArray(data.education) ? data.education : [],
+                skills: Array.isArray(data.skills) ? data.skills : [],
+                projects: Array.isArray(data.projects) ? data.projects : [],
+                achievements: Array.isArray(data.achievements) ? data.achievements : [],
+                certifications: Array.isArray(data.certifications) ? data.certifications : []
+            };
+
+            console.log("Setting validated resume data:", validatedData);
+            setResumeInfo(validatedData);
+            console.log('page.jsx: resumeInfo state AFTER setResumeInfo (from fetch):', resumeInfo); // Added log
+        } catch (err) {
+            console.error("Error fetching resume in page.jsx:", err);
+            console.log("Full error object in page.jsx catch:", err);
+            setError(err.message);
+            toast.error(err.message);
         } finally {
             setLoading(false);
         }
@@ -100,9 +103,6 @@ function ViewResume() {
     const HandleDownload = async () => {
         try {
             toast.info('Preparing your resume for download...');
-            
-            // Access resumeInfo from context
-            // const { resumeInfo } = useContext(ResumeInfoContext);
             
             if (!resumeRef.current) {
                 toast.error('Resume preview not available');
@@ -174,31 +174,15 @@ function ViewResume() {
         </div>;
     }
 
-    // Create a deep copy of resumeInfo to prevent reference issues
-    // const safeResumeInfo = resumeInfo ? JSON.parse(JSON.stringify(resumeInfo)) : null;
-    
-    // console.log("ViewResume rendering with processed data:", safeResumeInfo);
-    
-    // if (!safeResumeInfo) {
-    //     return (
-    //         <div className="flex flex-col items-center justify-center min-h-screen">
-    //             <Header />
-    //             <div className="text-center p-10 border rounded-lg mt-10">
-    //                 <h2 className="text-xl font-bold mb-2">Resume Not Found</h2>
-    //                 <p>We couldn't find the resume data. Please go back and check your resume.</p>
-    //                 <Button onClick={() => window.history.back()} className="mt-4">
-    //                     Go Back
-    //                 </Button>
-    //             </div>
-    //         </div>
-    //     );
-    // }
-    
+    if (error) {
+        return <div className="flex items-center justify-center min-h-screen text-red-500">Error: {error}</div>;
+    }
+
     return (
         <ResumeInfoProvider>
             <div id="no-print">
                 <Header />
-                <div className='my-10 mx-10 md:mx-20 lg:mx-36'>
+                <div className='mb-6 mt-2 mx-10 md:mx-20 lg:mx-36'>
                     <h2 className='text-center text-2xl font-medium'>
                         Congrats! Your Ultimate AI generates Resume is ready!</h2>
                     <p className='text-center text-gray-400'>Now you are ready to download your resume and you can share unique 
@@ -207,32 +191,17 @@ function ViewResume() {
                         <Button onClick={HandleDownload} className="flex items-center gap-2">
                             <Download className="w-4 h-4" /> Download
                         </Button>
-                        <RWebShare
-                            data={{
-                                text: "Hello Everyone, This is my resume please open url to see it",
-                                url: `${import.meta.env.VITE_BASE_URL || window.location.origin}/my-resume/${resumeId}/view`,
-                                title: `${resumeInfo?.personalDetails?.firstName || ''} ${resumeInfo?.personalDetails?.lastName || ''} resume`,
-                            }}
-                            onClick={() => toast.success('Resume shared successfully!')}
-                        >
-                            <Button className="flex items-center gap-2">
-                                <Share className="w-4 h-4" /> Share
-                            </Button>
-                        </RWebShare>
                     </div>
                 </div>
             </div>
             {/* This section will show in both view and print mode */}
-            <div className="mx-auto max-w-4xl mb-12" id="preview-container">
+            <div className="mx-auto max-w-4xl mb-12 pt-16" id="preview-container">
                 <div ref={resumeRef} className="print-section" id="print-area">
-                    <div id="resume-data-debug" style={{ display: 'none' }}>
-                        {JSON.stringify(resumeInfo)}
-                    </div>
-                    <ResumePreview />
+                    <ResumePreview key={JSON.stringify(resumeInfo?.personalDetails)} />
                 </div>
             </div>
         </ResumeInfoProvider>
-    )
-}
+    );
+};
 
-export default ViewResume
+export default ViewResume;

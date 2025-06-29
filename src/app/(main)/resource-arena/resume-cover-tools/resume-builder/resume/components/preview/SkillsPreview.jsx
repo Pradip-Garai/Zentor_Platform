@@ -62,12 +62,12 @@ function SkillsPreview({resumeInfo}) {
       }} />
 
       {skills.length > 0 ? (
-        <div className='grid grid-cols-2 gap-3 my-4'>
+        <div className='grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 my-4'>
           {skills.map((skill, index) => (
-            <div key={index} className='flex items-center justify-between'>
-              <h2 className='text-xs'>{skill.name}</h2>
-              <div className='h-2 bg-gray-200 w-[120px]'>
-                <div className='h-2'
+            <div key={index} className='flex items-center gap-4'>
+              <h2 className='text-xs font-medium w-24'>{skill.name}</h2>
+              <div className='h-2 bg-gray-200 w-full rounded-full'>
+                <div className='h-2 rounded-full'
                   style={{
                     backgroundColor: resumeInfo?.themeColor || '#000000',
                     width: (Number(skill.rating) || 0) * 20 + '%'
