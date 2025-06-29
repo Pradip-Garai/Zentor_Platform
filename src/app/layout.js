@@ -18,14 +18,21 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1.0,
+  maximumScale: 1.0,
+  userScalable: false,
+};
+
 export const metadata = {
   title: "Zentor",
   description: "A calm and focused guide on your journey to success",
-  viewport: "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no",
 };
 
 export default function RootLayout({ children }) {
-  return (    <html lang="en" suppressHydrationWarning>
+  return (
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="stylesheet" href="/mobile-gap-fix.css" />
       </head>
@@ -45,19 +52,17 @@ export default function RootLayout({ children }) {
               <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-3xl"></div>
               <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-3xl"></div>
             </div>
-
             {/* Toast notifications */}
             <Toaster position="top-right" />
-
             {/* Header */}
-            <Header />            {/* Main content */}            <main className="relative z-10 flex-1 w-full max-w-[100vw] overflow-x-hidden p-0">
-              <div className="mx-auto w-full">
-                {children}
-              </div>
+            <Header /> {/* Main content */}{" "}
+            <main className="relative z-10 flex-1 w-full max-w-[100vw] overflow-x-hidden p-0">
+              <div className="mx-auto w-full">{children}</div>
             </main>
-
             {/* Footer */}
-            <FooterWrapper />            {/* Emergency reset script for loading portal and layout issues - hydration safe version */}            <script 
+            <FooterWrapper />{" "}
+            {/* Emergency reset script for loading portal and layout issues - hydration safe version */}{" "}
+            <script
               dangerouslySetInnerHTML={{
                 __html: `
                   // Only run script after hydration is complete
@@ -86,7 +91,7 @@ export default function RootLayout({ children }) {
                       }, 200);
                     });
                   }
-                `
+                `,
               }}
             />
           </AuthContextProvider>

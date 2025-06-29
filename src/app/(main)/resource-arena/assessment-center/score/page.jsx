@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import CircularProgress from "@/components/ui/CircularProgress";
 
-const ScorePage = () => {
+// Separate component that uses useSearchParams
+const ScoreContent = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const score = parseInt(searchParams.get("score"), 10);
@@ -22,7 +23,7 @@ const ScorePage = () => {
       setQuizDetails(JSON.parse(details));
     }
     if (!isNaN(score) && !isNaN(totalQuestions) && totalQuestions > 0) {
-      const percentageOutOf20 = (score / 20) * 100;
+      const percentageOutOf20 = (score / totalQuestions) * 100; // Fixed calculation
       setDisplayScore(score);
       setScorePercentage(percentageOutOf20);
       setScoreOutOf100(percentageOutOf20);
@@ -229,6 +230,24 @@ const ScorePage = () => {
         )}
       </div>
     </div>
+  );
+};
+
+const LoadingScore = () => (
+  <div className="min-h-screen bg-black/70 mt-4 text-white py-12 px-4 flex items-center justify-center">
+    <div className="text-center">
+      <div className="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p className="text-xl">Loading results...</p>
+    </div>
+  </div>
+);
+
+// Main component with Suspense boundary
+const ScorePage = () => {
+  return (
+    <Suspense fallback={<LoadingScore />}>
+      <ScoreContent />
+    </Suspense>
   );
 };
 
