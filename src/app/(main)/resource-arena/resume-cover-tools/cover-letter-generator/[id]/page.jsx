@@ -251,7 +251,7 @@ const CoverLetter = ({ params }) => {
           <FadeInContent>
             <Card className="border-2 border-gray-200 dark:border-gray-700 transition-all duration-300 shadow-lg  dark:bg-gray-900/50 backdrop-blur-sm">
               <CardHeader className="border-b border-gray-100 dark:border-gray-800">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex ml-5 flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>                    
                     <CardTitle className="text-2xl font-bold bg-primary text-transparent bg-clip-text">
                       {coverLetter.jobTitle} at {coverLetter.companyName}

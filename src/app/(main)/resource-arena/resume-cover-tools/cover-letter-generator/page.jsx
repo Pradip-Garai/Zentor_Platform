@@ -187,7 +187,7 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
     hidden: { y: 20, opacity: 0 },
     show: { y: 0, opacity: 1, transition: { duration: 0.5 } },
   };  return (
-    <div className="relative mt-8 bg-gradient-to-b from-black/60 to-black/80 min-h-screen py-8 px-6 overflow-hidden">
+    <div className="relative mt-8 bg-black/80 min-h-screen py-8 px-6 overflow-hidden">
       <DotBackground className="opacity-30" />
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div 
@@ -198,7 +198,7 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
         >          
         <motion.h1 
             variants={itemVariants}
-            className="bg-primary text-3xl sm:text-6xl font-extrabold tracking-tight text-transparent bg-clip-text pb-2"
+            className="bg-primary text-3xl sm:text-6xl font-bold tracking-tight text-transparent bg-clip-text pb-2"
           >
             Cover Letter Generator
           </motion.h1>
@@ -229,7 +229,7 @@ export default function CoverLetterPage() {  const { user, loading } = useAuth()
             <LoadingScreen message="Loading your cover letters..." />
           ) : (
             <FadeInContent delay={0.3}>
-              <CoverLetterList coverLetters={coverLetters} />
+              <CoverLetterList coverLetters={coverLetters} setCoverLetters={setCoverLetters} />
             </FadeInContent>
           )}
         
