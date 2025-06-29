@@ -2,6 +2,22 @@
 // This is a placeholder. Add your API logic here as needed.
 
 const GlobalApi = {
+  async DeleteResumeById(resumeId) {
+    if (!resumeId) throw new Error('Resume ID is required');
+    try {
+      const resp = await fetch(`/api/resume?id=${resumeId}`, {
+        method: 'DELETE',
+      });
+      if (!resp.ok) {
+        const error = await resp.text();
+        throw new Error(`Failed to delete resume: ${error}`);
+      }
+      return resp.json();
+    } catch (error) {
+      console.error('Error deleting resume:', error);
+      throw error;
+    }
+  },
   async UpdateResumeDetail(resumeId, data) {
     if (!resumeId) throw new Error('Resume ID is required');
     if (!data) throw new Error('Data is required for update');
