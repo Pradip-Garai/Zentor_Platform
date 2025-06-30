@@ -352,7 +352,7 @@ export default function OnboardingPage() {
                                         </select>
                                     </div>
 
-                                    <div className="space-y-2">
+                                    <div className="space-y-2 xl:w-207 w-full">
                                         <Label htmlFor="student-skills">Skills</Label>
                                         <Input
                                             id="student-skills"
@@ -452,7 +452,7 @@ export default function OnboardingPage() {
                                         </select>
                                     </div>
 
-                                    <div className="space-y-2">
+                                    <div className="space-y-2 xl:w-207">
                                         <Label htmlFor="prof-skills">Skills</Label>
                                         <Input
                                             id="prof-skills"
