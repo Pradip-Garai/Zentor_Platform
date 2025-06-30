@@ -102,5 +102,4 @@ function EditResume() {
     </div>
   );
 }
-
 export default EditResume;
