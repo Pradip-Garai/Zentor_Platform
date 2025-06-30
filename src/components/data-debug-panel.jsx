@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { validateUserCollections, ensureDashboardCollections } from '@/lib/dashboard';
 import { getAuth } from 'firebase/auth';
 
@@ -15,11 +15,12 @@ export function DataDebugPanel() {
 
   const checkCollections = async () => {
     if (!userId) {
-      toast({
-        title: "Not logged in",
-        description: "You must be logged in to check data",
-        variant: "destructive"
-      });
+      toast(
+        <div>
+          <strong className="text-red-500">Not logged in</strong>
+          <div>You must be logged in to check data</div>
+        </div>
+      );
       return;
     }
     
@@ -27,17 +28,20 @@ export function DataDebugPanel() {
     try {
       const status = await validateUserCollections(userId);
       setResult(status);
-      toast({
-        title: "Data Check Complete",
-        description: "Check the debug panel for results"
-      });
+      toast(
+        <div>
+          <strong>Data Check Complete</strong>
+          <div>Check the debug panel for results</div>
+        </div>
+      );
     } catch (error) {
       console.error("Error checking collections:", error);
-      toast({
-        title: "Error",
-        description: "Failed to check data collections",
-        variant: "destructive"
-      });
+      toast(
+        <div>
+          <strong className="text-red-500">Error</strong>
+          <div>Failed to check data collections</div>
+        </div>
+      );
     } finally {
       setLoading(false);
     }
@@ -45,11 +49,12 @@ export function DataDebugPanel() {
   
   const fixCollections = async () => {
     if (!userId) {
-      toast({
-        title: "Not logged in",
-        description: "You must be logged in to fix data",
-        variant: "destructive"
-      });
+      toast(
+        <div>
+          <strong className="text-red-500">Not logged in</strong>
+          <div>You must be logged in to fix data</div>
+        </div>
+      );
       return;
     }
     
@@ -58,18 +63,20 @@ export function DataDebugPanel() {
       await ensureDashboardCollections(userId);
       const status = await validateUserCollections(userId);
       setResult(status);
-      toast({
-        title: "Data Fixed",
-        description: "Firebase collections have been created/fixed",
-        variant: "success"
-      });
+      toast(
+        <div>
+          <strong className="text-green-500">Data Fixed</strong>
+          <div>Firebase collections have been created/fixed</div>
+        </div>
+      );
     } catch (error) {
       console.error("Error fixing collections:", error);
-      toast({
-        title: "Error",
-        description: "Failed to fix data collections",
-        variant: "destructive"
-      });
+      toast(
+        <div>
+          <strong className="text-red-500">Error</strong>
+          <div>Failed to fix data collections</div>
+        </div>
+      );
     } finally {
       setLoading(false);
     }

@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { getDashboardData, initializeInsights, ensureDashboardCollections, validateUserCollections } from '@/lib/dashboard';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
-import { toast } from '@/components/ui/use-toast';
+// import { toast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 import { DataDebugPanel } from '@/components/data-debug-panel';
 
 const DashboardContent = () => {
@@ -57,11 +58,12 @@ const DashboardContent = () => {
         } catch (err) {
           console.error("Error loading dashboard:", err);
           setError("Failed to load dashboard data. Please try again later.");
-          toast({
-            title: "Error",
-            description: "Failed to load dashboard data",
-            variant: "destructive"
-          });
+          toast(
+            <div>
+              <strong className="text-red-500">Error</strong>
+              <div>Failed to load dashboard data</div>
+            </div>
+          );
         } finally {
           setLoading(false);
         }
@@ -318,11 +320,6 @@ const DashboardContent = () => {
         {process.env.NODE_ENV !== 'production' && (
           <DataDebugPanel />
         )}
-
-        {/* Debug Panel (visible only to admins) */}
-        <div className="mt-12">
-          <DataDebugPanel />
-        </div>
       </div>
     </div>
   );
