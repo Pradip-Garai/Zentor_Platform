@@ -1,6 +1,7 @@
 "use client"; // This marks it as a Client Component
 
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -33,63 +34,46 @@ const ContactForm = () => {
     e.preventDefault();
     setIsLoading(true);
     setFormStatus({ type: '', message: '' });
-    
+
     const formData = {
       firstname: e.target.firstname.value,
       lastname: e.target.lastname.value,
       email: e.target.email.value,
       subject: e.target.subject.value,
       message: e.target.message.value,
-      agreeToTerms: e.target.agreeToTerms.checked
+      agreeToTerms: e.target.agreeToTerms ? e.target.agreeToTerms.checked : false
     };
-    
+
     const validationErrors = validateForm(formData);
-    
     if (Object.keys(validationErrors).length > 0) {
       setFormErrors(validationErrors);
       setIsLoading(false);
       return;
     }
-    
     setFormErrors({});
-    
+
     try {
-      // Here you would typically send the data to your backend
-      console.log("Form submitted", formData);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      setFormStatus({
-        type: 'success',
-        message: 'Thank you for contacting us! We will get back to you soon.'
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
       });
-      
-      // Reset the form
-      e.target.reset();
+      const data = await res.json();
+      if (data.success) {
+        toast.success('Thank you for contacting us! We will get back to you soon.');
+        e.target.reset();
+      } else {
+        toast.error('Failed to send message. Please try again later.');
+      }
     } catch (error) {
-      console.error('Form submission error:', error);
-      setFormStatus({
-        type: 'error',
-        message: 'Something went wrong. Please try again later.'
-      });
+      toast.error('Something went wrong. Please try again later.');
     } finally {
       setIsLoading(false);
     }
   };
   return (
     <form className="w-full max-w-3xl mx-auto px-4 sm:px-6 my-8" onSubmit={handleSubmit}>
-      {formStatus.message && (
-        <div 
-          className={`mb-6 p-4 rounded-md text-sm sm:text-base ${
-            formStatus.type === 'success' 
-              ? 'bg-green-50 text-green-700 border border-green-200 dark:bg-green-900/30 dark:text-green-300 dark:border-green-800' 
-              : 'bg-red-50 text-red-700 border border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800'
-          }`}
-        >
-          {formStatus.message}
-        </div>
-      )}
+
       
       <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <LabelInputContainer>
