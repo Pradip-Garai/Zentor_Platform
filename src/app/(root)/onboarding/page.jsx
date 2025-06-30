@@ -242,7 +242,7 @@ export default function OnboardingPage() {
     ));
 
     return (
-        <div className="flex min-h-screen p-4 md:p-8">
+        <div className="flex mt-15 bg-black/70 min-h-screen p-4 md:p-8">
             <div className="w-full max-w-4xl mx-auto">
                 <div className="rounded-lg border bg-background/50 p-6 md:p-8 shadow-sm">
                     <h1 className="text-3xl font-bold mb-2">Complete Your Profile</h1>
