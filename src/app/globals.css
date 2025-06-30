@@ -418,5 +418,7 @@ body:not(.loading-portal-active) #zentor-loading-portal {
 /* For Firefox */
 html {
   scrollbar-width: none; /* Hide scrollbar in Firefox */
-  scrollbar-color: #3b82f6 #18181b; /* Thumb color Track color */
+  scrollbar-color: gray #18181b; /* Thumb color Track color */
 }
+
+

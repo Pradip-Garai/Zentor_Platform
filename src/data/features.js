@@ -1,28 +1,41 @@
-import { BrainCircuit, Briefcase, LineChart, ScrollText } from "lucide-react";
+
+import { Briefcase, LineChart, ScrollText, Users, FileText, Compass, BarChart3, MessageCircle } from "lucide-react";
 
 export const features = [
   {
-    icon: <BrainCircuit className="w-10 h-10 mb-4 text-primary" />,
-    title: "AI-Driven Career Coaching",
+    icon: <LineChart className="w-10 h-10 mb-4 text-primary" />,
+    title: "Explore Companies & Tech",
     description:
-      "Receive expert career guidance tailored to your goals using intelligent AI algorithms.",
+      "Discover company insights, industry trends, and explore the latest technologies to stay ahead in your field.",
   },
   {
     icon: <Briefcase className="w-10 h-10 mb-4 text-primary" />,
-    title: "Interactive Interview Prep",
+    title: "Interview & Placement Prep",
     description:
-      "Practice with job-specific questions and get real-time AI feedback to sharpen your responses.",
+      "Prepare for every round with aptitude, coding, HR, and technical resources, plus real interview questions.",
   },
   {
-    icon: <LineChart className="w-10 h-10 mb-4 text-primary" />,
-    title: "Live Industry Trends",
+    icon: <FileText className="w-10 h-10 mb-4 text-primary" />,
+    title: "Resume & Cover Tools",
     description:
-      "Access up-to-date market insights, skill demand, and salary benchmarks for smarter decisions.",
+      "Build ATS-friendly resumes, generate standout cover letters, and check your resume with AI-powered tools.",
   },
   {
-    icon: <ScrollText className="w-10 h-10 mb-4 text-primary" />,
-    title: "AI-Enhanced Resume Builder",
+    icon: <Compass className="w-10 h-10 mb-4 text-primary" />,
+    title: "Pathfinder",
     description:
-      "Create optimized, professional resumes that pass ATS filters and stand out to recruiters.",
+      "Generate personalized roadmaps, set goals, and analyze skill gaps for any topic you want to master.",
+  },
+  {
+    icon: <BarChart3 className="w-10 h-10 mb-4 text-primary" />,
+    title: "Assessment Center",
+    description:
+      "Take skill evaluation tests, topic-wise quizzes, and get performance insights to track your growth.",
+  },
+  {
+    icon: <Users className="w-10 h-10 mb-4 text-primary" />,
+    title: "Community Space",
+    description:
+      "Join discussion forums, share resources, and network with like-minded individuals.",
   },
 ];

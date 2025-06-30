@@ -1,24 +1,29 @@
-import { UserPlus, FileEdit, Users, LineChart } from "lucide-react";
+import { UserPlus, Compass, FileEdit, Users, BarChart3, LineChart } from "lucide-react";
 
 export const howItWorks = [
   {
-    title: "Personalized Onboarding",
-    description: "Tell us about your background and goals to tailor your career journey.",
+    title: "Sign Up & Personalize",
+    description: "Create your account and set your background, goals, and interests for a tailored experience.",
     icon: <UserPlus className="w-8 h-8 text-primary" />,
   },
   {
-    title: "Build Your Career Toolkit",
-    description: "Generate powerful, ATS-friendly resumes and standout cover letters effortlessly.",
+    title: "Explore Resource Arena",
+    description: "Access curated resources: company insights, interview prep, resume tools, assessments, and community forums.",
+    icon: <Compass className="w-8 h-8 text-primary" />,
+  },
+  {
+    title: "Build & Optimize Resume",
+    description: "Use AI-powered tools to create, edit, and check ATS-friendly resumes and generate cover letters.",
     icon: <FileEdit className="w-8 h-8 text-primary" />,
   },
   {
-    title: "Master Your Interviews",
-    description: "Practice with AI-simulated interviews and get instant, role-specific feedback.",
+    title: "Practice & Prepare",
+    description: "Prepare for interviews with real questions, quizzes, and skill assessments for every placement round.",
     icon: <Users className="w-8 h-8 text-primary" />,
   },
   {
-    title: "Measure Your Growth",
-    description: "Track your performance and progress with smart analytics and insights.",
-    icon: <LineChart className="w-8 h-8 text-primary" />,
+    title: "Track Progress & Get Insights",
+    description: "Monitor your growth, receive feedback, and adjust your learning path with analytics and personalized recommendations.",
+    icon: <BarChart3 className="w-8 h-8 text-primary" />,
   },
 ];
