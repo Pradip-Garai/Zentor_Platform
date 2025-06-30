@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { LoadingScreen } from '@/components/ui/loading-screen';
+import { initializeUser } from '@/lib/user-init';
 
 export default function ProtectedRoute({ children, requireProfile = true }) {
   const { user, loading, isProfileComplete, checkProfileCompletion } = useAuth();
@@ -76,6 +77,20 @@ export default function ProtectedRoute({ children, requireProfile = true }) {
       if (!loading && !user) {
         router.push('/auth/signin');
         return;
+      }
+
+      // Initialize user data if authenticated
+      if (user) {
+        try {
+          await initializeUser(user.uid, {
+            email: user.email,
+            displayName: user.displayName || '',
+            photoURL: user.photoURL || '',
+          });
+        } catch (error) {
+          console.error("Error initializing user data:", error);
+          // Continue anyway - we don't want to block the user
+        }
       }
 
       // If user is authenticated but we need to check profile completion

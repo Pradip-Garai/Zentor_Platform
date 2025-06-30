@@ -6,7 +6,10 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "init-dashboard": "node scripts/init-dashboard-data.js",
+    "init-test-user": "node scripts/init-test-user-data.js",
+    "check-firebase": "node scripts/check-firebase.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
