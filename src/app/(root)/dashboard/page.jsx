@@ -90,8 +90,8 @@ const DashboardContent = () => {
         {/* Welcome & Quick Actions */}
         <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between bg-black/80 gap-6">
           <div>
-            <h1 className="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-white to-blue-300 text-transparent bg-clip-text mb-2 drop-shadow-lg">Welcome to Your Dashboard</h1>
-            <p className="text-lg text-gray-300 max-w-2xl">
+            <h1 className="text-4xl md:text-5xl font-bold bg-white text-transparent bg-clip-text mb-2 drop-shadow-lg">Welcome to Your Dashboard</h1>
+            <p className="text-lg text-gray-300 max-w-4xl">
               Accelerate your career with Zentor. Access all your tools, progress, and insights in one place.
             </p>
           </div>
@@ -275,28 +275,6 @@ const DashboardContent = () => {
               
             </CardContent>
           </Card>
-        </div>
-
-        {/* Features & Shortcuts */}
-        <div className="mb-12 items-center justify-center">
-          <h2 className="text-2xl text-center items-center font-bold mb-7 text-white">Your Tools & Features</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {features.map((feature, index) => {
-              return (
-                <Card
-                  key={index}
-                  className="border-2 hover:border-primary transition-colors duration-300">
-                  <CardContent className="pt-2 text-center flex flex-col items-center">
-                    <div className="flex flex-col items-center justify-center">
-                      {feature.icon}
-                      <h3 className="text-md font-bold mb-2">{feature.title}</h3>
-                      <p className="text-muted-foreground">{feature.description}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
-          </div>
         </div>
 
         {/* Support/Contact */}
