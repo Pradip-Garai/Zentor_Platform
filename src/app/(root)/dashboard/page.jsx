@@ -1,84 +1,113 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import ProtectedRoute from '@/components/protected-route';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { LoadingScreen } from '@/components/ui/loading-screen';
-import { DotBackground } from '@/components/ui/DotBackground';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { LearningProgress } from '@/components/learning-progress';
-import IndustryInsightView from '@/components/IndustryInsight-view';
 import Link from 'next/link';
-import { features } from '@/data/features';
-
-// Component that uses searchParams
-const mockProgressTopics = [
-  { label: 'Resume Created', completed: true },
-  { label: 'Cover Letter Generated', completed: true },
-  { label: 'First Assessment Completed', completed: false },
-  { label: 'Profile Completed', completed: false },
-  { label: 'Joined Community', completed: false },
-];
-
-const mockAnalytics = {
-  completionRate: 40,
-  activeDays: 12,
-  streak: 3,
-  feedback: 'Great start! Complete your profile and first assessment to unlock more features.',
-  recommendations: [
-    'Complete your profile for personalized job matches.',
-    'Take your first assessment to benchmark your skills.',
-    'Explore trending industry resources.',
-  ],
-  recentActivity: [
-    { action: 'Generated a Cover Letter', date: '2025-06-28' },
-    { action: 'Created Resume', date: '2025-06-27' },
-    { action: 'Joined Zentor Community', date: '2025-06-25' },
-  ],
-};
-
-const mockIndustryInsights = {
-  salaryRanges: [
-    { role: 'Software Engineer', min: 600, median: 1200, max: 2000 },
-    { role: 'Data Analyst', min: 500, median: 1000, max: 1800 },
-  ],
-  marketOutlook: 'Positive',
-  growthRate: 8.2,
-  demandLevel: 'High',
-  topSkills: ['React', 'Node.js', 'SQL', 'Communication'],
-  keyTrends: ['Remote Work', 'AI Integration', 'Upskilling'],
-  recommendedSkills: ['TypeScript', 'Cloud', 'Leadership'],
-  lastUpdated: new Date().toISOString(),
-  nextUpdate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7).toISOString(),
-};
-
-
-// Mock assessment scores data
-const mockAssessmentScores = {
-  bestScore: 92,
-  recentScores: [
-    { date: '2025-06-28', score: 88 },
-    { date: '2025-06-20', score: 92 },
-    { date: '2025-06-10', score: 75 },
-    { date: '2025-06-01', score: 60 },
-    { date: '2025-05-20', score: 70 },
-  ],
-  average: 81,
-  attempts: 5,
-  goal: 95,
-};
+import { getDashboardData, initializeInsights, ensureDashboardCollections, validateUserCollections } from '@/lib/dashboard';
+import { getAuth, onAuthStateChanged } from 'firebase/auth';
+import { toast } from '@/components/ui/use-toast';
+import { DataDebugPanel } from '@/components/data-debug-panel';
 
 const DashboardContent = () => {
   const searchParams = useSearchParams();
-  const error = searchParams.get('error');
+  const urlError = searchParams.get('error');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [dashboardData, setDashboardData] = useState(null);
+  const router = useRouter();
+  const auth = getAuth();
+  
+  useEffect(() => {
+    // Setup auth listener
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          setLoading(true);
+          console.log("Logged in user:", user.uid);
+          
+          // For development, we'll use a test user if running locally
+          const userId = process.env.NODE_ENV === 'development' 
+            ? "test-user-123" // Use test user in development
+            : user.uid;
+            
+          console.log("Using user ID for dashboard:", userId);
+            
+          // First validate if collections exist
+          console.log("Validating Firebase collections...");
+          const validationResult = await validateUserCollections(userId);
+          console.log("Collection validation:", validationResult);
+          
+          // If any collection is missing, ensure they all exist
+          if (Object.values(validationResult).includes(false)) {
+            console.log("Some collections are missing, ensuring they exist...");
+            await ensureDashboardCollections(userId);
+            console.log("Collections ensured.");
+          }
+          
+          // Now fetch dashboard data
+          console.log("Fetching dashboard data...");
+          const data = await getDashboardData(userId);
+          console.log("Dashboard data loaded successfully");
+          setDashboardData(data);
+        } catch (err) {
+          console.error("Error loading dashboard:", err);
+          setError("Failed to load dashboard data. Please try again later.");
+          toast({
+            title: "Error",
+            description: "Failed to load dashboard data",
+            variant: "destructive"
+          });
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        setLoading(false);
+        router.push('/auth/login');
+      }
+    });
+    
+    return () => unsubscribe();
+  }, [auth, router]);
+
+  if (loading) {
+    return <LoadingScreen message="Loading your dashboard..." />;
+  }
+
+  if (error) {
+    return (
+      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-12">
+        <Alert variant="destructive">
+          <AlertTitle>Error</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="container max-w-7xl mx-auto px-4 md:px-8 py-12">
+        <Alert>
+          <AlertTitle>No Data Available</AlertTitle>
+          <AlertDescription>
+            We couldn't load your dashboard data. Please try refreshing the page.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  const { progressTopics, analytics, assessmentScores, recentActivity, industryInsights, userData } = dashboardData;
 
   return (
     <div className="relative min-h-screen mt-6 w-full overflow-hidden flex flex-col items-center justify-start bg-black/80">
-      {/* <DotBackground className="absolute inset-0" /> */}
       <div className="container max-w-7xl mx-auto px-4 md:px-8 py-12 relative z-10">
-        {error === 'admin-access-denied' && (
+        {urlError === 'admin-access-denied' && (
           <Alert variant="destructive" className="mb-6">
             <AlertTitle>Access Denied</AlertTitle>
             <AlertDescription>
@@ -112,15 +141,15 @@ const DashboardContent = () => {
               <div className="mb-4">
                 <div className="flex justify-between mb-1">
                   <span className="text-sm font-medium text-blue-400">Completion</span>
-                  <span className="text-sm font-medium text-blue-400">{mockAnalytics.completionRate}%</span>
+                  <span className="text-sm font-medium text-blue-400">{analytics.completionRate}%</span>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-2.5">
-                  <div className="bg-gradient-to-r from-blue-500 to-blue-300 h-2.5 rounded-full transition-all duration-500" style={{ width: `${mockAnalytics.completionRate}%` }}></div>
+                  <div className="bg-gradient-to-r from-blue-500 to-blue-300 h-2.5 rounded-full transition-all duration-500" style={{ width: `${analytics.completionRate}%` }}></div>
                 </div>
               </div>
               {/* Progress List */}
               <ul className="space-y-2">
-                {mockProgressTopics.map((topic, idx) => (
+                {progressTopics.map((topic, idx) => (
                   <li key={idx} className="flex items-center gap-2">
                     <span className={`inline-block w-3 h-3 rounded-full ${topic.completed ? 'bg-green-400' : 'bg-gray-500'}`}></span>
                     <span className={topic.completed ? 'text-white' : 'text-gray-400'}>{topic.label}</span>
@@ -142,19 +171,19 @@ const DashboardContent = () => {
               <div className="mb-3">
                 <div className="flex items-center gap-2 text-sm text-gray-300">
                   <span>Active Days:</span>
-                  <span className="font-bold text-blue-400">{mockAnalytics.activeDays}</span>
+                  <span className="font-bold text-blue-400">{analytics.activeDays}</span>
                   <span className="ml-4">Streak:</span>
-                  <span className="font-bold text-green-400">{mockAnalytics.streak} days</span>
+                  <span className="font-bold text-green-400">{analytics.streak} days</span>
                 </div>
               </div>
               <div className="mb-3">
                 <span className="block text-sm text-gray-400 mb-1">Feedback:</span>
-                <span className="text-white text-sm">{mockAnalytics.feedback}</span>
+                <span className="text-white text-sm">{analytics.feedback}</span>
               </div>
               <div>
                 <span className="block text-sm text-gray-400 mb-1">Recommended for you:</span>
                 <ul className="list-disc list-inside text-blue-300 text-sm">
-                  {mockAnalytics.recommendations.map((rec, idx) => (
+                  {analytics.recommendations.map((rec, idx) => (
                     <li key={idx}>{rec}</li>
                   ))}
                 </ul>
@@ -175,25 +204,25 @@ const DashboardContent = () => {
                 <div className="flex-1">
                   <div className="mb-2 flex items-center justify-between text-sm text-gray-300">
                     <span>Best Score:</span>
-                    <span className="font-bold text-green-400">{mockAssessmentScores.bestScore}</span>
+                    <span className="font-bold text-green-400">{assessmentScores.bestScore}</span>
                   </div>
                   <div className="mb-2 flex items-center justify-between text-sm text-gray-300">
                     <span>Average:</span>
-                    <span className="font-bold text-blue-400">{mockAssessmentScores.average}</span>
+                    <span className="font-bold text-blue-400">{assessmentScores.average}</span>
                   </div>
                   <div className="mb-2 flex items-center justify-between text-sm text-gray-300">
                     <span>Attempts:</span>
-                    <span className="font-bold text-yellow-400">{mockAssessmentScores.attempts}</span>
+                    <span className="font-bold text-yellow-400">{assessmentScores.attempts}</span>
                   </div>
                   <div className="mb-2 flex items-center justify-between text-sm text-gray-300">
                     <span>Goal:</span>
-                    <span className="font-bold text-purple-400">{mockAssessmentScores.goal}</span>
+                    <span className="font-bold text-purple-400">{assessmentScores.goal}</span>
                   </div>
                   {/* Progress toward goal */}
                   <div className="mb-2">
                     <span className="block text-xs text-gray-400 mb-1">Progress to Goal:</span>
                     <div className="w-full bg-gray-700 rounded-full h-2.5">
-                      <div className="bg-gradient-to-r from-green-400 to-purple-400 h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min((mockAssessmentScores.bestScore / mockAssessmentScores.goal) * 100, 100)}%` }}></div>
+                      <div className="bg-gradient-to-r from-green-400 to-purple-400 h-2.5 rounded-full transition-all duration-500" style={{ width: `${Math.min((assessmentScores.bestScore / assessmentScores.goal) * 100, 100)}%` }}></div>
                     </div>
                   </div>
                   <button className="mt-2 px-3 py-1 bg-blue-700 text-white rounded hover:bg-blue-800 text-xs">View Details</button>
@@ -202,7 +231,7 @@ const DashboardContent = () => {
                 <div className="flex-1 flex flex-col items-center justify-center">
                   <span className="block text-xs text-gray-400 mb-1">Assessment History</span>
                   <div className="w-full h-24 flex items-end gap-1">
-                    {mockAssessmentScores.recentScores.map((item, idx) => (
+                    {assessmentScores.recentScores.map((item, idx) => (
                       <div key={idx} className="flex flex-col items-center justify-end h-full">
                         <div
                           className="w-4 rounded-t bg-blue-500"
@@ -228,7 +257,7 @@ const DashboardContent = () => {
             </CardHeader>
             <CardContent>
               <ul className="divide-y divide-gray-700">
-                {mockAnalytics.recentActivity.map((item, idx) => (
+                {recentActivity.map((item, idx) => (
                   <li key={idx} className="py-2 flex flex-col">
                     <span className="text-white text-sm">{item.action}</span>
                     <span className="text-xs text-gray-400">{item.date}</span>
@@ -252,24 +281,24 @@ const DashboardContent = () => {
                 <div className="flex flex-wrap gap-4 mb-2">
                   <div>
                     <span className="block text-xs text-gray-400">Market Outlook</span>
-                    <span className="font-bold text-blue-300">{mockIndustryInsights.marketOutlook}</span>
+                    <span className="font-bold text-blue-300">{industryInsights.marketOutlook}</span>
                   </div>
                   <div>
                     <span className="block text-xs text-gray-400">Demand Level</span>
-                    <span className="font-bold text-green-300">{mockIndustryInsights.demandLevel}</span>
+                    <span className="font-bold text-green-300">{industryInsights.demandLevel}</span>
                   </div>
                   <div>
                     <span className="block text-xs text-gray-400">Growth Rate</span>
-                    <span className="font-bold text-yellow-300">{mockIndustryInsights.growthRate}%</span>
+                    <span className="font-bold text-yellow-300">{industryInsights.growthRate}%</span>
                   </div>
                 </div>
                 <div className="mb-2">
                   <span className="block text-xs text-gray-400">Top Skills</span>
-                  <span className="text-sm text-white">{mockIndustryInsights.topSkills.slice(0, 4).join(', ')}</span>
+                  <span className="text-sm text-white">{industryInsights.topSkills.slice(0, 4).join(', ')}</span>
                 </div>
                 <div className="mb-2">
                   <span className="block text-xs text-gray-400">Key Trends</span>
-                  <span className="text-sm text-white">{mockIndustryInsights.keyTrends.slice(0, 3).join(', ')}</span>
+                  <span className="text-sm text-white">{industryInsights.keyTrends.slice(0, 3).join(', ')}</span>
                 </div>
               </div>
               
@@ -283,6 +312,16 @@ const DashboardContent = () => {
           <Link href="/contact">
             <Button variant="outline">Contact Support</Button>
           </Link>
+        </div>
+        
+        {/* Debug Panel - Remove this in production */}
+        {process.env.NODE_ENV !== 'production' && (
+          <DataDebugPanel />
+        )}
+
+        {/* Debug Panel (visible only to admins) */}
+        <div className="mt-12">
+          <DataDebugPanel />
         </div>
       </div>
     </div>
