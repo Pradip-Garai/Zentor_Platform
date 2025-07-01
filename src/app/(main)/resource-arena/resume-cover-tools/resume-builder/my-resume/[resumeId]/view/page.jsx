@@ -116,7 +116,7 @@ function ViewResume() {
         toast.error('Resume preview not available.');
         return;
       }
-
+      
       const resumeElement = resumeRef.current;
 
       resumeElement.classList.add('force-pdf-colors');
