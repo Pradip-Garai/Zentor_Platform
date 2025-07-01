@@ -11,6 +11,9 @@ import Achievements from "./forms/Achievements"; // Import the Achievements comp
 import Certifications from "./forms/Certifications"; // Import the Certifications component
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
+import { ResumeInfoContext } from "@/context/ResumeInfoContext";
+import { getFirestore, doc, updateDoc } from "firebase/firestore";
+import { toast } from "sonner";
 
 function FormSection() {
   const [activeFormIndex, setActiveFormIndex] = useState(1);
@@ -18,14 +21,29 @@ function FormSection() {
   const params = useParams();
   const resumeId = params?.resumeId;
   const router = useRouter();
+  const { resumeInfo } = React.useContext(ResumeInfoContext);
+
+  // Save all resumeInfo to Firestore before navigating to preview
+  const saveAllAndPreview = async () => {
+    if (!resumeId) return;
+    const db = getFirestore();
+    try {
+      await updateDoc(doc(db, "resumes", resumeId), resumeInfo);
+      toast.success("All resume data saved!");
+      router.push(
+        `/resource-arena/resume-cover-tools/resume-builder/my-resume/${resumeId}/view`
+      );
+    } catch (error) {
+      toast.error("Failed to save all data before preview.");
+      console.error("Error saving all resume data:", error);
+    }
+  };
 
   // Handle navigation to view page - adjust index since Projects is added
   React.useEffect(() => {
     // Navigate to view page when activeFormIndex reaches 9 (after Certifications)
     if (activeFormIndex === 9 && resumeId) {
-      router.push(
-        `/resource-arena/resume-cover-tools/resume-builder/my-resume/${resumeId}/view`
-      );
+      saveAllAndPreview();
     }
     // eslint-disable-next-line
   }, [activeFormIndex, resumeId]);

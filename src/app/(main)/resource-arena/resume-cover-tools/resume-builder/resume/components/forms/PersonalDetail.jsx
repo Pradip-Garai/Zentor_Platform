@@ -18,17 +18,13 @@ function PersonalDetail({ enabledNext }) {
     const handleInputChange = (e) => {
         enabledNext(true);
         const { name, value } = e.target;
-        console.log(`PersonalDetail: Input change - Name: ${name}, Value: ${value}`);
-        
-        // Directly update the personalDetails in the context
         setResumeInfo(prev => ({
             ...prev,
             personalDetails: {
-                ...(prev.personalDetails || {}), // Ensure personalDetails object exists
+                ...(prev.personalDetails || {}),
                 [name]: value
             }
         }));
-        console.log("PersonalDetail: resumeInfo context updated via handleInputChange");
     };
 
     const handleAddContactField = () => {

@@ -2,11 +2,22 @@ import { NextResponse } from 'next/server';
 import { getFirestore, collection, query, where, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import '@/lib/firebase';
 
-// GET: /api/resume?userEmail=xxx
+// GET: /api/resume?userEmail=xxx OR /api/resume?id=xxx
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const userEmail = searchParams.get('userEmail');
+  const id = searchParams.get('id');
   const db = getFirestore();
+  if (id) {
+    // Fetch a single resume by id
+    const docRef = doc(db, 'resumes', id);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+      return NextResponse.json({ data: docSnap.data() });
+    } else {
+      return NextResponse.json({ data: null }, { status: 404 });
+    }
+  }
   let resumes = [];
   if (userEmail) {
     const q = query(collection(db, 'resumes'), where('userEmail', '==', userEmail));

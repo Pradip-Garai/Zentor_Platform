@@ -61,6 +61,11 @@ function Skills() {
                 ...newList[index],
                 [name]: value
             };
+            // Update context on every change
+            setResumeInfo(prev => ({
+                ...prev,
+                skills: newList
+            }));
             return newList;
         });
     };
