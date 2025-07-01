@@ -89,6 +89,15 @@ export default function ProfilePage() {
   const [confirmationDialogOpen, setConfirmationDialogOpen] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   
+  // Add loading state for Firestore profile fetch
+  const [profileLoading, setProfileLoading] = useState(true);
+  
+  // Re-authentication states
+  const [showReauthDialog, setShowReauthDialog] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
+  const [reauthError, setReauthError] = useState('');
+  const [reauthLoading, setReauthLoading] = useState(false);
+  
   // Handle switching between user types for showing different fields
   const handleUserTypeChange = (value) => {
     setUserType(value);
@@ -106,6 +115,7 @@ export default function ProfilePage() {
       
       // Try to get all user details from Firestore
       const fetchUserDetails = async () => {
+        setProfileLoading(true);
         try {
           const userRef = doc(db, "users", user.uid);
           const userDoc = await getDoc(userRef);
@@ -144,10 +154,14 @@ export default function ProfilePage() {
           }
         } catch (error) {
           console.error("Error fetching user data:", error);
+        } finally {
+          setProfileLoading(false);
         }
       };
       
       fetchUserDetails();
+    } else {
+      setProfileLoading(false);
     }
   }, [user, loading, router]);  const handleFileChange = async (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -304,30 +318,48 @@ export default function ProfilePage() {
       setSaving(false);
     }
   };
-  const handlePasswordUpdate = async (e) => {
-    e.preventDefault();
+  const handleReauthenticate = async () => {
+    setReauthError('');
+    setReauthLoading(true);
+    try {
+      const credential = EmailAuthProvider.credential(
+        auth.currentUser.email,
+        reauthPassword
+      );
+      await reauthenticateWithCredential(auth.currentUser, credential);
+      setShowReauthDialog(false);
+      setReauthPassword('');
+      setReauthError('');
+      // After successful reauth, try password update again
+      await handlePasswordUpdateSubmit();
+    } catch (error) {
+      setReauthError('Incorrect password. Please try again.');
+    } finally {
+      setReauthLoading(false);
+    }
+  };
+
+  // Refactor password update logic to allow retry after reauth
+  const handlePasswordUpdateSubmit = async () => {
     setPasswordError('');
     setPasswordSuccess('');
-    setChangingPassword(true);    if (newPassword !== confirmPassword) {
+    setChangingPassword(true);
+    if (newPassword !== confirmPassword) {
       toast.error("Passwords do not match");
       setChangingPassword(false);
       return;
     }
-    
     if (newPassword.length < 6) {
       toast.error("Password must be at least 6 characters long");
       setChangingPassword(false);
       return;
     }
-
     try {
-      if (auth.currentUser) {        await updatePassword(auth.currentUser, newPassword);
-        
+      if (auth.currentUser) {
+        await updatePassword(auth.currentUser, newPassword);
         toast.success("Password updated successfully");
         setNewPassword('');
         setConfirmPassword('');
-        
-        // Close dialog after successful update with a small delay
         setTimeout(() => {
           setPasswordDialogOpen(false);
         }, 2000);
@@ -335,16 +367,20 @@ export default function ProfilePage() {
         throw new Error("You need to be logged in to change your password");
       }
     } catch (error) {
-      console.error("Error updating password:", error);
-        // Handle specific error codes
       if (error.code === 'auth/requires-recent-login') {
-        toast.error("For security reasons, please log out and log back in before changing your password");
+        setShowReauthDialog(true);
       } else {
         toast.error("Failed to update password. Please try again.");
       }
     } finally {
       setChangingPassword(false);
-    }  };
+    }
+  };
+
+  const handlePasswordUpdate = async (e) => {
+    e.preventDefault();
+    await handlePasswordUpdateSubmit();
+  };
 
   // Handle account deletion
   const handleDeleteAccount = async () => {
@@ -431,7 +467,7 @@ export default function ProfilePage() {
       expertise
     });
   };  // Show loading screen while user data is being fetched
-  if (loading) {
+  if (loading || profileLoading) {
     return <LoadingScreen message="Loading your profile details..." />;
   }
   
@@ -1192,6 +1228,39 @@ export default function ProfilePage() {
         accept="image/*"
         onChange={handleFileChange}
         className="hidden"      />
+      
+      {/* Password re-authentication dialog for password change */}
+      <Dialog open={showReauthDialog} onOpenChange={setShowReauthDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Re-authenticate to Change Password</DialogTitle>
+            <DialogDescription>
+              For security, please enter your current password to continue.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="reauth-password">Current Password</Label>
+              <Input
+                id="reauth-password"
+                type={showCurrentPassword ? "text" : "password"}
+                value={reauthPassword}
+                onChange={e => setReauthPassword(e.target.value)}
+                disabled={reauthLoading}
+              />
+            </div>
+            {reauthError && <p className="text-sm text-destructive">{reauthError}</p>}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowReauthDialog(false)} disabled={reauthLoading}>
+              Cancel
+            </Button>
+            <Button onClick={handleReauthenticate} disabled={!reauthPassword || reauthLoading}>
+              {reauthLoading ? 'Verifying...' : 'Continue'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
