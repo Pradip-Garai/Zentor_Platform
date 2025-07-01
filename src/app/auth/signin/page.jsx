@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertCircle, Eye, EyeOff, LogIn, Loader2 } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/ui/loading-screen';
 
 export default function SignIn() {
@@ -83,17 +83,15 @@ export default function SignIn() {
       }, 500);
     } catch (error) {
       console.error('Error signing in:', error);
-      
-      // Provide more meaningful error messages based on Firebase error codes
+      let toastMsg = 'Failed to sign in. Please check your credentials and try again.';
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-        setError('Invalid email or password. Please try again.');
+        toastMsg = 'Invalid email or password. Please try again.';
       } else if (error.code === 'auth/too-many-requests') {
-        setError('Too many failed login attempts. Please try again later or reset your password.');
+        toastMsg = 'Too many failed login attempts. Please try again later or reset your password.';
       } else if (error.code === 'auth/user-disabled') {
-        setError('This account has been disabled. Please contact support.');
-      } else {
-        setError('Failed to sign in. Please check your credentials and try again.');
+        toastMsg = 'This account has been disabled. Please contact support.';
       }
+      toast.error(toastMsg);
     } finally {
       setLoading(false);
     }
@@ -123,14 +121,13 @@ export default function SignIn() {
       }, 500);
     } catch (error) {
       console.error('Error signing in with Google:', error);
-      
+      let toastMsg = 'Failed to sign in with Google. Please try again later.';
       if (error.code === 'auth/popup-closed-by-user') {
-        setError('Google sign-in was cancelled. Please try again.');
+        toastMsg = 'Google sign-in was cancelled. Please try again.';
       } else if (error.code === 'auth/popup-blocked') {
-        setError('Google sign-in popup was blocked. Please allow popups and try again.');
-      } else {
-        setError('Failed to sign in with Google. Please try again later.');
+        toastMsg = 'Google sign-in popup was blocked. Please allow popups and try again.';
       }
+      toast.error(toastMsg);
     } finally {
       setLoading(false);
     }
@@ -158,12 +155,7 @@ export default function SignIn() {
           </CardHeader>
           
           <CardContent className="space-y-4 pt-4">
-            {error && (
-              <Alert variant="destructive" className="bg-destructive/10 text-destructive border border-destructive/20">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+            {/* No error or success messages shown, handled by Sonner */}
             
             <form className="space-y-4" onSubmit={handleSignIn}>
               <div className="space-y-2">

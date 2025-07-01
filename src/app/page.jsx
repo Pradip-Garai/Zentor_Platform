@@ -1,4 +1,52 @@
+'use client';
 
+import React, { useRef, useEffect, useState } from "react";
+
+// AnimatedCounter component (must be above Home)
+function AnimatedCounter({ end, suffix = "", label }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef();
+  const [hasAnimated, setHasAnimated] = useState(false);
+
+  useEffect(() => {
+    function handleScroll() {
+      if (!ref.current || hasAnimated) return;
+      const rect = ref.current.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        setHasAnimated(true);
+      }
+    }
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [hasAnimated]);
+
+  useEffect(() => {
+    if (!hasAnimated) return;
+    const duration = 1200;
+    const startTime = performance.now();
+    function animate(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const value = Math.floor(progress * end);
+      setCount(value);
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        setCount(end);
+      }
+    }
+    requestAnimationFrame(animate);
+    // eslint-disable-next-line
+  }, [hasAnimated, end]);
+
+  return (
+    <div ref={ref} className="flex flex-col items-center justify-center space-y-2">
+      <h3 className="text-4xl font-bold">{count}{suffix}</h3>
+      <p className="text-muted-foreground">{label}</p>
+    </div>
+  );
+}
 import HeroSection from "@/components/hero";
 import { Card, CardContent } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -22,7 +70,7 @@ export default function Home() {
             <h2 className="text-3xl font-bold tracking-tighter text-primary-foreground sm:text-4xl md:text-5xl">
               Ready to Accelerate Your Career?
             </h2>
-            <p className="mx-auto max-w-[800px] text-primary-foreground/80 md:text-xl">
+            <p className="mx-auto max-w-[800px] text-primary-foreground/90 md:text-xl">
               Join thousands of professionals who have transformed their careers with Zentor.
               <br />
               Sign up today and take the first step towards your dream job!
@@ -62,25 +110,13 @@ export default function Home() {
           })}</div>
         </div>
       </section>
-      <section className="w-full py-12 md:py-24 bg-primary-foreground/70">
+      <section className="w-full py-12 md:py-24 bg-primary-foreground/90">
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <h3 className="text-4xl font-bold">30+</h3>
-              <p className="text-muted-foreground">Users</p>
-            </div>
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <h3 className="text-4xl font-bold">1000+</h3>
-              <p className="text-muted-foreground">Interview Quesitons</p>
-            </div>
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <h3 className="text-4xl font-bold">24/7</h3>
-              <p className="text-muted-foreground">AI Support</p>
-            </div>
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <h3 className="text-4xl font-bold">95%</h3>
-              <p className="text-muted-foreground">Success Rate</p>
-            </div>
+            <AnimatedCounter end={30} suffix="+" label="Users" />
+            <AnimatedCounter end={1000} suffix="+" label="Interview Quesitons" />
+            <AnimatedCounter end={24} suffix="/7" label="AI Support" />
+            <AnimatedCounter end={95} suffix="%" label="Success Rate" />
           </div>
         </div>
       </section>
@@ -90,24 +126,26 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-center">How It Works</h2>
             <p className="text-muted-foreground">Four simple steps to accelerate your career growth</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-15 max-w-7xl mx-auto">{howItWorks.map((item, index) => {
-            return (
-              <div key={index} className="flex flex-col items-center text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                  {item.icon}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-15 max-w-7xl mx-auto">
+            {howItWorks.map((item, index) => {
+              return (
+                <div key={index} className="flex flex-col items-center text-center space-y-4">
+                  <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                    {item.icon}
+                  </div>
+                  <h3 className="font-semibold w-90 text-xl">{item.title}</h3>
+                  <p className="text-muted-foreground">{item.description}</p>
                 </div>
-                <h3 className="font-semibold w-90 text-xl">{item.title}</h3>
-                <p className="text-muted-foreground">{item.description}</p>
-              </div>
-            )
-          })}</div>
+              );
+            })}
+          </div>
         </div>
       </section>
-      <section className="w-full py-12 md:py-24 lg:py-32 bg-primary-foreground/70 overflow-hidden">
+
+      <section className="w-full py-12 md:py-24 lg:py-32 bg-primary-foreground/90 overflow-hidden">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">What Our Users Say</h2>
-          
-          <div className="w-full max-w-7xl mx-auto">
+          <div className="w-full max-w-8xl mx-auto">
             <InfiniteMovingCards
               items={testimonial}
               direction="right"
@@ -146,7 +184,6 @@ export default function Home() {
           </div>
         </div>
       </section> */}
-     
     </div>
   );
 }
