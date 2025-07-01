@@ -27,18 +27,10 @@ module.exports = {
               textDecoration: 'underline',
               fontWeight: '500',
             },
-            h1: {
-              color: 'inherit',
-            },
-            h2: {
-              color: 'inherit',
-            },
-            h3: {
-              color: 'inherit',
-            },
-            code: {
-              color: 'inherit',
-            }
+            h1: { color: 'inherit' },
+            h2: { color: 'inherit' },
+            h3: { color: 'inherit' },
+            code: { color: 'inherit' },
           },
         },
       },
@@ -47,4 +39,7 @@ module.exports = {
   plugins: [
     require('@tailwindcss/typography'),
   ],
-}
+  experimental: {
+    optimizeUniversalDefaults: true,
+  },
+};
