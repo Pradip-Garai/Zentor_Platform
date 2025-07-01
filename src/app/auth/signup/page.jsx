@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { AlertCircle, Eye, EyeOff, UserPlus, Loader2, Check } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { toast } from 'sonner';
 import { LoadingScreen } from '@/components/ui/loading-screen';
 
 export default function SignUp() {
@@ -60,20 +60,18 @@ export default function SignUp() {
       }, 500);
     } catch (error) {
       console.error('Error signing up:', error);
-      
-      // Provide more specific error messages
+      let toastMsg = 'Failed to create an account. Please try again.';
       if (error.code === 'auth/email-already-in-use') {
-        setError('Email is already in use. Try signing in instead.');
+        toastMsg = 'Email is already in use. Try signing in instead.';
         setEmailError('Email is already in use');
       } else if (error.code === 'auth/invalid-email') {
-        setError('Please enter a valid email address.');
+        toastMsg = 'Please enter a valid email address.';
         setEmailError('Invalid email format');
       } else if (error.code === 'auth/weak-password') {
-        setError('Password is too weak. Please use a stronger password.');
+        toastMsg = 'Password is too weak. Please use a stronger password.';
         setPasswordError('Password is too weak');
-      } else {
-        setError('Failed to create an account. Please try again.');
       }
+      toast.error(toastMsg);
     } finally {
       setLoading(false);
     }
@@ -107,16 +105,15 @@ export default function SignUp() {
       }, 500);
     } catch (error) {
       console.error('Error signing up with Google:', error);
-      
+      let toastMsg = 'Failed to sign up with Google. Please try again later.';
       if (error.code === 'auth/popup-closed-by-user') {
-        setError('Google sign-up was cancelled. Please try again.');
+        toastMsg = 'Google sign-up was cancelled. Please try again.';
       } else if (error.code === 'auth/popup-blocked') {
-        setError('Google sign-up popup was blocked. Please allow popups and try again.');
+        toastMsg = 'Google sign-up popup was blocked. Please allow popups and try again.';
       } else if (error.code === 'auth/account-exists-with-different-credential') {
-        setError('An account already exists with the same email address. Try signing in with a different method.');
-      } else {
-        setError('Failed to sign up with Google. Please try again later.');
+        toastMsg = 'An account already exists with the same email address. Try signing in with a different method.';
       }
+      toast.error(toastMsg);
     } finally {
       setLoading(false);
     }
@@ -224,12 +221,7 @@ export default function SignUp() {
           </CardHeader>
           
           <CardContent className="space-y-4 pt-4">
-            {error && (
-              <Alert variant="destructive" className="bg-destructive/10 text-destructive border border-destructive/20">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+            {/* No error or success messages shown, handled by Sonner */}
             
             <form className="space-y-4" onSubmit={handleSignUp}>
               <div className="space-y-2">
