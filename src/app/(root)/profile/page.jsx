@@ -30,6 +30,8 @@ const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_NAME_SOUMO || 'dzjnkx34b';
 const CLOUDINARY_API = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`;
 
 export default function ProfilePage() {
+  // Auth provider state
+  const [authProvider, setAuthProvider] = useState('');
   const { user, loading, updateUserProfile } = useAuth();
   const router = useRouter();
 
@@ -139,6 +141,16 @@ export default function ProfilePage() {
             setSkills(userData.skills || '');
             setSpecialization(userData.specialization || '');
             setIndustry(userData.industry || '');
+            // Set auth provider (from Firestore, fallback to user.providerData if needed)
+            if (userData.provider) {
+              setAuthProvider(userData.provider);
+            } else if (userData.authProvider) {
+              setAuthProvider(userData.authProvider);
+            } else if (user && user.providerData && user.providerData.length > 0) {
+              setAuthProvider(user.providerData[0].providerId);
+            } else {
+              setAuthProvider('');
+            }
 
             // Set all fields regardless of user type so they're available if user changes type
             setCollege(userData.college || '');
@@ -980,7 +992,13 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Auth Provider</span>
-                  <span className="font-medium">Email</span>
+                  <span className="font-medium">
+                    {authProvider
+                      ? (authProvider === 'email' || authProvider === 'password' ? 'Email'
+                        : authProvider === 'google' || authProvider === 'google.com' ? 'Google'
+                        : authProvider.charAt(0).toUpperCase() + authProvider.slice(1))
+                      : '—'}
+                  </span>
                 </div>
 
                 {specialization && (
