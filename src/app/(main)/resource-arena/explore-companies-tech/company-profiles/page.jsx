@@ -4,7 +4,7 @@ import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useEffect, useState, useCallback } from "react";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { collection, getDocs, query, limit } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
@@ -46,7 +46,7 @@ export default function CompanyList() {
       
       console.log("Fetching fresh companies data");
       // If no valid cache, fetch from Firestore
-      const companiesQuery = query(collection(db, "Companies"));
+      const companiesQuery = query(collection(resourcesDb, "Companies"));
       const querySnapshot = await getDocs(companiesQuery);
       
       const companiesData = querySnapshot.docs.map((doc) => {

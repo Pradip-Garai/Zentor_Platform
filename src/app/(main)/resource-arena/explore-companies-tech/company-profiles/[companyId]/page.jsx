@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { collection, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { 
   Globe, 
@@ -31,7 +31,7 @@ export default function CompanyPage() {
   useEffect(() => {
     const fetchCompanyData = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "Companies"));
+        const querySnapshot = await getDocs(collection(resourcesDb, "Companies"));
         const companiesData = querySnapshot.docs.map((doc) => doc.data());
         
         const foundCompany = companiesData.find(

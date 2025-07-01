@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { doc, setDoc } from 'firebase/firestore';
@@ -18,8 +19,7 @@ export default function OnboardingPage() {
     const { user, updateUserProfile, setUser } = useAuth();
     const [activeTab, setActiveTab] = useState('student');
     const [loading, setLoading] = useState(false);
-    const [successMessage, setSuccessMessage] = useState('');
-    const [errorMessage, setErrorMessage] = useState('');
+    // Deprecated: use toast for messages
     
     // Get technology industry and specializations
     const techIndustry = industries.find(industry => industry.id === 'tech');
@@ -108,18 +108,16 @@ export default function OnboardingPage() {
 
     const handleTabChange = (value) => {
         setActiveTab(value);
-        // Reset error messages when switching tabs
-        setErrorMessage('');
-        setSuccessMessage('');
-    };    const validateForm = (data, userType) => {
+        // No need to reset error/success messages, handled by Sonner toast
+    };
+
+    const validateForm = (data, userType) => {
         // Required fields for all types
         const requiredFields = ['skills', 'bio', 'specialization'];
-        
         // Add specific required fields based on user type
         if (userType === 'student') {
             requiredFields.push('college', 'degree', 'field', 'gradYear', 'currentYear');
         } else if (userType === 'professional') {
-            // If not a fresher, require company and position
             if (!data.isFresher) {
                 requiredFields.push('company', 'position');
             }
@@ -127,41 +125,31 @@ export default function OnboardingPage() {
         } else if (userType === 'freelancer') {
             requiredFields.push('yearsOfExperience', 'expertise');
         }
-
         // Check for empty required fields
         const missingFields = requiredFields.filter(field => {
-            // Special handling for numeric fields like yearsOfExperience
             if (typeof data[field] === 'number') {
-                return false; // Numbers are valid even if 0
+                return false;
             }
             return !data[field];
         });
-        
         if (missingFields.length > 0) {
-            setErrorMessage(`Please fill in all required fields: ${missingFields.join(', ')}`);
+            toast.error(`Please fill in all required fields: ${missingFields.join(', ')}`);
             return false;
         }
-
         return true;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setErrorMessage('');
-        setSuccessMessage('');
-
         try {
             if (!user) {
-                setErrorMessage('You must be logged in to complete your profile');
+                toast.error('You must be logged in to complete your profile');
                 setLoading(false);
                 return;
-            } 
-            
+            }
             let formData;
             let userType;
-
-            // Determine which form data to use based on active tab
             if (activeTab === 'student') {
                 formData = studentData;
                 userType = 'student';
@@ -172,13 +160,10 @@ export default function OnboardingPage() {
                 formData = freelancerData;
                 userType = 'freelancer';
             }
-
-            // Validate form
             if (!validateForm(formData, userType)) {
                 setLoading(false);
                 return;
             }
-
             // Prepare user profile data
             const profileData = {
                 ...formData,
@@ -186,21 +171,18 @@ export default function OnboardingPage() {
                 profileCompleted: true,
                 updatedAt: new Date(),
             };
-            
             // Update user profile if needed (keeping existing displayName)
             if (user?.displayName) {
                 await updateUserProfile({
                     displayName: user.displayName,
                 });
             }
-
             // Then update Firestore document with all profile data
             const userRef = doc(db, "users", user.uid);
-            await setDoc(userRef, profileData, { merge: true });            // Force refresh the auth token to include updated claims/profile status
+            await setDoc(userRef, profileData, { merge: true });
+            // Force refresh the auth token to include updated claims/profile status
             if (auth.currentUser) {
                 await auth.currentUser.getIdToken(true);
-                
-                // Update session on server-side
                 try {
                     const idToken = await auth.currentUser.getIdToken();
                     await fetch('/api/auth/session', {
@@ -211,8 +193,6 @@ export default function OnboardingPage() {
                         body: JSON.stringify({ token: idToken }),
                         credentials: 'include',
                     });
-                    
-                    // Update local user object via updateUserProfile instead of using setUser directly
                     await updateUserProfile({
                         ...user,
                         profileCompleted: true,
@@ -222,21 +202,19 @@ export default function OnboardingPage() {
                     console.error("Error updating session:", sessionError);
                 }
             }
-
-            setSuccessMessage('Profile completed successfully!');
-
+            toast.success('Profile completed successfully!');
             // Redirect to dashboard after a short delay
             setTimeout(() => {
                 router.push('/resource-arena');
             }, 2000);
-
         } catch (error) {
             console.error('Error updating profile:', error);
-            setErrorMessage('Failed to update profile. Please try again.');
+            toast.error('Failed to update profile. Please try again.');
         } finally {
             setLoading(false);
         }
-    };    // Generate technology specialization options
+    };
+    // Generate technology specialization options
     const techSpecializationOptions = techSpecializations.map((spec, index) => (
         <option key={index} value={spec}>{spec}</option>
     ));
@@ -250,17 +228,8 @@ export default function OnboardingPage() {
                         Help us personalize your experience by sharing some information about yourself.
                     </p>
 
-                    {errorMessage && (
-                        <div className="bg-destructive/10 text-destructive p-3 rounded-md mb-6">
-                            {errorMessage}
-                        </div>
-                    )}
-
-                    {successMessage && (
-                        <div className="bg-green-100 text-green-800 p-3 rounded-md mb-6">
-                            {successMessage}
-                        </div>
-                    )}          <Tabs value={activeTab} onValueChange={handleTabChange} className="mb-6">
+                    {/* Error and success messages are now shown with sonner toast */}
+                    <Tabs value={activeTab} onValueChange={handleTabChange} className="mb-6">
                         <TabsList className="grid grid-cols-3 mb-8">
                             <TabsTrigger value="student">I'm a Student</TabsTrigger>
                             <TabsTrigger value="professional">I'm a Professional</TabsTrigger>

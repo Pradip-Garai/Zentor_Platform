@@ -8,7 +8,7 @@ import {
   updateDoc,
   deleteDoc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,7 +56,7 @@ const EditPracticeResourcePage = () => {
   const fetchResources = async () => {
     setLoading(true);
     try {
-      const querySnapshot = await getDocs(collection(db, "practice-resources"));
+      const querySnapshot = await getDocs(collection(resourcesDb, "practice-resources"));
       const resourcesList = querySnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
@@ -86,7 +86,7 @@ const EditPracticeResourcePage = () => {
     if (!resourceToDelete) return;
     setLoading(true);
     try {
-      await deleteDoc(doc(db, "practice-resources", resourceToDelete.id));
+      await deleteDoc(doc(resourcesDb, "practice-resources", resourceToDelete.id));
       toast.success(`Resource deleted successfully!`);
       fetchResources();
     } catch (error) {
@@ -111,7 +111,7 @@ const EditPracticeResourcePage = () => {
     if (!editingResource) return;
     setLoading(true);
     try {
-      const resourceRef = doc(db, "practice-resources", editingResource.id);
+      const resourceRef = doc(resourcesDb, "practice-resources", editingResource.id);
       await updateDoc(resourceRef, formData);
       toast.success(`Resource updated successfully!`);
       fetchResources();

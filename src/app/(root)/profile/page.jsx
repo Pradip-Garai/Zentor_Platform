@@ -30,6 +30,8 @@ const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_NAME_SOUMO || 'dzjnkx34b';
 const CLOUDINARY_API = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/upload`;
 
 export default function ProfilePage() {
+  // Auth provider state
+  const [authProvider, setAuthProvider] = useState('');
   const { user, loading, updateUserProfile } = useAuth();
   const router = useRouter();
 
@@ -107,7 +109,7 @@ export default function ProfilePage() {
       router.push('/auth/signin');
     }
 
-    if (user) {
+    if (user && user.uid) {
       setDisplayName(user.displayName || '');
       setEmail(user.email || '');
       setPhotoURL(user.photoURL || '');
@@ -139,6 +141,16 @@ export default function ProfilePage() {
             setSkills(userData.skills || '');
             setSpecialization(userData.specialization || '');
             setIndustry(userData.industry || '');
+            // Set auth provider (from Firestore, fallback to user.providerData if needed)
+            if (userData.provider) {
+              setAuthProvider(userData.provider);
+            } else if (userData.authProvider) {
+              setAuthProvider(userData.authProvider);
+            } else if (user && user.providerData && user.providerData.length > 0) {
+              setAuthProvider(user.providerData[0].providerId);
+            } else {
+              setAuthProvider('');
+            }
 
             // Set all fields regardless of user type so they're available if user changes type
             setCollege(userData.college || '');
@@ -658,8 +670,8 @@ export default function ProfilePage() {
           </Card>
 
           {/* Edit Profile Form Card */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="lg:col-span-2 border shadow-sm">
+          <div className="grid grid-cols-1 gap-6">
+            <Card className="w-full border shadow-sm">
               <CardHeader className="pb-4">
                 <CardTitle className="text-xl flex items-center gap-2">
                   {userType === 'student' && <GraduationCap className="h-5 w-5" />}
@@ -671,6 +683,8 @@ export default function ProfilePage() {
               </CardHeader>
               <CardContent>
 
+                {/* ...existing code for the form fields, unchanged... */}
+                {/* Student, Professional, Freelancer info, etc. */}
                 <form onSubmit={handleProfileUpdate} className="space-y-6">
                   <div className="space-y-2">
                     <Label htmlFor="displayName" className="text-sm font-medium">Display Name</Label>
@@ -960,61 +974,88 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
 
-            <Card className="border shadow-sm h-fit">
-              <CardHeader>
-                <CardTitle className="text-xl">Account Status</CardTitle>
-                <CardDescription>Information about your account</CardDescription>
+          </div>
+        </TabsContent>
+        {/* <TabsContent value="settings" className="space-y-6"> */}
+        <TabsContent value="settings" className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {/* Account Settings Card */}
+                  <Card className="border -gap-8 shadow-md bg-background/80">
+                    <CardHeader className="pb-2 border-b border-border/30">
+                    <div className="flex items-center gap-2">
+                      <Lock className="h-5 w-5 text-primary" />
+                      <div>
+                      <CardTitle className="text-lg">Account Settings</CardTitle>
+                      <CardDescription className="text-xs">Manage your account</CardDescription>
+                      </div>
+                    </div>
+                    </CardHeader>
+                    <CardContent className="">
+                    <div className="flex flex-col">
+                      <div className="rounded-lg bg-muted/40 p-4 flex flex-col gap-3">
+                        <div className="flex flex-col items-start gap-1 mb-1">
+                          <h4 className="font-semibold text-destructive text-base flex items-center gap-2 mb-1">
+                            <AlertCircle className="h-5 w-5 text-destructive mr-1" />
+                            Delete Your Account
+                          </h4>
+                          <p className="text-xs text-muted-foreground">
+                            Delete your account and all associated data permanently. This action cannot be undone.
+                          </p>
+                        </div>
+                        <p className="text-xs mt-2 text-muted-foreground">
+                        If you are sure you want to delete your account, please proceed. For any issues, please visit our <Link href="/contact" className="underline text-primary">contact page</Link>.
+                      </p>
+                      <Button
+                        variant="destructive"
+                        className="w-full md:w-auto mt-2"
+                        onClick={() => setConfirmationDialogOpen(true)}
+                      >
+                        Delete Account
+                      </Button>
+                      </div>
+                    </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Account Info Card */}
+            <Card className="border -gap-8 shadow-md bg-background/80">
+              <CardHeader className="pb-2 border-b border-border/30">
+                <div className="flex items-center gap-2">
+                  <Lock className="h-5 w-5 text-primary" />
+                  <div>
+                    <CardTitle className="text-lg">Password &amp; Security</CardTitle>
+                    <CardDescription className="text-xs">Manage your password and security settings</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Account Type</span>
-                  <span className="font-medium">Standard</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">User Type</span>
-                  <span className="font-medium capitalize">{userType || 'Not set'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Joined</span>
-                  <span className="font-medium">{joinedDate || '—'}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Auth Provider</span>
-                  <span className="font-medium">Email</span>
-                </div>
-
-                {specialization && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Specialization</span>
-                    <span className="font-medium">{specialization}</span>
+                <div className="flex flex-col gap-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Password</span>
+                    <span className="font-medium">••••••••</span>
                   </div>
-                )}
-
-                {yearsOfExperience && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Experience</span>
-                    <span className="font-medium">{yearsOfExperience} {parseInt(yearsOfExperience) === 1 ? 'year' : 'years'}</span>
-                  </div>
-                )}
-
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full mt-2"
+                    onClick={() => setPasswordDialogOpen(true)}
+                  >
+                    Change Password
+                  </Button>
+                </div>
                 <Separator className="my-4" />
-
                 <div className="rounded-lg bg-muted/50 p-4">
                   <h4 className="font-medium flex items-center gap-2 mb-2">
                     <Lock className="h-4 w-4 text-muted-foreground" />
                     Password &amp; Security
                   </h4>
-                  <p className="text-sm text-muted-foreground mb-4">
+                  <p className="text-sm text-muted-foreground mb-2">
                     Keep your account secure by regularly updating your password.
                   </p>
                   <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="w-full">
-                        Change Password
-                      </Button>
-                    </DialogTrigger>
                     <DialogContent>
-                      <DialogHeader>                        <DialogTitle>Change Password</DialogTitle>
+                      <DialogHeader>
+                        <DialogTitle>Change Password</DialogTitle>
                         <DialogDescription>
                           <p className="text-sm text-muted-foreground mb-4">
                             Your password must be at least 6 characters long and should not be easily guessable.
@@ -1082,7 +1123,6 @@ export default function ProfilePage() {
                             </div>
                           </div>
                         </div>
-
                         <DialogFooter className="mt-6">
                           <Button
                             type="button"
@@ -1103,86 +1143,6 @@ export default function ProfilePage() {
                       </form>
                     </DialogContent>
                   </Dialog>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-        {/* <TabsContent value="settings" className="space-y-6"> */}
-        <TabsContent value="settings" className="space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Account Settings Card */}
-            <Card className="border -gap-8 shadow-md bg-background/80">
-              <CardHeader className="pb-2 border-b border-border/30">
-                <div className="flex items-center gap-2">
-                  <Lock className="h-5 w-5 text-primary" />
-                  <div>
-                    <CardTitle className="text-lg">Account Settings</CardTitle>
-                    <CardDescription className="text-xs">Manage your account</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="">
-                <div className="flex flex-col">
-                  <div className="rounded-lg bg-muted/40 p-4 flex flex-col gap-2">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="h-5 w-5 text-destructive" />
-                      <div>
-                        <h4 className="font-semibold text-destructive">Delete Your Account</h4>
-                        <p className="text-xs text-muted-foreground">
-                          Delete your account and all associated data permanently. This action cannot be undone.
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      variant="destructive"
-                      className="w-full md:w-auto mt-2"
-                      onClick={() => setConfirmationDialogOpen(true)}
-                    >
-                      Delete Account
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Account Info Card */}
-            <Card className="border -gap-8  shadow-md bg-background/80">
-              <CardHeader className="pb-2 border-b border-border/30">
-                <div className="flex items-center gap-2">
-                  <UserRound className="h-5 w-5 text-primary" />
-                  <div>
-                    <CardTitle className="text-lg">Account Information</CardTitle>
-                    <CardDescription className="text-xs">Your account details</CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="">
-                <div className="flex flex-col gap-4 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Email</span>
-                    <span className="font-medium">{email}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">User Type</span>
-                    <span className="font-medium capitalize">{userType || 'Not set'}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Joined</span>
-                    <span className="font-medium">{joinedDate || '—'}</span>
-                  </div>
-                  {specialization && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Specialization</span>
-                      <span className="font-medium">{specialization}</span>
-                    </div>
-                  )}
-                  {yearsOfExperience && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Experience</span>
-                      <span className="font-medium">{yearsOfExperience} {parseInt(yearsOfExperience) === 1 ? 'year' : 'years'}</span>
-                    </div>
-                  )}
                 </div>
               </CardContent>
             </Card>

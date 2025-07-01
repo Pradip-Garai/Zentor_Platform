@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb, db as userDb } from "@/lib/firebase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { User, Building2, Video, BookMarked, Monitor, Ban } from "lucide-react";
@@ -24,6 +24,7 @@ const OperationsDashboard = () => {
     const fetchCounts = async () => {
       try {
         setLoading(true);
+        // Fetch users from userDb, others from resourcesDb
         const [
           usersSnapshot,
           companiesSnapshot,
@@ -31,11 +32,11 @@ const OperationsDashboard = () => {
           paidSnapshot,
           practiceSnapshot,
         ] = await Promise.all([
-          getDocs(collection(db, "users")),
-          getDocs(collection(db, "Companies")),
-          getDocs(collection(db, "youtube-resources")),
-          getDocs(collection(db, "paid-resources")),
-          getDocs(collection(db, "practice-resources")),
+          getDocs(collection(userDb, "users")),
+          getDocs(collection(resourcesDb, "Companies")),
+          getDocs(collection(resourcesDb, "youtube-resources")),
+          getDocs(collection(resourcesDb, "paid-resources")),
+          getDocs(collection(resourcesDb, "practice-resources")),
         ]);
 
         setCounts({

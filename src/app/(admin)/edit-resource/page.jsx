@@ -8,7 +8,7 @@ import {
   updateDoc,
   deleteDoc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,7 +53,7 @@ const EditResourcePage = () => {
   const fetchCourses = async () => {
     setLoading(true);
     try {
-      const querySnapshot = await getDocs(collection(db, "youtube-resources"));
+      const querySnapshot = await getDocs(collection(resourcesDb, "youtube-resources"));
       const coursesList = querySnapshot.docs.map((doc) => ({
         firestoreId: doc.id,
         ...doc.data(),
@@ -83,7 +83,7 @@ const EditResourcePage = () => {
     if (!courseToDelete) return;
     setLoading(true);
     try {
-      await deleteDoc(doc(db, "youtube-resources", courseToDelete.firestoreId));
+      await deleteDoc(doc(resourcesDb, "youtube-resources", courseToDelete.firestoreId));
       toast.success(`Course deleted successfully!`);
       fetchCourses();
     } catch (error) {
@@ -108,7 +108,7 @@ const EditResourcePage = () => {
     if (!editingCourse) return;
     setLoading(true);
     try {
-      const courseRef = doc(db, "youtube-resources", editingCourse.firestoreId);
+      const courseRef = doc(resourcesDb, "youtube-resources", editingCourse.firestoreId);
       await updateDoc(courseRef, formData);
       toast.success(`Course updated successfully!`);
       fetchCourses();
