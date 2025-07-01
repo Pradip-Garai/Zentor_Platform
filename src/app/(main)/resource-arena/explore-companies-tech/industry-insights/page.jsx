@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import IndustryInsightView from "@/components/IndustryInsight-view";
-import { db } from "@/lib/firebase";
+import { resourcesDb, db as userDb } from "@/lib/firebase";
 import { collection, doc, getDoc, setDoc, query, where, getDocs } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Loader2 } from "lucide-react";
@@ -28,10 +28,9 @@ const IndustryInsightsPage = () => {
     setError(null);
     
     try {
-      // Check if user has profile information
-      const userRef = doc(db, "users", user.uid);
+      // Check if user has profile information (from userDb)
+      const userRef = doc(userDb, "users", user.uid);
       const userSnap = await getDoc(userRef);
-      
       if (!userSnap.exists() || !userSnap.data().profileCompleted) {
         router.push('/onboarding');
         return;
@@ -42,7 +41,7 @@ const IndustryInsightsPage = () => {
       const industry = userData.industry || 'tech';
       
       // Check if insights already exist and are recent (less than 7 days old)
-      const insightsRef = doc(db, "industryInsights", user.uid);
+      const insightsRef = doc(resourcesDb, "industryInsights", user.uid);
       const insightsSnap = await getDoc(insightsRef);
       
       // If insights exist and are recent, and we're not forcing a refresh
@@ -133,8 +132,12 @@ const IndustryInsightsPage = () => {
   };
   
   useEffect(() => {
-    fetchInsights();
-  }, [user]);
+    if (user && user.uid && resourcesDb) {
+      fetchInsights();
+    } else {
+      console.log("[IndustryInsightsPage] Skipping fetchInsights: user or resourcesDb missing", { user, resourcesDb });
+    }
+  }, [user, resourcesDb]);
   
   // This useEffect will check if data needs to be refreshed automatically
   useEffect(() => {
@@ -157,15 +160,34 @@ const IndustryInsightsPage = () => {
     return <LoadingScreen message="Loading industry insights..." />;
   }
 
+  if (error) {
+    return (
+      <div className="min-h-screen bg-black/50 px-4 py-8 flex flex-col items-center justify-center text-center">
+        <div className="text-red-400 text-lg font-semibold mb-4">{error}</div>
+        <Button onClick={() => fetchInsights(true)} className="mb-2">
+          <RefreshCw className="mr-2 animate-spin" /> Retry
+        </Button>
+      </div>
+    );
+  }
+
+  if (!insights) {
+    return (
+      <div className="min-h-screen bg-black/50 px-4 py-8 flex items-center justify-center text-white">
+        No insights available.
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-black/50 px-4 py-8">
-    <IndustryInsightView 
-      insights={insights} 
-      onRefresh={handleRefresh} 
-      isRefreshing={refreshing} 
-    />
+      <IndustryInsightView 
+        insights={insights} 
+        onRefresh={handleRefresh} 
+        isRefreshing={refreshing} 
+      />
     </div>
   );
 }
 
-export default IndustryInsightsPage
+export default IndustryInsightsPage;

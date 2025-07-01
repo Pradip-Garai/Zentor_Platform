@@ -1,12 +1,6 @@
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { recordUserActivity } from './dashboard';
 
-/**
- * Initializes a new user's data in Firebase
- * @param {string} userId - The user's ID
- * @param {Object} userData - Basic user data (name, email, etc.)
- * @returns {Promise<void>}
- */
 export async function initializeUser(userId, userData = {}) {
   if (!userId) {
     throw new Error("User ID is required for initialization");

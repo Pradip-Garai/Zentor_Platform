@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { collection, addDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { toast } from "sonner";
 
 // Assuming Cloudinary configuration is available in a constants file or similar
@@ -83,7 +83,7 @@ export default function AddResourcePage() {
       }
 
       // Add resource details to Firebase
-      await addDoc(collection(db, "youtube-resources"), {
+      await addDoc(collection(resourcesDb, "youtube-resources"), {
         id: formData.id,
         title: formData.title,
         duration: formData.duration,

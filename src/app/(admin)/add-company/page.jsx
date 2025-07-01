@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { collection, setDoc, doc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import AdminProtectedRoute from "@/components/admin-protected-route";
 
 const CLOUDINARY_UPLOAD_PRESET =
@@ -144,7 +144,7 @@ function AddCompanyPage() {
       };
 
       await setDoc(
-        doc(collection(db, "Companies"), form.companyId),
+        doc(collection(resourcesDb, "Companies"), form.companyId),
         companyData
       );
 
