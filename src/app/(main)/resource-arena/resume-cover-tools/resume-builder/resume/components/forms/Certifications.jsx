@@ -95,7 +95,6 @@ function Certifications({ enabledNext }) {
     const newList = [...certificationsList];
 
     if (field === "date") {
-      // Format date from yyyy-mm-dd to dd-mm-yyyy
       const date = new Date(value);
       if (!isNaN(date.getTime())) {
         const formattedDate = date.toLocaleDateString("en-GB", {
@@ -112,13 +111,14 @@ function Certifications({ enabledNext }) {
     }
 
     setCertificationsList(newList);
+    setResumeInfo(prev => ({
+      ...prev,
+      certifications: newList
+    }));
 
-    // Check if we have at least one valid certification with name and issuer
     const hasValidCertification = newList.some(
       (cert) => cert.name.trim() !== "" && cert.issuer.trim() !== ""
     );
-
-    // Only enable Next if we have valid data
     enabledNext(hasValidCertification);
   };
 

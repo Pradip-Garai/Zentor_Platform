@@ -48,6 +48,10 @@ function Achievements({ enabledNext }) {
     const newList = [...achievementsList];
     newList[index][field] = value;
     setAchievementsList(newList);
+    setResumeInfo(prev => ({
+      ...prev,
+      achievements: newList
+    }));
     enabledNext(false);
   };
 

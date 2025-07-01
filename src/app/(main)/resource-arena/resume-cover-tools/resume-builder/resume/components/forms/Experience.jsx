@@ -49,26 +49,18 @@ function Experience() {
     
     const handleChange = (index, event) => {
         const { name, value } = event.target;
-        
-        // Add debugging to identify issues with specific fields
-        console.log(`Changing ${name} to ${value} at index ${index}`);
-        
         setExperinceList(prev => {
-            // Guard against invalid index
-            if (index < 0 || index >= prev.length) {
-                console.error(`Experience item at index ${index} doesn't exist (list length: ${prev.length})`);
-                return prev;
-            }
-            
-            // Using map can be problematic if there are holes in the array
-            // Let's use a more direct approach
+            if (index < 0 || index >= prev.length) return prev;
             const newList = [...prev];
             newList[index] = {
                 ...newList[index],
                 [name]: value
             };
-            
-            console.log(`Updated experience list:`, newList);
+            // Update context on every change
+            setResumeInfo(prevInfo => ({
+                ...prevInfo,
+                experience: newList
+            }));
             return newList;
         });
     };

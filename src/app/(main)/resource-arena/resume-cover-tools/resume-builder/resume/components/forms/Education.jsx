@@ -58,6 +58,11 @@ function Education() {
       };
       
       console.log(`Updated education list:`, newList);
+      // Update context on every change
+      setResumeInfo(prev => ({
+        ...prev,
+        education: newList
+      }));
       return newList;
     });
   };
