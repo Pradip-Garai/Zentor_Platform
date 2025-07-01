@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor, Filter } from "lucide-react";
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase'; // Adjust the import based on your project structure
+import { resourcesDb } from '@/lib/firebase'; // Adjust the import based on your project structure
 import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
 
 const tabs = [
@@ -31,7 +31,7 @@ export default function AptitudePage() {
       try {
         setLoadingYoutubeVideos(true); // Use renamed state
         // Create a query to get documents from 'youtube-resources' where category is 'Aptitude'
-        const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Aptitude'));
+        const q = query(collection(resourcesDb, 'youtube-resources'), where('category', '==', 'Aptitude'));
         const querySnapshot = await getDocs(q);
         
         const videosData = querySnapshot.docs.map(doc => ({
@@ -57,7 +57,7 @@ export default function AptitudePage() {
       try {
         setLoadingPaidResources(true); // Use new state
         // Create a query to get documents from 'paid-resources' where category is 'Aptitude'
-        const q = query(collection(db, 'paid-resources'), where('category', '==', 'Aptitude'));
+        const q = query(collection(resourcesDb, 'paid-resources'), where('category', '==', 'Aptitude'));
         const querySnapshot = await getDocs(q);
         
         const resourcesData = querySnapshot.docs.map(doc => ({
@@ -83,7 +83,7 @@ export default function AptitudePage() {
       try {
         setLoadingPracticeResources(true); // Use new state
         // Create a query to get documents from 'practice-resources' where category is 'Aptitude'
-        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Aptitude'));
+        const q = query(collection(resourcesDb, 'practice-resources'), where('category', '==', 'Aptitude'));
         const querySnapshot = await getDocs(q);
         
         const resourcesData = querySnapshot.docs.map(doc => ({

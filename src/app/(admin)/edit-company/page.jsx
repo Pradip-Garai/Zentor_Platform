@@ -8,7 +8,7 @@ import {
   deleteDoc,
   updateDoc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,7 +52,7 @@ function EditCompanyPage() {
   const fetchCompanies = async () => {
     setLoading(true);
     try {
-      const querySnapshot = await getDocs(collection(db, "Companies"));
+      const querySnapshot = await getDocs(collection(resourcesDb, "Companies"));
       const companiesList = querySnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
@@ -81,7 +81,7 @@ function EditCompanyPage() {
     if (!companyToDelete) return;
     setLoading(true);
     try {
-      await deleteDoc(doc(db, "Companies", companyToDelete.id));
+      await deleteDoc(doc(resourcesDb, "Companies", companyToDelete.id));
       toast.success(`${companyToDelete.name} deleted successfully!`);
       fetchCompanies();
     } catch (error) {
@@ -143,7 +143,7 @@ function EditCompanyPage() {
     if (!editingCompany) return;
     setLoading(true);
     try {
-      const companyRef = doc(db, "Companies", editingCompany.id);
+      const companyRef = doc(resourcesDb, "Companies", editingCompany.id);
       await updateDoc(companyRef, {
         name: editingCompany.name,
         sections: editingCompany.sections,

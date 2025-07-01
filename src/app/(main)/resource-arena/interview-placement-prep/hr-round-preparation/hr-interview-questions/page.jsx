@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from "react";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
 
 const HrInterviewQuestionsPage = () => {
@@ -13,7 +13,7 @@ const HrInterviewQuestionsPage = () => {
     const fetchQuestions = async () => {
       let fetchedQuestions = [];
       try {
-        const querySnapshot = await getDocs(collection(db, "hrQuestions"));
+        const querySnapshot = await getDocs(collection(resourcesDb, "hrQuestions"));
         querySnapshot.forEach((doc) => {
           fetchedQuestions.push({ id: doc.id, ...doc.data() });
         });

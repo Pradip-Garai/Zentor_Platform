@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { collection, addDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { toast } from "sonner";
 
 export default function AddPaidResourcePage() {
@@ -40,7 +40,7 @@ export default function AddPaidResourcePage() {
 
     try {
       // Add resource details to Firebase
-      await addDoc(collection(db, "paid-resources"), {
+      await addDoc(collection(resourcesDb, "paid-resources"), {
         title: formData.title,
         category: formData.category,
         url: formData.url,

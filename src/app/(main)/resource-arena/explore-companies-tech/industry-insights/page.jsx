@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import IndustryInsightView from "@/components/IndustryInsight-view";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { collection, doc, getDoc, setDoc, query, where, getDocs } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Loader2 } from "lucide-react";
@@ -29,7 +29,7 @@ const IndustryInsightsPage = () => {
     
     try {
       // Check if user has profile information
-      const userRef = doc(db, "users", user.uid);
+      const userRef = doc(resourcesDb, "users", user.uid);
       const userSnap = await getDoc(userRef);
       
       if (!userSnap.exists() || !userSnap.data().profileCompleted) {
@@ -42,7 +42,7 @@ const IndustryInsightsPage = () => {
       const industry = userData.industry || 'tech';
       
       // Check if insights already exist and are recent (less than 7 days old)
-      const insightsRef = doc(db, "industryInsights", user.uid);
+      const insightsRef = doc(resourcesDb, "industryInsights", user.uid);
       const insightsSnap = await getDoc(insightsRef);
       
       // If insights exist and are recent, and we're not forcing a refresh
@@ -168,4 +168,4 @@ const IndustryInsightsPage = () => {
   );
 }
 
-export default IndustryInsightsPage
+export default IndustryInsightsPage;

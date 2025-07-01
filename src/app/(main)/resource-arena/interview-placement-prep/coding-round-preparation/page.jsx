@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { DotBackground } from "@/components/ui/DotBackground";
 import { Clock, Video, BookOpen, ExternalLink, ArrowLeft, BookMarked, Monitor, Code, Filter } from "lucide-react";
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { resourcesDb } from "@/lib/firebase";
 
 const tabs = [
   { id: "youtube", label: "YouTube Resources", icon: <Video size={16} className="mr-2" /> },
@@ -31,7 +31,7 @@ export default function CodingPage() {
       try {
         setLoadingYoutubeVideos(true); // Use renamed state
         // Create a query to get documents from 'youtube-resources' where category is 'Coding'
-        const q = query(collection(db, 'youtube-resources'), where('category', '==', 'Coding'));
+        const q = query(collection(resourcesDb, 'youtube-resources'), where('category', '==', 'Coding'));
         const querySnapshot = await getDocs(q);
         
         const videosData = querySnapshot.docs.map(doc => ({
@@ -57,7 +57,7 @@ export default function CodingPage() {
       try {
         setLoadingPaidResources(true); // Use new state
         // Create a query to get documents from 'paid-resources' where category is 'Coding'
-        const q = query(collection(db, 'paid-resources'), where('category', '==', 'Coding'));
+        const q = query(collection(resourcesDb, 'paid-resources'), where('category', '==', 'Coding'));
         const querySnapshot = await getDocs(q);
         
         const resourcesData = querySnapshot.docs.map(doc => ({
@@ -83,7 +83,7 @@ export default function CodingPage() {
       try {
         setLoadingPracticeResources(true); // Use new state
         // Create a query to get documents from 'practice-resources' where category is 'Coding'
-        const q = query(collection(db, 'practice-resources'), where('category', '==', 'Coding'));
+        const q = query(collection(resourcesDb, 'practice-resources'), where('category', '==', 'Coding'));
         const querySnapshot = await getDocs(q);
         
         const resourcesData = querySnapshot.docs.map(doc => ({

@@ -8,7 +8,7 @@ import {
   updateDoc,
   deleteDoc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,7 +56,7 @@ const EditPaidResourcePage = () => {
   const fetchResources = async () => {
     setLoading(true);
     try {
-      const querySnapshot = await getDocs(collection(db, "paid-resources"));
+      const querySnapshot = await getDocs(collection(resourcesDb, "paid-resources"));
       const resourcesList = querySnapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
@@ -86,7 +86,7 @@ const EditPaidResourcePage = () => {
     if (!resourceToDelete) return;
     setLoading(true);
     try {
-      await deleteDoc(doc(db, "paid-resources", resourceToDelete.id));
+      await deleteDoc(doc(resourcesDb, "paid-resources", resourceToDelete.id));
       toast.success(`Resource deleted successfully!`);
       fetchResources();
     } catch (error) {
@@ -111,7 +111,7 @@ const EditPaidResourcePage = () => {
     if (!editingResource) return;
     setLoading(true);
     try {
-      const resourceRef = doc(db, "paid-resources", editingResource.id);
+      const resourceRef = doc(resourcesDb, "paid-resources", editingResource.id);
       await updateDoc(resourceRef, formData);
       toast.success(`Resource updated successfully!`);
       fetchResources();
