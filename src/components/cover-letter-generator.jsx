@@ -28,11 +28,17 @@ import { FadeInContent } from "@/components/ui/animation-elements";
 import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 import { cn } from "@/lib/utils";
 
-export default function CoverLetterGenerator() {  const router = useRouter();
+export default function CoverLetterGenerator() {
+  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
-  
-  console.log("CoverLetterGenerator rendered, user:", user?.uid, "authLoading:", authLoading);
+
+  console.log(
+    "CoverLetterGenerator rendered, user:",
+    user?.uid,
+    "authLoading:",
+    authLoading
+  );
 
   const {
     register,
@@ -41,11 +47,12 @@ export default function CoverLetterGenerator() {  const router = useRouter();
     reset,
   } = useForm({
     resolver: zodResolver(coverLetterSchema),
-  });  const {
+  });
+  const {
     loading: generating,
     fn: generateLetterFn,
     data: generatedLetter,
-  } = useFetch(generateCoverLetter);  // Update content when letter is generated
+  } = useFetch(generateCoverLetter); // Update content when letter is generated
   useEffect(() => {
     if (generatedLetter) {
       console.log("Generated letter data received in useEffect:", {
@@ -54,14 +61,39 @@ export default function CoverLetterGenerator() {  const router = useRouter();
         contentLength: generatedLetter.content?.length || 0,
         jobTitle: generatedLetter.jobTitle,
       });
-          // Ensure loader is dismissed first to avoid UI glitches
+      // Ensure loader is dismissed first to avoid UI glitches
       setIsLoading(false);
-      
+
       if (generatedLetter.id) {
         // Log the successful generation
-        console.log("Cover letter generated successfully with ID:", generatedLetter.id);
+        console.log(
+          "Cover letter generated successfully with ID:",
+          generatedLetter.id
+        );
+
+        // Track user activity and update progress
+        try {
+          fetch("/api/track-activity", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              userId: user.uid,
+              action: `Generated cover letter for ${generatedLetter.jobTitle} at ${generatedLetter.companyName}`,
+              category: "cover-letter",
+              progressUpdate: {
+                coverLetterGenerated: true,
+              },
+            }),
+          });
+        } catch (trackError) {
+          console.error("Error tracking cover letter generation:", trackError);
+          // Non-critical error, don't block the user
+        }
+
         toast.success("Cover letter generated successfully!", {
-          description: "Your personalized cover letter is ready to view."
+          description: "Your personalized cover letter is ready to view.",
         });
         // First reset the form
         reset();
@@ -70,41 +102,44 @@ export default function CoverLetterGenerator() {  const router = useRouter();
         console.log("Redirecting to:", targetUrl);
         router.push(targetUrl);
       } else {
-        console.error("Generated letter missing ID");        
+        console.error("Generated letter missing ID");
         toast.error("Could not access the generated cover letter");
         // Redirect to the cover letter list as a fallback
-        router.push("/resource-arena/resume-cover-tools/cover-letter-generator");
+        router.push(
+          "/resource-arena/resume-cover-tools/cover-letter-generator"
+        );
       }
     }
-  }, [generatedLetter, router, reset]);  // Check if user is authenticated
+  }, [generatedLetter, router, reset, user]); // Check if user is authenticated
   useEffect(() => {
     // Wait until auth state is determined
     if (!authLoading && !user) {
       console.log("User not authenticated, redirecting to sign in");
       toast.error("Please sign in to generate cover letters");
-      router.push('/auth/signin');
+      router.push("/auth/signin");
     }
-  }, [user, router, authLoading]);  const onSubmit = async (data) => {
+  }, [user, router, authLoading]);
+  const onSubmit = async (data) => {
     setIsLoading(true);
     try {
       if (!user || !user.uid) {
         console.error("No user authenticated when submitting form");
         toast.error("You must be logged in to generate cover letters");
-        router.push('/auth/signin');
+        router.push("/auth/signin");
         return;
       }
-      
+
       console.log("Submitting cover letter generation with user ID:", user.uid);
-      
+
       // Pass user.uid as second parameter to match the API expectation
       await generateLetterFn(data, user.uid);
     } catch (error) {
-      console.error('Error generating cover letter:', error);
-      toast.error('Failed to generate cover letter');
+      console.error("Error generating cover letter:", error);
+      toast.error("Failed to generate cover letter");
     } finally {
       setIsLoading(false);
     }
-  };  // Define our loading steps for the multi-step loader
+  }; // Define our loading steps for the multi-step loader
   const loadingStates = [
     { text: "Analyzing job description..." },
     { text: "Identifying key skills and requirements..." },
@@ -113,12 +148,12 @@ export default function CoverLetterGenerator() {  const router = useRouter();
     { text: "Highlighting your relevant experience..." },
     { text: "Crafting professional closing..." },
     { text: "Formatting and polishing..." },
-    { text: "Finalizing your cover letter..." }
-  ];  // Update loader state when generation status changes
+    { text: "Finalizing your cover letter..." },
+  ]; // Update loader state when generation status changes
   useEffect(() => {
     // Only show loader when actually generating
     setIsLoading(generating);
-    
+
     // If generation completes, ensure we reset any lingering loading screens
     if (!generating && isLoading) {
       // Small delay to ensure any pending state updates complete
@@ -126,21 +161,22 @@ export default function CoverLetterGenerator() {  const router = useRouter();
         setIsLoading(false);
       }, 100);
     }
-    
+
     // Clean up when component unmounts
     return () => {
       setIsLoading(false);
     };
   }, [generating, isLoading]);
-    return (
-    <>      {/* Show multi-step loader as an overlay when generating */}
+  return (
+    <>
+      {" "}
+      {/* Show multi-step loader as an overlay when generating */}
       <MultiStepLoader
         loadingStates={loadingStates}
         loading={isLoading}
         duration={2500}
         loop={false}
       />
-      
       <motion.div
         className="min-h-screen w-full bg-black/80"
         initial={{ opacity: 0 }}
@@ -153,38 +189,58 @@ export default function CoverLetterGenerator() {  const router = useRouter();
             <FadeInContent>
               <Card className="border-2 border-transparent hover:border-gray-300 transition-all duration-300 hover:shadow-lg bg-card backdrop-blur-sm">
                 <CardHeader>
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
                   >
                     <CardDescription className="mt-2">
-                      Tell us about the job, and we'll craft a personalized cover letter for you
+                      Tell us about the job, and we'll craft a personalized
+                      cover letter for you
                     </CardDescription>
-                  </motion.div>              <motion.div
+                  </motion.div>{" "}
+                  <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2, duration: 0.4 }}
                     className="mt-3 p-3 bg-gray-50 dark:bg-white/80 border border-gray-100 dark:border-gray-700/30 rounded-md"
                   >
                     <p className="text-sm text-gray-900 dark:text-gray-900 flex items-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-4 w-4 mr-2 flex-shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
                       </svg>
-                      Make sure your profile has industry, experience, skills, and bio information completed for best results.
+                      Make sure your profile has industry, experience, skills,
+                      and bio information completed for best results.
                     </p>
                   </motion.div>
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-                    <motion.div 
+                    <motion.div
                       className="grid grid-cols-1 md:grid-cols-2 gap-5"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3, duration: 0.5 }}
                     >
                       <div className="space-y-2">
-                        <Label htmlFor="companyName" className="text-sm font-medium">Company Name</Label>                    <Input
+                        <Label
+                          htmlFor="companyName"
+                          className="text-sm font-medium"
+                        >
+                          Company Name
+                        </Label>{" "}
+                        <Input
                           id="companyName"
                           placeholder="Enter company name"
                           className="border-gray-300 dark:border-gray-700 focus:ring-gray-500 focus:border-gray-500"
@@ -198,7 +254,13 @@ export default function CoverLetterGenerator() {  const router = useRouter();
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="jobTitle" className="text-sm font-medium">Job Title</Label>                    <Input
+                        <Label
+                          htmlFor="jobTitle"
+                          className="text-sm font-medium"
+                        >
+                          Job Title
+                        </Label>{" "}
+                        <Input
                           id="jobTitle"
                           placeholder="Enter job title"
                           className="border-gray-300 dark:border-gray-700 focus:ring-gray-500 focus:border-gray-500"
@@ -212,13 +274,18 @@ export default function CoverLetterGenerator() {  const router = useRouter();
                       </div>
                     </motion.div>
 
-                    <motion.div 
+                    <motion.div
                       className="space-y-2"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.4, duration: 0.5 }}
                     >
-                      <Label htmlFor="jobDescription" className="text-sm font-medium">Job Description</Label>                  
+                      <Label
+                        htmlFor="jobDescription"
+                        className="text-sm font-medium"
+                      >
+                        Job Description
+                      </Label>
                       <Textarea
                         id="jobDescription"
                         placeholder="Paste the job description here"
@@ -231,14 +298,14 @@ export default function CoverLetterGenerator() {  const router = useRouter();
                         </p>
                       )}
                     </motion.div>
-                    
-                    <motion.div 
+
+                    <motion.div
                       className="flex justify-end pt-2"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5, duration: 0.5 }}
-                    >                  
-                    <Button 
+                    >
+                      <Button
                         type="submit"
                         className="bg-primary hover:bg-primary/80"
                       >
