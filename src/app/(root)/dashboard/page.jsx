@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { getDashboardData, initializeInsights, ensureDashboardCollections, validateUserCollections } from '@/lib/dashboard';
 import { getAuth, onAuthStateChanged } from 'firebase/auth';
-// import { toast } from '@/components/ui/use-toast';
 import { toast } from 'sonner';
 import { DataDebugPanel } from '@/components/data-debug-panel';
 
@@ -58,12 +57,11 @@ const DashboardContent = () => {
         } catch (err) {
           console.error("Error loading dashboard:", err);
           setError("Failed to load dashboard data. Please try again later.");
-          toast(
-            <div>
-              <strong className="text-red-500">Error</strong>
-              <div>Failed to load dashboard data</div>
-            </div>
-          );
+          toast({
+            title: "Error",
+            description: "Failed to load dashboard data",
+            variant: "destructive"
+          });
         } finally {
           setLoading(false);
         }
