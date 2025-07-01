@@ -175,7 +175,7 @@ function ViewResume() {
     <>
       <div id="no-print">
         <Header />
-        <div className='mb-6 mt-2 mx-10 md:mx-20 lg:mx-36'>
+        <div className='mb-6 mt-19 mx-10 md:mx-20 lg:mx-36'>
           <h2 className='text-center text-2xl font-medium'>
             🎉 Congrats! Your AI-generated resume is ready!
           </h2>
