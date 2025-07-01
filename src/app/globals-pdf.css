@@ -1,0 +1,17 @@
+.print-section.force-pdf-colors,
+.print-section.force-pdf-colors * {
+  color: #000000 !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  border-color: #000000 !important;
+  text-decoration-color: #000000 !important;
+  fill: #000000 !important;
+  stroke: #000000 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  border: none !important;
+  outline: none !important;
+  --background: #fff;
+  --foreground: #222;
+}
