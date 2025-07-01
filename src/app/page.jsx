@@ -142,10 +142,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full py-12 md:py-24 lg:py-32 bg-primary-foreground/70 overflow-hidden">
+      <section className="w-full py-12 md:py-24 lg:py-32 bg-primary-foreground/90 overflow-hidden">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="text-3xl font-bold tracking-tighter text-center mb-12">What Our Users Say</h2>
-          <div className="w-full max-w-7xl mx-auto">
+          <div className="w-full max-w-8xl mx-auto">
             <InfiniteMovingCards
               items={testimonial}
               direction="right"
