@@ -1,23 +1,24 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { chatSession } from "../../../../../../api/generate-technical-interview/route";
-import { Loader, Loader2, LoaderCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { MultiStepLoader } from "@/components/ui/multi-step-loader";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+import { toast } from "sonner";
 
 function AddNewInterview() {
   const [openDialog, setOpenDialog] = useState(false);
@@ -27,60 +28,122 @@ function AddNewInterview() {
   const [numQuestions, setNumQuestions] = useState(""); // No default
   const [loading, setLoading] = useState(false);
   const [jsonResponse, setJsonResponse] = useState([]);
+  const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
 
+  // Define loading steps for multi-step loader
+  const interviewLoadingSteps = [
+    { text: "Analyzing HR job role requirements..." },
+    { text: "Preparing HR interview questions..." },
+    { text: "Tailoring questions to experience level..." },
+    { text: "Generating expected answers for assessment..." },
+    { text: "Finalizing your personalized HR interview session..." },
+  ];
+
+  // Handle ESC key to cancel operation
+  useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === 'Escape' && loading) {
+        setLoading(false);
+        if (redirecting) {
+          setRedirecting(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [loading, redirecting]);
+
   const onSubmit = async (e) => {
-    setLoading(true);
     e.preventDefault();
     console.log(jobDescription, jobExperience, jobPosition);
-
-    // Updated prompt for HR interview preparation
-    const prompt = `You are an HR interviewer conducting an HR round interview for a ${jobPosition} position. Create ${numQuestions} HR round interview questions based on the following job description and experience level:\n\nJob Description: ${jobDescription}\n\nRequired Experience: ${jobExperience}\n\nProvide the response in the following JSON format:\n{\n  "interviewQuestions": [\n    {\n      "question": "question text",\n      "expectedAnswer": "brief expected answer or key points"\n    }\n  ]\n}`;
-
-    const result = await chatSession.sendMessage(prompt);
-    const MockJsonResp = result.response
-      .text()
-      .replace("```json", "")
-      .replace("```", "");
-    console.log(JSON.parse(MockJsonResp));
-    setJsonResponse(MockJsonResp);
-    if (MockJsonResp) {
-      const newMockId = uuidv4();
-      const docRef = await addDoc(collection(db, "hrInterviews"), {
-        mockId: newMockId,
-        jsonMockResp: MockJsonResp,
-        jobPosition: jobPosition,
-        jobDesc: jobDescription,
-        jobExperience: jobExperience,
-        createdBy: user?.email,
-        createdAt: new Date().toLocaleDateString("en-GB"),
-      });
-      console.log("inserted ID ", docRef.id);
-      if (docRef) {
-        setOpenDialog(false);
-        // Redirect to HR interview page
-        router.push(
-          "/resource-arena/interview-placement-prep/hr-round-preparation/hr-interview-preperation/interview/" +
-            newMockId
-        );
-      }
+    
+    // Validation
+    if (!jobPosition.trim() || !jobDescription.trim() || !jobExperience.trim() || !numQuestions) {
+      toast.error("Please fill in all fields");
+      return;
     }
-    setLoading(false);
+
+    // Close the dialog first, then start loading
+    setOpenDialog(false);
+    // Small delay to allow dialog to close before showing loader
+    setTimeout(() => {
+      setLoading(true);
+    }, 300);
+
+    try {
+      const response = await fetch("/api/generate-hr-interview", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ 
+          jobPosition,
+          jobDescription,
+          jobExperience,
+          numQuestions: parseInt(numQuestions, 10) || 5
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate HR interview questions");
+      }
+
+      const data = await response.json();
+      const MockJsonResp = JSON.stringify(data);
+      console.log(JSON.parse(MockJsonResp));
+      setJsonResponse(MockJsonResp);
+
+      if (MockJsonResp) {
+        const newMockId = uuidv4();
+        const docRef = await addDoc(collection(db, "hrInterviews"), {
+          mockId: newMockId,
+          jsonMockResp: MockJsonResp,
+          jobPosition: jobPosition,
+          jobDesc: jobDescription,
+          jobExperience: jobExperience,
+          createdBy: user?.email,
+          createdAt: new Date().toLocaleDateString("en-GB"),
+        });
+        
+        console.log("inserted ID ", docRef.id);
+        if (docRef) {
+          // Show redirecting state
+          setRedirecting(true);
+          // Use absolute path for redirect
+          router.push(
+            "/resource-arena/interview-placement-prep/hr-round-preparation/hr-interview-preperation/interview/" +
+              newMockId
+          );
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to generate HR interview questions. Please try again.");
+      setLoading(false);
+      // Allow reopening dialog on error
+      setTimeout(() => {
+        setOpenDialog(true);
+      }, 500);
+    }
   };
 
   return (
     <div>
       <div
-        className="bg-card border p-10 rounded-2xl  hover:border-primary  hover:shadow-md cursor-pointer transition-all "
+        className="bg-card border p-10 rounded-xl hover:border-primary hover:shadow-md cursor-pointer transition-all"
         onClick={() => setOpenDialog(true)}
       >
-        <h2 className="font-bold text-center text-white ">+ Add New</h2>
+        <h2 className="font-bold text-center text-white">+ Add New Interview</h2>
       </div>
-      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className="!max-w-2xl" showCloseButton={true}>
+
+      <Dialog open={openDialog && !loading} onOpenChange={(open) => !loading && setOpenDialog(open)}>
+        <DialogContent className="!max-w-2xl" showCloseButton={!loading}>
           <DialogHeader>
-            {/* Updated dialog title and description for HR interview */}
             <DialogTitle>Tell us more about your HR Interview</DialogTitle>
             <DialogDescription asChild>
               <div>
@@ -126,6 +189,7 @@ function AddNewInterview() {
                         placeholder="e.g. 5"
                         type="number"
                         min="1"
+                        max="10"
                         value={numQuestions}
                         onChange={(e) => setNumQuestions(e.target.value)}
                         required
@@ -137,14 +201,15 @@ function AddNewInterview() {
                       variant="ghost"
                       onClick={() => setOpenDialog(false)}
                       type="button"
+                      disabled={loading}
                     >
                       Cancel
                     </Button>
                     <Button type="submit" disabled={loading}>
                       {loading ? (
                         <>
-                          <Loader2 className="animate-spin" />
-                          Generating HR Questions...
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Generating...
                         </>
                       ) : (
                         "Start HR Interview"
@@ -157,6 +222,19 @@ function AddNewInterview() {
           </DialogHeader>
         </DialogContent>
       </Dialog>
+
+      {/* Multi-step loader for interview generation process */}
+      {loading && !redirecting && (
+        <MultiStepLoader
+          loadingStates={interviewLoadingSteps}
+          loading={true}
+          duration={2000}
+          loop={false}
+        />
+      )}
+
+      {/* Loading screen for redirect */}
+      {redirecting && <LoadingScreen message="Preparing your HR interview session..." />}
     </div>
   );
 }

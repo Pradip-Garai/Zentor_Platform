@@ -33,7 +33,8 @@ function StartInterview({ params }) {
       );
       const querySnapshot = await getDocs(q);
       if (!querySnapshot.empty) {
-        const result = querySnapshot.docs[0].data();
+        const doc = querySnapshot.docs[0];
+        const result = doc.data();
         const jsonMockResp = JSON.parse(result.jsonMockResp);
         // Support both { interviewQuestions: [...] } and just [...]
         if (Array.isArray(jsonMockResp)) {
@@ -43,7 +44,10 @@ function StartInterview({ params }) {
         } else {
           setMockInterviewQuestion([]);
         }
-        setInterviewData(result);
+        setInterviewData({
+          ...result,
+          id: doc.id // Add the document ID to the interview data
+        });
       }
     } catch (error) {
       console.error("Error fetching interview details:", error);
