@@ -93,9 +93,7 @@ export async function POST(request) {
           `Question ${index + 1}: ${a.question}\nCandidate's Answer ${index + 1}: ${a.userAnswer}`
         ).join('\n\n');
         
-        const comprehensivePrompt = `You are an expert technical interviewer evaluating a candidate's performance across ${answers.length} technical interview questions. ${userContext}
-
-Here are all the questions and answers from the interview:
+        const comprehensivePrompt = `You are an experienced technical interviewer evaluating a candidate's interview responses. 
 
 ${allQuestionsAndAnswers}
 
@@ -103,7 +101,10 @@ Provide a single, comprehensive evaluation of the candidate's overall performanc
 
 IMPORTANT: 
 1. Write in plain text only - do NOT use markdown, asterisks, bold, or section headers like "**Strengths:**".
-2. Provide a cohesive narrative covering strengths, areas for improvement, and specific suggestions.
+2. Provide a cohesive narrative covering:
+   - Strengths: Begin with "Strengths:" and list what the candidate did well
+   - Areas for Improvement: Begin with "Areas for improvement:" and provide constructive criticism
+   - Recommendations: Begin with "Recommendations:" and offer specific actionable advice
 3. Be professional, constructive, and actionable in your feedback.
 
 Return ONLY a JSON object with these exact fields:
@@ -112,7 +113,7 @@ Return ONLY a JSON object with these exact fields:
   "technicalKnowledge": <overall score 0-100>,
   "problemSolving": <overall score 0-100>, 
   "culturalRoleFit": <overall score 0-100>,
-  "feedback": "<comprehensive feedback in plain text with no markdown formatting or section headers>"
+  "feedback": "<comprehensive feedback in plain text with clear sections for Strengths, Areas for improvement, and Recommendations>"
 }`;
 
         console.log("Generating comprehensive feedback summary...");
