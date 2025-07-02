@@ -3,8 +3,9 @@ import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { resourcesDb as db } from "@/lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, addDoc, deleteDoc } from "firebase/firestore";
 import styles from './feedback.module.css';
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 function Feedback({ params }) {
   const router = useRouter();
@@ -12,44 +13,172 @@ function Feedback({ params }) {
   const { interviewId } = React.use(params);
   const [feedbackList, setFeedbackList] = useState([]);
   const [averageRating, setAverageRating] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isFeedbackGenerating, setIsFeedbackGenerating] = useState(false);
+  const [interviewData, setInterviewData] = useState(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Start fetching data immediately when component mounts
+    setIsLoading(true);
+    fetchInterviewDetails();
     GetFeedback();
     // eslint-disable-next-line
   }, []);
 
-  const GetFeedback = async () => {
+  const fetchInterviewDetails = async () => {
     try {
       const q = query(
         collection(db, "resource"),
-        where("type", "==", "answer"),
-        where("mockIdRef", "==", interviewId)
+        where("type", "==", "interview"),
+        where("mockId", "==", interviewId)
       );
       const querySnapshot = await getDocs(q);
-      const result = querySnapshot.docs.map((doc) => {
-        const data = doc.data();
-        console.log("[Feedback Fetch] doc id:", doc.id, data);
-        return data;
-      });
-      console.log("[Feedback Fetch] interviewId:", interviewId);
-      setFeedbackList(result);
-      if (result && result.length > 0) {
-        const sum = result.reduce(
-          (acc, item) => acc + (Number(item.rating) || 0),
-          0
-        );
-        const avg = sum / result.length;
-        setAverageRating(avg.toFixed(1));
+      if (!querySnapshot.empty) {
+        const doc = querySnapshot.docs[0];
+        const result = doc.data();
+        setInterviewData(result);
+      }
+    } catch (error) {
+      console.error("Error fetching interview details:", error);
+    }
+  };
+
+  const GetFeedback = async () => {
+    setIsLoading(true);
+    try {
+      // First check if feedback already exists
+      const feedbackQuery = query(
+        collection(db, "technicalInterviewFeedback"),
+        where("mockIdRef", "==", interviewId)
+      );
+      const feedbackSnapshot = await getDocs(feedbackQuery);
+      const existingFeedback = feedbackSnapshot.docs.map((doc) => doc.data());
+      
+      if (existingFeedback && existingFeedback.length > 0) {
+        console.log("[Feedback Fetch] Found existing feedback:", existingFeedback.length);
+        setFeedbackList(existingFeedback);
+        calculateAverageRating(existingFeedback);
+        setIsLoading(false);
+        return;
+      }
+      
+      // If no feedback exists, check if we have answers to generate feedback from
+      const answersQuery = query(
+        collection(db, "technicalInterviewAnswers"),
+        where("mockIdRef", "==", interviewId)
+      );
+      const answersSnapshot = await getDocs(answersQuery);
+      const answers = answersSnapshot.docs.map((doc) => doc.data());
+      
+      if (answers && answers.length > 0) {
+        console.log("[Feedback Fetch] Found answers to generate feedback:", answers.length);
+        // Generate feedback for all answers
+        await generateFeedbackForAnswers(answers);
       } else {
-        setAverageRating(null);
+        console.log("[Feedback Fetch] No answers or feedback found");
+        setIsLoading(false);
       }
     } catch (error) {
       setFeedbackList([]);
       setAverageRating(null);
+      setError("Failed to load feedback. Please try again later.");
       console.error("Error fetching feedback:", error);
+      setIsLoading(false);
+    }
+  };
+  
+  const calculateAverageRating = (feedbackItems) => {
+    if (feedbackItems && feedbackItems.length > 0) {
+      const sum = feedbackItems.reduce(
+        (acc, item) => acc + (Number(item.rating) || 0),
+        0
+      );
+      const avg = sum / feedbackItems.length;
+      setAverageRating(avg.toFixed(1));
+    } else {
+      setAverageRating(null);
+    }
+  };
+  
+  const generateFeedbackForAnswers = async (answers) => {
+    setIsFeedbackGenerating(true);
+    try {
+      // Prepare answers for the API
+      const userInfo = interviewData ? {
+        position: interviewData.jobPosition || '',
+        experience: interviewData.jobExperience || '',
+        techStack: interviewData.jobDesc || ''
+      } : null;
+      
+      // Call our bulk feedback API
+      const response = await fetch("/api/generate-bulk-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          answers,
+          interviewId,
+          userInfo
+        }),
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to generate feedback");
+      }
+      
+      const data = await response.json();
+      const feedbackResults = data.feedbackResults;
+      
+      // Before saving feedback, ensure it includes question count
+      const enhancedFeedbackResults = feedbackResults.map(feedback => ({
+        ...feedback,
+        questionCount: answers.length // Add question count to feedback
+      }));
+      
+      // Save all feedback to Firestore
+      for (const feedback of enhancedFeedbackResults) {
+        await addDoc(collection(db, "technicalInterviewFeedback"), feedback);
+      }
+      
+      // Delete all answers from Firestore
+      try {
+        const answersQuery = query(
+          collection(db, "technicalInterviewAnswers"),
+          where("mockIdRef", "==", interviewId)
+        );
+        const answersSnapshot = await getDocs(answersQuery);
+        
+        console.log(`Deleting ${answersSnapshot.docs.length} answers after generating feedback`);
+        
+        // Delete each answer document
+        const deletePromises = answersSnapshot.docs.map(async (doc) => {
+          await deleteDoc(doc.ref);
+        });
+        
+        await Promise.all(deletePromises);
+        console.log("All answers deleted successfully");
+      } catch (deleteError) {
+        console.error("Error deleting answers:", deleteError);
+        // Continue with feedback display even if deletion fails
+      }
+      
+      // Set the feedback list
+      setFeedbackList(enhancedFeedbackResults);
+      calculateAverageRating(enhancedFeedbackResults);
+    } catch (error) {
+      console.error("Error generating feedback:", error);
+      setError("Failed to generate feedback. Please try again later.");
+    } finally {
+      setIsFeedbackGenerating(false);
+      setIsLoading(false);
     }
   };
 
+  // Show loading screen if still loading or generating feedback
+  if (isLoading || isFeedbackGenerating) {
+    return <LoadingScreen message={isFeedbackGenerating ? "Generating your interview feedback..." : "Loading your interview feedback..."} />;
+  }
+  
   return (
     <div className="min-h-screen mt-15 bg-black/80 w-full">
       {/* Header with animated gradient background */}
@@ -61,7 +190,19 @@ function Feedback({ params }) {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        {feedbackList?.length === 0 ? (
+        {error ? (
+          <div className="bg-gray-900/80 rounded-2xl p-10 text-center border border-gray-700 shadow-lg">
+            <div className="text-5xl mb-4">❌</div>
+            <h2 className="font-bold text-2xl text-red-400 mb-3">Error</h2>
+            <p className="text-gray-400 mb-6">{error}</p>
+            <Button
+              onClick={() => router.replace("/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation")}
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+            >
+              Return to Interviews
+            </Button>
+          </div>
+        ) : feedbackList?.length === 0 ? (
           <div className="bg-gray-900/80 rounded-2xl p-10 text-center border border-gray-700 shadow-lg">
             <div className="text-5xl mb-4">🔍</div>
             <h2 className="font-bold text-2xl text-gray-400 mb-3">
@@ -76,66 +217,68 @@ function Feedback({ params }) {
             </Button>
           </div>
         ) : (() => {
-          // Defensive: check for missing required fields in any feedback object
-          const requiredFields = [
-            "communicationSkills",
-            "technicalKnowledge",
-            "problemSolving",
-            "culturalRoleFit",
-            "feedback",
-          ];
-          const incomplete = feedbackList.find(
-            (item) =>
-              !requiredFields.every((field) =>
-                Object.prototype.hasOwnProperty.call(item, field)
-              )
-          );
+          // Make sure all items have the required fields with fallbacks
+          const safeList = feedbackList.map(item => {
+            // Clean feedback text - remove markdown formatting like **Strengths:** etc.
+            let cleanFeedback = item.feedback || "No detailed feedback available.";
+            // Replace markdown formatting patterns (**text**) with just the text
+            cleanFeedback = cleanFeedback.replace(/\*\*([^*]+)\*\*/g, '$1');
+            // Replace markdown headers (# text) with just the text
+            cleanFeedback = cleanFeedback.replace(/^#+\s+(.+)$/gm, '$1');
+            
+            return {
+              communicationSkills: Number(item.communicationSkills || 50),
+              technicalKnowledge: Number(item.technicalKnowledge || 50),
+              problemSolving: Number(item.problemSolving || 50),
+              culturalRoleFit: Number(item.culturalRoleFit || 50),
+              feedback: cleanFeedback,
+              question: item.question || "Question not available",
+              questionCount: item.questionCount || feedbackList.length,
+              rating: Number(item.rating || 50),
+              generationFailed: item.generationFailed || false
+              // Include any other necessary fields with fallbacks
+            };
+          });
           
-          if (incomplete) {
-            console.error("[Feedback Page] AI response missing required fields:", incomplete);
+          // Calculate averages with the safe list
+          const avg = (arr, key) => {
+            if (!arr || arr.length === 0) return "0.0";
             return (
-              <div className="bg-gradient-to-r from-red-900/30 to-black p-8 rounded-2xl border border-red-900/50 shadow-lg text-center">
-                <div className="text-5xl mb-4">⚠️</div>
-                <h2 className="font-bold text-2xl text-red-400 mb-2">Feedback Data Incomplete</h2>
-                <p className="text-gray-300 mb-6">Some feedback records are missing required fields. Our team has been notified.</p>
-                <div className="flex justify-center gap-4">
-                  <Button onClick={() => GetFeedback()} className="bg-indigo-700 hover:bg-indigo-800 text-white">
-                    Retry
-                  </Button>
-                  <Button
-                    onClick={() => router.replace("/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation")}
-                    variant="outline"
-                    className="border-gray-700 text-gray-300"
-                  >
-                    Return to Interviews
-                  </Button>
-                </div>
-              </div>
-            );
-          }
-
-          // Calculate averages
-          const avg = (arr, key) =>
-            (
-              arr.reduce((acc, item) => acc + (Number(item[key]) || 0), 0) /
-              arr.length
+              arr.reduce((acc, item) => acc + (Number(item[key]) || 0), 0) / arr.length
             ).toFixed(1);
-          
-          const overall = {
-            communicationSkills: avg(feedbackList, "communicationSkills"),
-            technicalKnowledge: avg(feedbackList, "technicalKnowledge"),
-            problemSolving: avg(feedbackList, "problemSolving"),
-            culturalRoleFit: avg(feedbackList, "culturalRoleFit"),
-            feedback: feedbackList.map((item) => item.feedback).join("\n\n"),
           };
           
-          // Calculate overall score
-          const overallScore = (
-            (parseFloat(overall.communicationSkills) +
-            parseFloat(overall.technicalKnowledge) +
-            parseFloat(overall.problemSolving) +
-            parseFloat(overall.culturalRoleFit)) / 4
-          ).toFixed(1);
+          // If we have a comprehensive summary (from bulk feedback API), use its values directly
+          // Otherwise, calculate averages from individual feedback items
+          const hasSingleComprehensiveFeedback = feedbackList.length === 1 && feedbackList[0].isComprehensiveSummary;
+          
+          const overall = {
+            communicationSkills: hasSingleComprehensiveFeedback 
+              ? safeList[0].communicationSkills 
+              : avg(safeList, "communicationSkills"),
+            technicalKnowledge: hasSingleComprehensiveFeedback 
+              ? safeList[0].technicalKnowledge 
+              : avg(safeList, "technicalKnowledge"),
+            problemSolving: hasSingleComprehensiveFeedback 
+              ? safeList[0].problemSolving 
+              : avg(safeList, "problemSolving"),
+            culturalRoleFit: hasSingleComprehensiveFeedback 
+              ? safeList[0].culturalRoleFit 
+              : avg(safeList, "culturalRoleFit"),
+            // Use only the first feedback item, which should be our comprehensive feedback
+            feedback: safeList.length > 0 ? safeList[0].feedback : "No feedback available.",
+            rating: hasSingleComprehensiveFeedback ? safeList[0].rating : null
+          };
+          
+          // Calculate overall score - use the pre-calculated rating if available, otherwise calculate from averages
+          const overallScore = overall.rating 
+            ? overall.rating.toFixed(1)
+            : (
+                (parseFloat(overall.communicationSkills) +
+                parseFloat(overall.technicalKnowledge) +
+                parseFloat(overall.problemSolving) +
+                parseFloat(overall.culturalRoleFit)) / 4
+              ).toFixed(1);
 
           return (
             <>
@@ -185,7 +328,7 @@ function Feedback({ params }) {
                       </p>
                       <div className="mt-4 flex items-center gap-2">
                         <span className="text-xs text-blue-300 py-1 px-2 bg-blue-900/30 rounded-full">
-                          {feedbackList.length} Question{feedbackList.length !== 1 ? 's' : ''}
+                          {safeList[0]?.questionCount || safeList.length} Question{(safeList[0]?.questionCount || safeList.length) !== 1 ? 's' : ''}
                         </span>
                         <span className="text-xs text-blue-300">
                           {new Date().toLocaleDateString("en-US", { 
@@ -274,24 +417,34 @@ function Feedback({ params }) {
                   Detailed Feedback
                 </h2>
                 <div className="space-y-5">
-                  {feedbackList.map((item, index) => (
-                    <div key={index} className="bg-gradient-to-r from-gray-900/50 to-gray-800/30 rounded-xl p-6 border-l-4 border-indigo-500/70">
-                      <h3 className="font-medium text-gray-300 mb-1">Question {index + 1}:</h3>
-                      <p className="text-lg text-white font-medium mb-4">{item.question || "N/A"}</p>
-                      <p className="text-white/70 text-sm whitespace-pre-line leading-relaxed">{item.feedback}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <span className="bg-blue-900/30 text-blue-300 text-xs px-2 py-1 rounded-full">
-                          Communication: {item.communicationSkills}/100
-                        </span>
-                        <span className="bg-purple-900/30 text-purple-300 text-xs px-2 py-1 rounded-full">
-                          Technical: {item.technicalKnowledge}/100
-                        </span>
-                        <span className="bg-orange-900/30 text-orange-300 text-xs px-2 py-1 rounded-full">
-                          Problem-Solving: {item.problemSolving}/100
-                        </span>
+                  {/* Show one comprehensive feedback block */}
+                  <div className="bg-gradient-to-r from-gray-900/50 to-gray-800/30 rounded-xl p-6 border-l-4 border-indigo-500/70">
+                    {safeList[0]?.generationFailed && (
+                      <div className="mb-4 p-3 bg-red-900/20 border border-red-800/50 rounded-md">
+                        <p className="text-red-300 text-sm">
+                          Note: We encountered some issues generating your detailed feedback. 
+                          The scores and feedback below are still useful, but may not be as comprehensive as usual.
+                        </p>
                       </div>
+                    )}
+                    <p className="text-white/90 text-base whitespace-pre-line leading-relaxed" style={{whiteSpace: "pre-wrap"}}>
+                      {safeList[0]?.feedback || "No feedback available."}
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <span className="bg-blue-900/30 text-blue-300 text-sm px-3 py-1 rounded-full">
+                        Communication: {overall.communicationSkills}/100
+                      </span>
+                      <span className="bg-purple-900/30 text-purple-300 text-sm px-3 py-1 rounded-full">
+                        Technical: {overall.technicalKnowledge}/100
+                      </span>
+                      <span className="bg-orange-900/30 text-orange-300 text-sm px-3 py-1 rounded-full">
+                        Problem-Solving: {overall.problemSolving}/100
+                      </span>
+                      <span className="bg-pink-900/30 text-pink-300 text-sm px-3 py-1 rounded-full">
+                        Cultural Fit: {overall.culturalRoleFit}/100
+                      </span>
                     </div>
-                  ))}
+                  </div>
                 </div>
               </div>
 

@@ -47,7 +47,7 @@ export default function Interview() {
   };
 
   return (
-    <div className=" px-4 py-5 md:px-10 bg-black/80 min-h-screen">
+    <div className="px-4 py-5 md:px-10 bg-black/80 h-screen">
       <h2 className="font-bold text-3xl mt-20 mb-4">Let's Get Started</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[400px]">

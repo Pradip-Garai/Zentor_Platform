@@ -15,7 +15,8 @@ function StartInterview({ params }) {
   const [interviewData, setInterviewData] = useState();
   const [mockInterviewQuestion, setMockInterviewQuestion] = useState();
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     GetInterviewDetails();
@@ -24,7 +25,7 @@ function StartInterview({ params }) {
 
   // Used to get interview details MockID/Interview Id
   const GetInterviewDetails = async () => {
-    setIsLoading(true);
+    setLoading(true);
     try {
       const q = query(
         collection(db, "resource"),
@@ -43,81 +44,98 @@ function StartInterview({ params }) {
           setMockInterviewQuestion(jsonMockResp.interviewQuestions);
         } else {
           setMockInterviewQuestion([]);
+          setError("Invalid interview format. Please try again.");
         }
         setInterviewData({
           ...result,
           id: doc.id // Add the document ID to the interview data
         });
+      } else {
+        setError("Interview not found. Please check the URL and try again.");
       }
     } catch (error) {
       console.error("Error fetching interview details:", error);
+      setError(
+        "An error occurred while loading the interview. Please try again later."
+      );
     } finally {
-      setIsLoading(false);
+      setLoading(false);
     }
   };
 
-  return (
-    <div className="bg-black/80 mt-6 sm:mt-8 lg:mt-10 min-h-screen w-full px-4 sm:px-6 lg:px-8 pb-12">
-      {isLoading ? (
-        <LoadingScreen message="Loading your interview questions..." />
-      ) : !mockInterviewQuestion || mockInterviewQuestion.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-[70vh] text-center">
-          <h2 className="text-lg sm:text-xl lg:text-2xl mb-4">No interview questions found</h2>
-          <p className="text-sm sm:text-base mb-6">There might be an issue loading this interview</p>
+  if (loading) {
+    return <LoadingScreen message="Loading your interview questions..." />;
+  }
+
+  if (error) {
+    return (
+      <div className="bg-black/80 min-h-screen w-full flex items-center justify-center">
+        <div className="text-center max-w-md p-6 bg-card rounded-lg shadow-lg">
+          <h2 className="text-xl font-bold text-red-500 mb-4">Error</h2>
+          <p className="mb-6">{error}</p>
           <Link href="/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation">
-            <Button>Return to Interviews</Button>
+            <Button>Return to Dashboard</Button>
           </Link>
         </div>
-      ) : (
-        <>
-          <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-10 place-items-center">
-            {/* questions */}
-            <QuestionSection
-              mockInterviewQuestion={mockInterviewQuestion}
-              activeQuestionIndex={activeQuestionIndex}
-              setActiveQuestionIndex={setActiveQuestionIndex}
-            />
-            {/* video / audio recording */}
-            <RecordAnswerSection
-              mockInterviewQuestion={mockInterviewQuestion}
-              activeQuestionIndex={activeQuestionIndex}
-              interviewData={interviewData}
-            />
-          </div>
-          <div className="flex justify-between mt-8 max-w-7xl mx-auto px-2">
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-black/80 mt-10 min-h-screen w-full p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-2xl font-bold mb-6 text-primary hidden md:block">
+          {interviewData?.jobPosition} Interview
+        </h1>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
+          {/* questions */}
+          <QuestionSection
+            mockInterviewQuestion={mockInterviewQuestion}
+            activeQuestionIndex={activeQuestionIndex}
+            setActiveQuestionIndex={setActiveQuestionIndex}
+          />
+          {/* video / audio recording */}
+          <RecordAnswerSection
+            mockInterviewQuestion={mockInterviewQuestion}
+            activeQuestionIndex={activeQuestionIndex}
+            interviewData={interviewData}
+          />
+        </div>
+
+        <div className="flex justify-between mt-8 px-2 md:px-8">
+          <Button
+            onClick={() => setActiveQuestionIndex(activeQuestionIndex - 1)}
+            className={
+              activeQuestionIndex === 0 ? "invisible pointer-events-none" : ""
+            }
+            size="lg"
+          >
+            Previous
+          </Button>
+          {activeQuestionIndex !== mockInterviewQuestion?.length - 1 && (
             <Button
-              onClick={() => setActiveQuestionIndex(activeQuestionIndex - 1)}
-              variant="outline"
-              className={activeQuestionIndex === 0 ? "invisible pointer-events-none" : ""}
+              onClick={() => setActiveQuestionIndex(activeQuestionIndex + 1)}
+              size="lg"
             >
-              <span className="text-xs sm:text-sm">Previous</span>
+              Next
             </Button>
-            {activeQuestionIndex !== mockInterviewQuestion.length - 1 && (
-              <Button
-                onClick={() => setActiveQuestionIndex(activeQuestionIndex + 1)}
-                variant="outline"
-              >
-                <span className="text-xs sm:text-sm">Next</span>
+          )}
+          {activeQuestionIndex === mockInterviewQuestion?.length - 1 && (
+            <Link
+              href={
+                "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
+                interviewData?.mockId +
+                "/feedback"
+              }
+            >
+              <Button variant="destructive" size="lg">
+                End Interview & Generate Feedback
               </Button>
-            )}
-            {activeQuestionIndex === mockInterviewQuestion.length - 1 && (
-              <Link
-                href={
-                  "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
-                  interviewData?.mockId +
-                  "/feedback"
-                }
-              >
-                <Button 
-                  variant="destructive"
-                >
-                  <span className="text-xs sm:text-sm">End Interview</span>
-                </Button>
-              </Link>
-            )}
-          </div>
-        </>
-      )}
+            </Link>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
