@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,13 +11,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { chatSession } from "./../../../../../../api/generate-technical-interview/route";
+// import { chatSession } from "./../../../../../../api/generate-technical-interview/route";
 import { Loader, Loader2, LoaderCircle } from "lucide-react";
-import { db } from "@/lib/firebase";
+import { resourcesDb as db } from "@/lib/firebase";
 import { collection, addDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import { LoadingScreen } from "@/components/ui/loading-screen";
+import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 
 function AddNewInterview() {
   const [openDialog, setOpenDialog] = useState(false);
@@ -27,45 +29,100 @@ function AddNewInterview() {
   const [numQuestions, setNumQuestions] = useState(""); // No default
   const [loading, setLoading] = useState(false);
   const [jsonResponse, setJsonResponse] = useState([]);
+  const [currentLoadingStep, setCurrentLoadingStep] = useState(0);
+  const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
 
+  // Define loading steps for multi-step loader
+  const interviewLoadingSteps = [
+    { text: "Analyzing job position and requirements..." },
+    { text: "Preparing interview questions based on tech stack..." },
+    { text: "Tailoring questions to experience level..." },
+    { text: "Generating detailed answers for assessment..." },
+    { text: "Finalizing your personalized interview session..." },
+  ];
+  
+  // Handle ESC key to cancel operation
+  useEffect(() => {
+    const handleEsc = (event) => {
+      if (event.key === 'Escape' && loading) {
+        setLoading(false);
+        if (redirecting) {
+          setRedirecting(false);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [loading, redirecting]);
+
   const onSubmit = async (e) => {
-    setLoading(true);
     e.preventDefault();
     console.log(jobDescription, jobExperience, jobPosition);
+    
+    // Close the dialog first, then start loading
+    setOpenDialog(false);
+    // Small delay to allow dialog to close before showing loader
+    setTimeout(() => {
+      setLoading(true);
+    }, 300);
 
     const prompt = `You are a technical interviewer conducting an interview for a ${jobPosition} position. Create ${numQuestions} technical interview questions based on the following job description and experience level:\n\nJob Description: ${jobDescription}\n\nRequired Experience: ${jobExperience}\n\nProvide the response in the following JSON format:\n{\n  \"interviewQuestions\": [\n    {\n      \"question\": \"question text\",\n      \"expectedAnswer\": \"brief expected answer or key points\"\n    }\n  ]\n}`;
 
-    const result = await chatSession.sendMessage(prompt);
-    const MockJsonResp = result.response
-      .text()
-      .replace("```json", "")
-      .replace("```", "");
-    console.log(JSON.parse(MockJsonResp));
-    setJsonResponse(MockJsonResp);
-    if (MockJsonResp) {
-      const newMockId = uuidv4();
-      const docRef = await addDoc(collection(db, "mockInterview"), {
-        mockId: newMockId,
-        jsonMockResp: MockJsonResp,
-        jobPosition: jobPosition,
-        jobDesc: jobDescription,
-        jobExperience: jobExperience,
-        createdBy: user?.email,
-        createdAt: new Date().toLocaleDateString("en-GB"),
+    // Call the API route using fetch
+    try {
+      const response = await fetch("/api/generate-technical-interview", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ 
+          topic: `${jobPosition} ${jobDescription} ${jobExperience}`,
+          numQuestions: parseInt(numQuestions, 10) || 5
+        }),
       });
-      console.log("inserted ID ", docRef.id);
-      if (docRef) {
-        setOpenDialog(false);
-        // Use absolute path for redirect
-        router.push(
-          "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
-            newMockId
-        );
+      if (!response.ok) {
+        throw new Error("Failed to generate interview questions");
       }
+      const data = await response.json();
+      const questions = data.questions || [];
+      setJsonResponse(questions);
+      if (questions.length > 0) {
+        const newMockId = uuidv4();
+        const docRef = await addDoc(collection(db, "resource"), {
+          type: "interview",
+          mockId: newMockId,
+          jsonMockResp: JSON.stringify(questions),
+          jobPosition: jobPosition,
+          jobDesc: jobDescription,
+          jobExperience: jobExperience,
+          createdBy: user?.email,
+          createdAt: new Date().toLocaleDateString("en-GB"),
+        });
+        console.log("inserted ID ", docRef.id);
+        if (docRef) {
+          // Show redirecting state
+          setRedirecting(true);
+          // Use absolute path for redirect
+          router.push(
+            "/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/" +
+              newMockId
+          );
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Failed to generate interview questions. Please try again.");
+      setLoading(false);
+      // Allow reopening dialog on error
+      setTimeout(() => {
+        setOpenDialog(true);
+      }, 500);
     }
-    setLoading(false);
   };
 
   return (
@@ -76,8 +133,8 @@ function AddNewInterview() {
       >
         <h2 className="font-bold text-center text-white ">+ Add New</h2>
       </div>
-      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className="!max-w-2xl" showCloseButton={true}>
+      <Dialog open={openDialog && !loading} onOpenChange={(open) => !loading && setOpenDialog(open)}>
+        <DialogContent className="!max-w-2xl" showCloseButton={!loading}>
           <DialogHeader>
             <DialogTitle>Tell us more about your job Interviwing</DialogTitle>
             <DialogDescription asChild>
@@ -135,14 +192,15 @@ function AddNewInterview() {
                       variant="ghost"
                       onClick={() => setOpenDialog(false)}
                       type="button"
+                      disabled={loading}
                     >
                       Cancel
                     </Button>
                     <Button type="submit" disabled={loading}>
                       {loading ? (
                         <>
-                          <Loader2 className="animate-spin" />
-                          Generating from AI...
+                          <Loader2 className="animate-spin mr-2" />
+                          Generating...
                         </>
                       ) : (
                         "Start Interview"
@@ -155,6 +213,19 @@ function AddNewInterview() {
           </DialogHeader>
         </DialogContent>
       </Dialog>
+
+      {/* Multi-step loader for interview generation */}
+      {loading && !redirecting && (
+        <MultiStepLoader
+          loadingStates={interviewLoadingSteps}
+          loading={true}
+          duration={2000}
+          loop={false}
+        />
+      )}
+
+      {/* Loading screen for redirect */}
+      {redirecting && <LoadingScreen message="Preparing your interview session..." />}
     </div>
   );
 }

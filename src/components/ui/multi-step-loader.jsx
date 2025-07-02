@@ -160,11 +160,6 @@ export const MultiStepLoader = ({
             <div className="max-w-md w-full mx-auto">
               <LoaderCore value={currentState} loadingStates={loadingStates} />
             </div>
-            
-            {/* Optional escape instructions */}
-            <div className="absolute bottom-10 w-full text-center text-xs text-gray-400 opacity-75">
-              Press ESC to cancel if needed
-            </div>
           </div>
           
           <div className="bg-gradient-to-t inset-x-0 z-20 bottom-0 bg-transparent justify-center items-center h-full absolute [mask-image:radial-gradient(900px_at_center,transparent_30%,black)]" />

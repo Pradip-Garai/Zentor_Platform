@@ -21,14 +21,14 @@ function QuestionSection({
 
   return (
     mockInterviewQuestion && (
-      <div className="p-5 border rounded-2xl mt-20 bg-card w-[90%]">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5  ">
+      <div className="p-4 sm:p-5 border rounded-2xl mt-8 sm:mt-12 md:mt-16 lg:mt-20 bg-card w-full max-w-xl">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 lg:gap-5">
           {mockInterviewQuestion &&
             mockInterviewQuestion.map((question, index) => (
               <h2
                 key={index}
                 tabIndex={-1}
-                className={`p-2 bg-blue-300 rounded-full text-center sm:text-xs md:text-sm lg:text-lg cursor-pointer select-none ${
+                className={`p-2 bg-blue-300 rounded-full text-center text-xs sm:text-sm md:text-base cursor-pointer select-none transition-colors ${
                   activeQuestionIndex == index &&
                   "bg-blue-900 text-white shadow-blue-950 shadow-md"
                 }`}
@@ -40,7 +40,7 @@ function QuestionSection({
               </h2>
             ))}
         </div>
-        <h2 className="my-10 text-md md:text-lg">
+        <h2 className="my-6 sm:my-8 lg:my-10 text-sm sm:text-md md:text-lg">
           {mockInterviewQuestion[activeQuestionIndex]?.question}
         </h2>
         <Volume2Icon
@@ -50,12 +50,12 @@ function QuestionSection({
           className="cursor-pointer inline-block ml-2 text-primary hover:text-blue-600"
         />
 
-        <div className="border rounded-2xl p-5  bg-blue-100 mt-20">
+        <div className="border rounded-2xl p-3 sm:p-4 lg:p-5 bg-blue-100 mt-10 sm:mt-16 lg:mt-20">
           <h2 className="flex gap-2 text-blue-900">
             <Lightbulb />
             <strong>Note:</strong>
           </h2>
-          <h2 className="text-blue-900 text-sm my-2">
+          <h2 className="text-blue-900 text-xs sm:text-sm my-2">
             {process.env.NEXT_PUBLIC_QUESTION_NOTE ||
               "Think out loud and explain your reasoning for each answer."}
           </h2>

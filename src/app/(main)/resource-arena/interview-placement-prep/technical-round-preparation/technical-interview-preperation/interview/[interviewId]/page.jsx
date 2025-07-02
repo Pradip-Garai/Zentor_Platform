@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { collection, query, where, getDocs } from "firebase/firestore"; // Import necessary Firestore functions
-import { db } from "@/lib/firebase"; // Assuming firebase config is here
+import { resourcesDb as db } from "@/lib/firebase"; // Assuming firebase config is here
 import { Lightbulb, WebcamIcon } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
@@ -25,7 +25,8 @@ export default function Interview() {
     try {
       // Query Firestore to find the document where the 'mockId' field matches the interviewId from params
       const q = query(
-        collection(db, "mockInterview"), // Use the correct collection name (singular)
+        collection(db, "resource"),
+        where("type", "==", "interview"),
         where("mockId", "==", Params.interviewId)
       );
       const querySnapshot = await getDocs(q);
@@ -46,7 +47,7 @@ export default function Interview() {
   };
 
   return (
-    <div className=" px-4 py-5 md:px-10 bg-black/80 h-screen">
+    <div className=" px-4 py-5 md:px-10 bg-black/80 min-h-screen">
       <h2 className="font-bold text-3xl mt-20 mb-4">Let's Get Started</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start min-h-[400px]">
