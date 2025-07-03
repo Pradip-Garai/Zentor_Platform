@@ -27,6 +27,7 @@ import { DotBackground } from "@/components/ui/DotBackground";
 import { FadeInContent } from "@/components/ui/animation-elements";
 import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 import { cn } from "@/lib/utils";
+import { updateUserProgress } from "@/lib/dashboard";
 
 export default function CoverLetterGenerator() {
   const router = useRouter();
@@ -52,7 +53,9 @@ export default function CoverLetterGenerator() {
     loading: generating,
     fn: generateLetterFn,
     data: generatedLetter,
-  } = useFetch(generateCoverLetter); // Update content when letter is generated
+  } = useFetch(generateCoverLetter);
+
+  // Update content when letter is generated
   useEffect(() => {
     if (generatedLetter) {
       console.log("Generated letter data received in useEffect:", {
@@ -64,6 +67,9 @@ export default function CoverLetterGenerator() {
       // Ensure loader is dismissed first to avoid UI glitches
       setIsLoading(false);
 
+      // First reset the form
+      reset();
+
       if (generatedLetter.id) {
         // Log the successful generation
         console.log(
@@ -71,33 +77,19 @@ export default function CoverLetterGenerator() {
           generatedLetter.id
         );
 
-        // Track user activity and update progress
+        // Update progress in user's progress document
         try {
-          fetch("/api/track-activity", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userId: user.uid,
-              action: `Generated cover letter for ${generatedLetter.jobTitle} at ${generatedLetter.companyName}`,
-              category: "cover-letter",
-              progressUpdate: {
-                coverLetterGenerated: true,
-              },
-            }),
-          });
-        } catch (trackError) {
-          console.error("Error tracking cover letter generation:", trackError);
+          updateUserProgress(user.uid, { coverLetterGenerated: true });
+        } catch (updateError) {
+          console.error("Error updating progress:", updateError);
           // Non-critical error, don't block the user
         }
 
         toast.success("Cover letter generated successfully!", {
           description: "Your personalized cover letter is ready to view.",
         });
-        // First reset the form
-        reset();
-        // Navigate to the detail page directly
+
+        // Navigate to the detail page
         const targetUrl = `/resource-arena/resume-cover-tools/cover-letter-generator/${generatedLetter.id}`;
         console.log("Redirecting to:", targetUrl);
         router.push(targetUrl);
@@ -110,7 +102,9 @@ export default function CoverLetterGenerator() {
         );
       }
     }
-  }, [generatedLetter, router, reset, user]); // Check if user is authenticated
+  }, [generatedLetter, router, reset, user]);
+
+  // Check if user is authenticated
   useEffect(() => {
     // Wait until auth state is determined
     if (!authLoading && !user) {
@@ -119,6 +113,7 @@ export default function CoverLetterGenerator() {
       router.push("/auth/signin");
     }
   }, [user, router, authLoading]);
+
   const onSubmit = async (data) => {
     setIsLoading(true);
     try {
@@ -139,7 +134,9 @@ export default function CoverLetterGenerator() {
     } finally {
       setIsLoading(false);
     }
-  }; // Define our loading steps for the multi-step loader
+  };
+
+  // Define our loading steps for the multi-step loader
   const loadingStates = [
     { text: "Analyzing job description..." },
     { text: "Identifying key skills and requirements..." },
@@ -149,7 +146,9 @@ export default function CoverLetterGenerator() {
     { text: "Crafting professional closing..." },
     { text: "Formatting and polishing..." },
     { text: "Finalizing your cover letter..." },
-  ]; // Update loader state when generation status changes
+  ];
+
+  // Update loader state when generation status changes
   useEffect(() => {
     // Only show loader when actually generating
     setIsLoading(generating);
@@ -167,9 +166,9 @@ export default function CoverLetterGenerator() {
       setIsLoading(false);
     };
   }, [generating, isLoading]);
+
   return (
     <>
-      {" "}
       {/* Show multi-step loader as an overlay when generating */}
       <MultiStepLoader
         loadingStates={loadingStates}
@@ -198,7 +197,7 @@ export default function CoverLetterGenerator() {
                       Tell us about the job, and we'll craft a personalized
                       cover letter for you
                     </CardDescription>
-                  </motion.div>{" "}
+                  </motion.div>
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
@@ -239,7 +238,7 @@ export default function CoverLetterGenerator() {
                           className="text-sm font-medium"
                         >
                           Company Name
-                        </Label>{" "}
+                        </Label>
                         <Input
                           id="companyName"
                           placeholder="Enter company name"
@@ -259,7 +258,7 @@ export default function CoverLetterGenerator() {
                           className="text-sm font-medium"
                         >
                           Job Title
-                        </Label>{" "}
+                        </Label>
                         <Input
                           id="jobTitle"
                           placeholder="Enter job title"
@@ -307,6 +306,7 @@ export default function CoverLetterGenerator() {
                     >
                       <Button
                         type="submit"
+                        disabled={generating}
                         className="bg-primary hover:bg-primary/80"
                       >
                         Generate Cover Letter
