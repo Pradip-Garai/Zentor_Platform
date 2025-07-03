@@ -1,9 +1,40 @@
-import React from "react";
+'use client';
+
+import React, { useState, useEffect } from "react";
 import AddNewInterview from "./_components/AddNewInterview";
 import InterviewList from "./_components/InterviewList";
 import { DotBackground } from "@/components/ui/DotBackground";
+import { LoadingScreen } from "@/components/ui/loading-screen";
 
 function Dashboard() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate data loading from backend
+    // You can replace this with actual data fetching logic
+    const loadData = async () => {
+      try {
+        // Set loading to true while fetching data
+        setIsLoading(true);
+
+        // Simulate API fetch delay (remove this in production)
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+
+        // Data loaded successfully
+        setIsLoading(false);
+      } catch (error) {
+        console.error("Error loading data:", error);
+        setIsLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
+  if (isLoading) {
+    return <LoadingScreen message="Loading Interview Dashboard..." />;
+  }
+
   return (
     <div className="p-10 mt-8 bg-black/80 min-h-screen">
       <DotBackground className="absolute inset-0" />

@@ -1,5 +1,5 @@
 "use client";
-import { db } from "@/lib/firebase";
+import { resourcesDb as db } from "@/lib/firebase";
 import {
   collection,
   query,
@@ -26,7 +26,8 @@ function InterviewList() {
     if (!user?.email) return;
     try {
       const q = query(
-        collection(db, "mockInterview"),
+        collection(db, "resource"),
+        where("type", "==", "interview"),
         where("createdBy", "==", user.email),
         orderBy("createdAt", "desc")
       );
@@ -48,7 +49,7 @@ function InterviewList() {
         label: "Delete",
         onClick: async () => {
           try {
-            await deleteDoc(doc(db, "mockInterview", interview.id));
+            await deleteDoc(doc(db, "resource", interview.id));
             setInterviewList((prev) =>
               prev.filter((item) => item.id !== interview.id)
             );
@@ -74,7 +75,7 @@ function InterviewList() {
 
   return (
     <div>
-      <h2 className="font-medium text-2xl">Previous Mock Interview </h2>
+      <h2 className="font-medium mb-2 text-2xl">Previous Mock Interview </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {interviewList &&
           interviewList.map((interview, index) => (
