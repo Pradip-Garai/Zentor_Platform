@@ -20,7 +20,7 @@ function Dashboard() {
   const db = getFirestore();
 
   const GetResumesList = async () => {
-    if (!auth.currentUser?.email) {
+    if (!auth.currentUser?.uid) {
       setResumeList([]);
       setLoading(false);
       return;
@@ -29,7 +29,7 @@ function Dashboard() {
       setLoading(true);
       const q = query(
         collection(db, "resumes"),
-        where("userEmail", "==", auth.currentUser.email)
+        where("userId", "==", auth.currentUser.uid)
       );
       const querySnapshot = await getDocs(q);
       const resumes = querySnapshot.docs.map((doc) => ({
@@ -46,14 +46,14 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    if (auth.currentUser?.email) {
+    if (auth.currentUser?.uid) {
       GetResumesList();
     } else {
       setResumeList([]);
       setLoading(false);
     }
     // eslint-disable-next-line
-  }, [auth.currentUser?.email]);
+  }, [auth.currentUser?.uid]);
 
   if (loading) {
     return <LoadingScreen message="Loading your resumes..." />;

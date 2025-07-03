@@ -1,16 +1,27 @@
-import { NextResponse } from 'next/server';
-import { getFirestore, collection, query, where, getDocs, addDoc, doc, getDoc, updateDoc, deleteDoc } from 'firebase/firestore';
-import '@/lib/firebase';
+import { NextResponse } from "next/server";
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  getDocs,
+  addDoc,
+  doc,
+  getDoc,
+  updateDoc,
+  deleteDoc,
+} from "firebase/firestore";
+import "@/lib/firebase";
 
-// GET: /api/resume?userEmail=xxx OR /api/resume?id=xxx
+// GET: /api/resume?userId=xxx OR /api/resume?id=xxx
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
-  const userEmail = searchParams.get('userEmail');
-  const id = searchParams.get('id');
+  const userId = searchParams.get("userId");
+  const id = searchParams.get("id");
   const db = getFirestore();
   if (id) {
     // Fetch a single resume by id
-    const docRef = doc(db, 'resumes', id);
+    const docRef = doc(db, "resumes", id);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       return NextResponse.json({ data: docSnap.data() });
@@ -19,10 +30,10 @@ export async function GET(request) {
     }
   }
   let resumes = [];
-  if (userEmail) {
-    const q = query(collection(db, 'resumes'), where('userEmail', '==', userEmail));
+  if (userId) {
+    const q = query(collection(db, "resumes"), where("userId", "==", userId));
     const querySnapshot = await getDocs(q);
-    resumes = querySnapshot.docs.map(doc => ({ ...doc.data(), _id: doc.id }));
+    resumes = querySnapshot.docs.map((doc) => ({ ...doc.data(), _id: doc.id }));
   }
   return NextResponse.json({ data: resumes });
 }
@@ -31,25 +42,25 @@ export async function GET(request) {
 export async function POST(request) {
   const db = getFirestore();
   const body = await request.json();
-  const docRef = await addDoc(collection(db, 'resumes'), body);
+  const docRef = await addDoc(collection(db, "resumes"), body);
   return NextResponse.json({ id: docRef.id });
 }
 
 // PATCH: /api/resume?id=xxx
 export async function PATCH(request) {
   const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
+  const id = searchParams.get("id");
   const db = getFirestore();
   const body = await request.json();
-  await updateDoc(doc(db, 'resumes', id), body);
+  await updateDoc(doc(db, "resumes", id), body);
   return NextResponse.json({ success: true });
 }
 
 // DELETE: /api/resume?id=xxx
 export async function DELETE(request) {
   const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
+  const id = searchParams.get("id");
   const db = getFirestore();
-  await deleteDoc(doc(db, 'resumes', id));
+  await deleteDoc(doc(db, "resumes", id));
   return NextResponse.json({ success: true });
 }

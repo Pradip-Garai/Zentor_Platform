@@ -15,7 +15,10 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { ProgressCard } from "@/components/ui/progress-card";
-import { getUserProgress, initializeUserProgress } from "@/lib/progress-tracker";
+import {
+  getUserProgress,
+  initializeUserProgress,
+} from "@/lib/progress-tracker";
 import Link from "next/link";
 
 function DashboardContent() {
@@ -30,19 +33,24 @@ function DashboardContent() {
       if (user) {
         try {
           console.log("User authenticated, fetching progress for:", user.uid);
-          
+
           // Try to get progress and initialize if needed
           let userProgress;
           try {
             userProgress = await getUserProgress(user.uid);
             console.log("Initial progress loaded:", userProgress);
           } catch (progressError) {
-            console.error("Error getting progress, trying to initialize:", progressError);
+            console.error(
+              "Error getting progress, trying to initialize:",
+              progressError
+            );
             try {
               userProgress = await initializeUserProgress(user.uid);
               console.log("Progress initialized:", userProgress);
             } catch (initError) {
-              throw new Error("Failed to initialize progress: " + initError.message);
+              throw new Error(
+                "Failed to initialize progress: " + initError.message
+              );
             }
           }
 
@@ -55,7 +63,8 @@ function DashboardContent() {
         } catch (error) {
           console.error("Critical error in progress handling:", error);
           setError(
-            "Failed to load progress data. Please try refreshing the page. Error: " + error.message
+            "Failed to load progress data. Please try refreshing the page. Error: " +
+              error.message
           );
         } finally {
           setLoading(false);
@@ -109,7 +118,10 @@ function DashboardContent() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
-          <Link href="/resource-arena/resume-cover-tools/resume-builder" className="w-full">
+          <Link
+            href="/resource-arena/resume-cover-tools/resume-builder"
+            className="w-full"
+          >
             <Button
               variant="outline"
               size="lg"
@@ -118,7 +130,10 @@ function DashboardContent() {
               Create Resume
             </Button>
           </Link>
-          <Link href="/resource-arena/resume-cover-tools/cover-letter-generator" className="w-full">
+          <Link
+            href="/resource-arena/resume-cover-tools/cover-letter-generator"
+            className="w-full"
+          >
             <Button
               variant="outline"
               size="lg"
