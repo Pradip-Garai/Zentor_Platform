@@ -122,7 +122,9 @@ const CommunitySpacePage = () => {
 		const finalCategory = category === "other" && customCategory.trim() ? customCategory.trim() : category;
 		if (question.trim() && user) {
 			const newPost = {
-				user: user.displayName || user.email || "Anonymous",
+				userId: user.uid, // Store unique user ID
+				user: user.displayName || user.email || "Anonymous", // Display name for UI
+				userEmail: user.email || "", // Store email for additional identification
 				content: question,
 				tags: [finalCategory],
 				replies: [],
@@ -138,12 +140,31 @@ const CommunitySpacePage = () => {
 
 	const handleReply = async (postId) => {
 		if (!replyText.trim() || !user) return;
-		const reply = { id: Date.now(), user: user.displayName || user.email || "Anonymous", content: replyText };
+		const reply = { 
+			id: Date.now(), 
+			userId: user.uid, // Store unique user ID
+			user: user.displayName || user.email || "Anonymous", 
+			userEmail: user.email || "", // Store email for additional identification
+			content: replyText 
+		};
 		const postDoc = doc(resourcesDb, "communityPosts", postId);
 		await updateDoc(postDoc, { replies: arrayUnion(reply) });
 		setPosts(prevPosts => prevPosts.map(post => post.id === postId ? { ...post, replies: [...(post.replies || []), reply] } : post));
 		setReplyingTo(null);
 		setReplyText("");
+	};
+
+	// Helper function to check if current user owns a post/reply
+	const isOwner = (item) => {
+		if (!user || !item) return false;
+		
+		// Primary check: use userId if available (secure)
+		if (item.userId) {
+			return item.userId === user.uid;
+		}
+		
+		// Fallback for legacy posts: use display name/email (less secure)
+		return item.user === user.displayName || item.user === user.email;
 	};
 
 	const renderPost = (post) => (
@@ -155,13 +176,19 @@ const CommunitySpacePage = () => {
 				<span className="font-semibold text-zinc-700 dark:text-zinc-200">
 					{post.user}
 				</span>
+				{/* Show user indicator if it's current user's post */}
+				{isOwner(post) && (
+					<Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+						You
+					</Badge>
+				)}
 				{post.tags.map((tag) => (
 					<Badge key={tag} className="border-2 bg-primary/80 text-black" variant="outline">
 						{tag}
 					</Badge>
 				))}
 				{/* Show edit/delete buttons if user is the post owner */}
-				{user && (post.user === user.displayName || post.user === user.email) && (
+				{isOwner(post) && (
 					<>
 						{deleteConfirmId === post.id ? (
 							<div className="flex gap-2 ml-auto items-center">
@@ -223,7 +250,7 @@ const CommunitySpacePage = () => {
 								) : (
 									<>
 										<span className="text-xs text-zinc-700 dark:text-zinc-200">{reply.content}</span>
-										{user && (reply.user === user.displayName || reply.user === user.email) && (
+										{isOwner(reply) && (
 											<Button className="text-xs h-6 w-12" size="md" variant="outline" onClick={() => startEditReply(post.id, reply)}>
 												Edit
 											</Button>
@@ -335,13 +362,13 @@ const CommunitySpacePage = () => {
 					</TabsContent>
 					<TabsContent value="mine">
 						<div className="space-y-4">
-							{posts.filter((p) => (user && (p.user === user.displayName || p.user === user.email))).length === 0 && (
+							{posts.filter((p) => isOwner(p)).length === 0 && (
 								<div className="text-center text-zinc-400">
 									You haven't posted yet.
 								</div>
 							)}
 							{posts
-								.filter((p) => user && (p.user === user.displayName || p.user === user.email))
+								.filter((p) => isOwner(p))
 								.map(renderPost)}
 						</div>
 					</TabsContent>
