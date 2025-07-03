@@ -4,11 +4,66 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import IndustryInsightView from "@/components/IndustryInsight-view";
-import { resourcesDb, db as userDb } from "@/lib/firebase";
-import { collection, doc, getDoc, setDoc, query, where, getDocs } from "firebase/firestore";
+import { db as userDb } from "@/lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
-import { RefreshCw, Loader2 } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
+
+// Constants for localStorage caching
+const INSIGHTS_CACHE_KEY = 'zentor_industry_insights';
+const CACHE_DURATION_DAYS = 7;
+
+// Cache utilities
+const insightsCache = {
+  get: (industry) => {
+    try {
+      const cached = localStorage.getItem(`${INSIGHTS_CACHE_KEY}_${industry}`);
+      if (!cached) return null;
+      
+      const parsedData = JSON.parse(cached);
+      const now = new Date();
+      const cachedDate = new Date(parsedData.cachedAt);
+      const daysDifference = (now - cachedDate) / (1000 * 60 * 60 * 24);
+      
+      // Return cached data if it's less than 7 days old
+      if (daysDifference < CACHE_DURATION_DAYS) {
+        return {
+          ...parsedData.data,
+          lastUpdated: cachedDate,
+          nextUpdate: new Date(cachedDate.getTime() + CACHE_DURATION_DAYS * 24 * 60 * 60 * 1000)
+        };
+      }
+      
+      // Cache is stale, remove it
+      localStorage.removeItem(`${INSIGHTS_CACHE_KEY}_${industry}`);
+      return null;
+    } catch (error) {
+      console.error('Error reading insights from cache:', error);
+      return null;
+    }
+  },
+  
+  set: (industry, data) => {
+    try {
+      const cacheData = {
+        data,
+        cachedAt: new Date().toISOString()
+      };
+      localStorage.setItem(`${INSIGHTS_CACHE_KEY}_${industry}`, JSON.stringify(cacheData));
+    } catch (error) {
+      console.error('Error saving insights to cache:', error);
+    }
+  },
+  
+  clear: (industry) => {
+    try {
+      localStorage.removeItem(`${INSIGHTS_CACHE_KEY}_${industry}`);
+    } catch (error) {
+      console.error('Error clearing insights cache:', error);
+    }
+  }
+};
 
 const IndustryInsightsPage = () => {
   const [insights, setInsights] = useState(null);
@@ -36,36 +91,25 @@ const IndustryInsightsPage = () => {
         return;
       }
 
-      // Get the user's industry - default to 'Technology' if not set
+      // Get the user's industry - default to 'tech' if not set
       const userData = userSnap.data();
       const industry = userData.industry || 'tech';
       
-      // Check if insights already exist and are recent (less than 7 days old)
-      const insightsRef = doc(resourcesDb, "industryInsights", user.uid);
-      const insightsSnap = await getDoc(insightsRef);
-      
-      // If insights exist and are recent, and we're not forcing a refresh
-      if (insightsSnap.exists() && !forceRefresh) {
-        const insightsData = insightsSnap.data();
-        const lastUpdated = insightsData.lastUpdated?.toDate() || new Date(0);
-        const daysSinceUpdate = (new Date() - lastUpdated) / (1000 * 60 * 60 * 24);
-        
-        // If insights are less than 7 days old, use them
-        if (daysSinceUpdate < 7) {
-          setInsights({
-            ...insightsData,
-            // Ensure dates are JavaScript Date objects
-            lastUpdated: lastUpdated,
-            nextUpdate: insightsData.nextUpdate?.toDate() || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-          });
+      // Check localStorage cache first (unless forcing refresh)
+      if (!forceRefresh) {
+        const cachedInsights = insightsCache.get(industry);
+        if (cachedInsights) {
+          console.log(`Using cached industry insights for ${industry}`);
+          setInsights(cachedInsights);
           setLoading(false);
           return;
         }
       }
       
-      // If we got here, we need to generate new insights
-      // Call the API route
+      // Generate fresh insights via API
+      console.log(`Generating fresh industry insights for ${industry}`);
       setRefreshing(true);
+      
       const response = await fetch('/api/generate-industry-insight', {
         method: 'POST',
         headers: {
@@ -82,32 +126,27 @@ const IndustryInsightsPage = () => {
       
       // Add timestamps
       const now = new Date();
-      const nextUpdate = new Date();
-      nextUpdate.setDate(now.getDate() + 7); // Update weekly
+      const nextUpdate = new Date(now.getTime() + CACHE_DURATION_DAYS * 24 * 60 * 60 * 1000);
       
-      const insightsToSave = {
+      const insightsData = {
         ...generatedInsights,
         industry,
         lastUpdated: now,
         nextUpdate: nextUpdate,
       };
       
-      // Save to Firestore
-      await setDoc(insightsRef, insightsToSave);
+      // Cache the insights in localStorage
+      insightsCache.set(industry, insightsData);
       
       // Update state
-      setInsights({
-        ...insightsToSave,
-        // Ensure dates are JavaScript Date objects
-        lastUpdated: now,
-        nextUpdate: nextUpdate
-      });
+      setInsights(insightsData);
+      
     } catch (err) {
       console.error("Error fetching industry insights:", err);
       setError(err.message || "Failed to load industry insights");
       
       // Use fallback data
-      setInsights({
+      const fallbackData = {
         industry: 'Technology',
         salaryRanges: [
           { role: 'Software Engineer', min: 70000, max: 150000, median: 110000, location: 'US' },
@@ -123,8 +162,10 @@ const IndustryInsightsPage = () => {
         keyTrends: ['Remote Work', 'AI Integration', 'Cloud Migration', 'Cybersecurity Focus', 'DevOps Adoption'],
         recommendedSkills: ['React', 'Cloud Services', 'Machine Learning', 'Data Science', 'Containerization'],
         lastUpdated: new Date(),
-        nextUpdate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-      });
+        nextUpdate: new Date(Date.now() + CACHE_DURATION_DAYS * 24 * 60 * 60 * 1000)
+      };
+      
+      setInsights(fallbackData);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -132,12 +173,12 @@ const IndustryInsightsPage = () => {
   };
   
   useEffect(() => {
-    if (user && user.uid && resourcesDb) {
+    if (user && user.uid && userDb) {
       fetchInsights();
     } else {
-      console.log("[IndustryInsightsPage] Skipping fetchInsights: user or resourcesDb missing", { user, resourcesDb });
+      console.log("[IndustryInsightsPage] Skipping fetchInsights: user missing", { user });
     }
-  }, [user, resourcesDb]);
+  }, [user]);
   
   // This useEffect will check if data needs to be refreshed automatically
   useEffect(() => {
@@ -147,7 +188,8 @@ const IndustryInsightsPage = () => {
       const daysSinceUpdate = (now - lastUpdated) / (1000 * 60 * 60 * 24);
 
       // Automatically refresh if data is more than 7 days old
-      if (daysSinceUpdate >= 7) {
+      if (daysSinceUpdate >= CACHE_DURATION_DAYS) {
+        console.log('Auto-refreshing stale insights');
         fetchInsights(true);
       }
     }

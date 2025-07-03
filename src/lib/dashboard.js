@@ -187,46 +187,23 @@ export async function getDashboardData(userId) {
       }
     );
 
-    // Get industry insights
-    const insightsDoc = await safeFirebaseOperation(
-      () => getDoc(doc(db, "industryInsights", "latest")),
-      "getIndustryInsights",
-      null
-    );
-
-    let industryInsights;
-    if (insightsDoc && insightsDoc.exists()) {
-      industryInsights = insightsDoc.data();
-    } else {
-      // Create real industry insights in the database
-      const realInsights = {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        lastUpdated: new Date().toISOString(),
-        nextUpdate: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updatedAt: serverTimestamp(),
-        recommendedSkills: ["TypeScript", "Cloud", "Docker", "CI/CD", "React"],
-      };
-
-      // Always create the insights document if it doesn't exist
-      try {
-        await setDoc(doc(db, "industryInsights", "latest"), realInsights);
-        console.log("Created industry insights document in Firebase");
-        industryInsights = realInsights;
-      } catch (insightError) {
-        console.error("Error creating industry insights:", insightError);
-        throw new Error("Failed to initialize industry insights");
-      }
-    }
+    // Use lightweight fallback industry insights instead of storing in backend
+    const industryInsights = {
+      marketOutlook: "Positive",
+      growthRate: 8.2,
+      demandLevel: "High",
+      topSkills: ["React", "Node.js", "SQL", "Communication"],
+      keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
+      salaryRanges: [
+        { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
+        { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
+      ],
+      lastUpdated: new Date().toISOString(),
+      nextUpdate: new Date(
+        Date.now() + 30 * 24 * 60 * 60 * 1000
+      ).toISOString(),
+      recommendedSkills: ["TypeScript", "Cloud", "Docker", "CI/CD", "React"],
+    };
 
     // Calculate completion rate
     const progressItems = [
@@ -721,37 +698,6 @@ export async function recordAssessmentScore(userId, score, assessmentId) {
     return docRef.id;
   } catch (error) {
     console.error("Error recording assessment score:", error);
-    throw error;
-  }
-}
-
-/**
- * Initializes industry insights if they don't exist
- * @returns {Promise<void>}
- */
-export async function initializeInsights() {
-  const db = getFirestore();
-  try {
-    const insightsRef = doc(db, "industryInsights", "latest");
-    const insightsDoc = await getDoc(insightsRef);
-
-    if (!insightsDoc.exists()) {
-      await setDoc(insightsRef, {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-  } catch (error) {
-    console.error("Error initializing insights:", error);
     throw error;
   }
 }
@@ -1928,67 +1874,6 @@ export async function refreshUserInfo(userId) {
     return null;
   } catch (error) {
     console.error("Error refreshing user info:", error);
-    throw error;
-  }
-}
-
-/**
- * Refreshes industry insights data and ensures it's up-to-date
- * @returns {Promise<Object>} The latest industry insights
- */
-export async function refreshIndustryInsights() {
-  const db = getFirestore();
-  try {
-    console.log("Refreshing industry insights data");
-
-    // Check if insights document exists
-    const insightsRef = doc(db, "industryInsights", "latest");
-    const insightsDoc = await getDoc(insightsRef);
-
-    if (insightsDoc.exists()) {
-      // Update the existing document with refreshed data
-      // Here you would typically fetch real-time data from an API
-      // For now we'll just update the timestamps
-      const updatedInsights = {
-        ...insightsDoc.data(),
-        lastUpdated: new Date().toISOString(),
-        nextUpdate: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updatedAt: serverTimestamp(),
-      };
-
-      await updateDoc(insightsRef, updatedInsights);
-      console.log("Industry insights refreshed in Firebase");
-
-      return updatedInsights;
-    } else {
-      // Create the document if it doesn't exist
-      const newInsights = {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        lastUpdated: new Date().toISOString(),
-        nextUpdate: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updatedAt: serverTimestamp(),
-        recommendedSkills: ["TypeScript", "Cloud", "Docker", "CI/CD", "React"],
-      };
-
-      await setDoc(insightsRef, newInsights);
-      console.log("Created new industry insights in Firebase");
-
-      return newInsights;
-    }
-  } catch (error) {
-    console.error("Error refreshing industry insights:", error);
     throw error;
   }
 }

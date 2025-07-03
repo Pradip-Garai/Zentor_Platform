@@ -20,37 +20,12 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 /**
- * Initializes industry insights if they don't exist
+ * Note: Industry insights are now handled client-side with localStorage caching.
+ * No backend initialization needed for industry insights.
  */
 async function initializeInsights() {
-  try {
-    console.log("Checking industry insights...");
-    const insightsRef = doc(db, "industryInsights", "latest");
-    const insightsDoc = await getDoc(insightsRef);
-    
-    if (!insightsDoc.exists()) {
-      console.log("Creating industry insights...");
-      await setDoc(insightsRef, {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        recommendedSkills: ["TypeScript", "Cloud", "Leadership"],
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-      console.log("Industry insights created successfully!");
-    } else {
-      console.log("Industry insights already exist!");
-    }
-  } catch (error) {
-    console.error("Error initializing insights:", error);
-  }
+  console.log("Industry insights are now handled client-side with localStorage caching.");
+  console.log("No backend initialization needed for industry insights.");
 }
 
 /**

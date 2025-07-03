@@ -41,19 +41,8 @@ async function checkFirebase() {
       });
     }
     
-    // Check for industry insights
-    console.log("\nChecking industryInsights collection...");
-    const insightsDoc = await getDoc(doc(db, "industryInsights", "latest"));
-    
-    if (insightsDoc.exists()) {
-      console.log("Industry insights found:");
-      const data = insightsDoc.data();
-      console.log(`- Market Outlook: ${data.marketOutlook}`);
-      console.log(`- Growth Rate: ${data.growthRate}`);
-      console.log(`- Top Skills: ${data.topSkills.join(', ')}`);
-    } else {
-      console.log("No industry insights found");
-    }
+    // Note: Industry insights are now handled client-side with localStorage
+    console.log("\nIndustry insights are now handled client-side (localStorage) - no backend storage needed");
     
     // Check for test user
     console.log("\nChecking test user data...");
