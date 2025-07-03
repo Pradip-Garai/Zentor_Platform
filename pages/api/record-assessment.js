@@ -1,4 +1,6 @@
 import { recordAssessmentScore, recordUserActivity } from "@/lib/dashboard";
+// Import the Firebase configuration to ensure it's initialized
+import "@/lib/firebase";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
