@@ -38,7 +38,7 @@ export async function initializeUserProgress(userId) {
 
 export async function updateUserProgress(userId, progressUpdates) {
   console.log("Updating user progress:", { userId, progressUpdates });
-  
+
   if (!db) {
     console.error("Firebase DB not initialized!");
     throw new Error("Database not initialized");
@@ -59,16 +59,18 @@ export async function updateUserProgress(userId, progressUpdates) {
     }
 
     // Calculate completion rate
-    const currentProgress = progressDoc.exists() ? progressDoc.data() : INITIAL_PROGRESS;
+    const currentProgress = progressDoc.exists()
+      ? progressDoc.data()
+      : INITIAL_PROGRESS;
     const updatedProgress = { ...currentProgress, ...progressUpdates };
-    
+
     const tasks = [
       updatedProgress.resumeCreated,
       updatedProgress.coverLetterGenerated,
       updatedProgress.firstAssessmentCompleted,
-      updatedProgress.joinedCommunity
+      updatedProgress.joinedCommunity,
     ];
-    
+
     const completedTasks = tasks.filter(Boolean).length;
     const completionRate = (completedTasks / tasks.length) * 100;
 
