@@ -36,7 +36,10 @@ function RecordAnswerSection({
 
   useEffect(() => {
     setMounted(true);
-    setUserAnswer(transcript);
+    // Only update userAnswer with transcript when actively recording
+    if (listening && transcript) {
+      setUserAnswer(transcript);
+    }
     // Check localStorage for webcam state
     if (typeof window !== "undefined") {
       const storedWebcam = localStorage.getItem("zenterview-webcam-enabled");
@@ -44,7 +47,7 @@ function RecordAnswerSection({
         setWebcamOn(JSON.parse(storedWebcam));
       }
     }
-  }, [transcript]);
+  }, [transcript, listening]);
 
   // Prevent hydration mismatch: render nothing until mounted
   if (!mounted) return null;
@@ -136,7 +139,7 @@ function RecordAnswerSection({
           description: "You can now move to the next question",
         });
         resetTranscript();
-        setUserAnswer("");
+        // Don't clear userAnswer - keep it visible for user reference
       } catch (error) {
         console.error("Error processing answer:", error);
         toast.error("Failed to process your answer. Please try again.", {
@@ -147,7 +150,7 @@ function RecordAnswerSection({
       }
     } else {
       resetTranscript();
-      setUserAnswer("");
+      // Don't clear userAnswer when starting recording - keep previous answer visible
       toast.info("Recording started", {
         description: "Speak clearly into your microphone",
       });
