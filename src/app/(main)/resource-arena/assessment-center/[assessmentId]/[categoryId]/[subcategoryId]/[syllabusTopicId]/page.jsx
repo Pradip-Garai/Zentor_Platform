@@ -6,10 +6,12 @@ import { assessmentCategories } from "../../../../../../../../data/assessment";
 import { motion } from "framer-motion";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { slugify } from "@/lib/slugify";
+import { useAuth } from "@/context/AuthContext";
 
 const QuizPage = () => {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuth();
   const { assessmentId, categoryId, subcategoryId, syllabusTopicId } = params;
 
   const [syllabusTopic, setSyllabusTopic] = useState(null);
@@ -157,6 +159,40 @@ const QuizPage = () => {
           userAnswers,
         })
       );
+
+      // Save the assessment score to the database
+      if (user) {
+        try {
+          const userId = user.uid || user.email || "anonymous-user";
+          console.log("Recording assessment for user:", userId);
+          
+          const recordResponse = await fetch("/api/record-assessment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              userId: userId,
+              score: scoreData.score,
+              assessmentId: `${assessmentId}-${categoryId}-${subcategoryId}-${syllabusTopicId}`,
+              assessmentName: `${syllabusTopic} Quiz`,
+            }),
+          });
+
+          if (!recordResponse.ok) {
+            const errorText = await recordResponse.text();
+            console.error("Failed to record assessment score:", errorText);
+          } else {
+            const result = await recordResponse.json();
+            console.log("Assessment score recorded successfully:", result);
+          }
+        } catch (recordError) {
+          console.error("Error recording assessment score:", recordError);
+          // Don't block navigation even if recording fails
+        }
+      } else {
+        console.warn("No user found, skipping assessment score recording");
+      }
 
       // Navigate to the score page with score and total questions as query params
       router.push(
