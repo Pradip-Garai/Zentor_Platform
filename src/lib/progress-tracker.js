@@ -1,5 +1,5 @@
 import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
 
 const INITIAL_PROGRESS = {
   resumeCreated: false,
@@ -99,6 +99,11 @@ export async function getUserProgress(userId) {
     throw new Error("Database not initialized");
   }
 
+  // First, let's check if the user has any resumes
+  const resumesRef = collection(db, "resumes");
+  const resumeQuery = query(resumesRef, where("userId", "==", userId), limit(1));
+  const resumeSnapshot = await getDocs(resumeQuery);
+
   if (!userId) {
     console.error("No user ID provided to getUserProgress");
     throw new Error("User ID is required");
@@ -107,15 +112,24 @@ export async function getUserProgress(userId) {
   try {
     const userProgressRef = doc(db, "userProgress", userId);
     const progressDoc = await getDoc(userProgressRef);
-
+    
+    let currentProgress;
     if (!progressDoc.exists()) {
       console.log("No progress document found, initializing");
-      return await initializeUserProgress(userId);
+      currentProgress = await initializeUserProgress(userId);
+    } else {
+      currentProgress = progressDoc.data();
     }
 
-    const data = progressDoc.data();
-    console.log("Retrieved user progress:", data);
-    return data;
+    // Check if we found any resumes and need to update the progress
+    const hasResume = !resumeSnapshot.empty;
+    if (hasResume && !currentProgress.resumeCreated) {
+      console.log("Found resume for user, updating progress");
+      currentProgress = await updateUserProgress(userId, { resumeCreated: true });
+    }
+
+    console.log("Retrieved user progress:", currentProgress);
+    return currentProgress;
   } catch (error) {
     console.error("Error getting user progress:", error);
     throw new Error("Failed to get user progress");
