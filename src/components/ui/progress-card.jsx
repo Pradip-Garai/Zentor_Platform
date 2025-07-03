@@ -4,7 +4,7 @@ import { CheckCircle2, Circle } from "lucide-react";
 export function ProgressCard({ progress }) {
   const tasks = [
     { id: "resumeCreated", label: "Create Resume" },
-    { id: "coverLetterCreated", label: "Generate Cover Letter" },
+    { id: "coverLetterGenerated", label: "Generate Cover Letter" },
     { id: "firstAssessmentCompleted", label: "Complete First Assessment" },
     { id: "communityPostCreated", label: "Post in Community" },
   ];

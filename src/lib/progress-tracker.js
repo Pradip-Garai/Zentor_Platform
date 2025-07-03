@@ -3,56 +3,133 @@ import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 
 const INITIAL_PROGRESS = {
   resumeCreated: false,
-  coverLetterCreated: false,
+  coverLetterGenerated: false,
   firstAssessmentCompleted: false,
-  communityPostCreated: false,
+  joinedCommunity: false,
+  completionRate: 0,
   lastUpdated: new Date().toISOString(),
 };
 
 export async function initializeUserProgress(userId) {
-  const userProgressRef = doc(db, "userProgress", userId);
-  const progressDoc = await getDoc(userProgressRef);
+  console.log("Initializing user progress for:", userId);
 
-  if (!progressDoc.exists()) {
-    await setDoc(userProgressRef, INITIAL_PROGRESS);
-    return INITIAL_PROGRESS;
+  if (!db) {
+    console.error("Firebase DB not initialized!");
+    throw new Error("Database not initialized");
   }
 
-  return progressDoc.data();
+  try {
+    const userProgressRef = doc(db, "userProgress", userId);
+    const progressDoc = await getDoc(userProgressRef);
+
+    if (!progressDoc.exists()) {
+      console.log("No progress document exists, creating initial progress");
+      await setDoc(userProgressRef, INITIAL_PROGRESS);
+      return INITIAL_PROGRESS;
+    }
+
+    console.log("Progress document exists, returning existing data");
+    return progressDoc.data();
+  } catch (error) {
+    console.error("Error initializing user progress:", error);
+    throw new Error("Failed to initialize user progress");
+  }
 }
 
-export async function updateUserProgress(userId, progressField, value) {
-  const userProgressRef = doc(db, "userProgress", userId);
+export async function updateUserProgress(userId, progressUpdates) {
+  console.log("Updating user progress:", { userId, progressUpdates });
+  
+  if (!db) {
+    console.error("Firebase DB not initialized!");
+    throw new Error("Database not initialized");
+  }
 
-  await updateDoc(userProgressRef, {
-    [progressField]: value,
-    lastUpdated: new Date().toISOString(),
-  });
+  if (!userId) {
+    console.error("No userId provided to updateUserProgress");
+    throw new Error("User ID is required");
+  }
 
-  const updatedDoc = await getDoc(userProgressRef);
-  return updatedDoc.data();
+  try {
+    const userProgressRef = doc(db, "userProgress", userId);
+    const progressDoc = await getDoc(userProgressRef);
+
+    if (!progressDoc.exists()) {
+      console.log("Progress document doesn't exist, initializing first");
+      await initializeUserProgress(userId);
+    }
+
+    // Calculate completion rate
+    const currentProgress = progressDoc.exists() ? progressDoc.data() : INITIAL_PROGRESS;
+    const updatedProgress = { ...currentProgress, ...progressUpdates };
+    
+    const tasks = [
+      updatedProgress.resumeCreated,
+      updatedProgress.coverLetterGenerated,
+      updatedProgress.firstAssessmentCompleted,
+      updatedProgress.joinedCommunity
+    ];
+    
+    const completedTasks = tasks.filter(Boolean).length;
+    const completionRate = (completedTasks / tasks.length) * 100;
+
+    // Update the document with new progress and completion rate
+    await updateDoc(userProgressRef, {
+      ...progressUpdates,
+      completionRate,
+      lastUpdated: new Date().toISOString(),
+    });
+
+    const updatedDoc = await getDoc(userProgressRef);
+    const updatedData = updatedDoc.data();
+    console.log("Progress updated successfully:", updatedData);
+    return updatedData;
+  } catch (error) {
+    console.error("Error updating user progress:", error);
+    throw new Error("Failed to update user progress");
+  }
 }
 
 export async function getUserProgress(userId) {
-  const userProgressRef = doc(db, "userProgress", userId);
-  const progressDoc = await getDoc(userProgressRef);
+  console.log("Getting user progress for:", userId);
 
-  if (!progressDoc.exists()) {
-    return await initializeUserProgress(userId);
+  if (!db) {
+    console.error("Firebase DB not initialized!");
+    throw new Error("Database not initialized");
   }
 
-  return progressDoc.data();
+  if (!userId) {
+    console.error("No user ID provided to getUserProgress");
+    throw new Error("User ID is required");
+  }
+
+  try {
+    const userProgressRef = doc(db, "userProgress", userId);
+    const progressDoc = await getDoc(userProgressRef);
+
+    if (!progressDoc.exists()) {
+      console.log("No progress document found, initializing");
+      return await initializeUserProgress(userId);
+    }
+
+    const data = progressDoc.data();
+    console.log("Retrieved user progress:", data);
+    return data;
+  } catch (error) {
+    console.error("Error getting user progress:", error);
+    throw new Error("Failed to get user progress");
+  }
 }
 
 export function calculateProgressPercentage(progress) {
   if (!progress) return 0;
 
   const tasks = [
-    "resumeCreated",
-    "coverLetterCreated",
-    "firstAssessmentCompleted",
-    "communityPostCreated",
+    progress.resumeCreated,
+    progress.coverLetterGenerated,
+    progress.firstAssessmentCompleted,
+    progress.communityPostCreated,
   ];
-  const completedTasks = tasks.filter((task) => progress[task]).length;
+
+  const completedTasks = tasks.filter(Boolean).length;
   return (completedTasks / tasks.length) * 100;
 }

@@ -15,7 +15,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { ProgressCard } from "@/components/ui/progress-card";
-import { getUserProgress } from "@/lib/progress-tracker";
+import { getUserProgress, initializeUserProgress } from "@/lib/progress-tracker";
 import Link from "next/link";
 
 function DashboardContent() {
@@ -29,24 +29,48 @@ function DashboardContent() {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
         try {
-          const userProgress = await getUserProgress(user.uid);
+          console.log("User authenticated, fetching progress for:", user.uid);
+          
+          // Try to get progress and initialize if needed
+          let userProgress;
+          try {
+            userProgress = await getUserProgress(user.uid);
+            console.log("Initial progress loaded:", userProgress);
+          } catch (progressError) {
+            console.error("Error getting progress, trying to initialize:", progressError);
+            try {
+              userProgress = await initializeUserProgress(user.uid);
+              console.log("Progress initialized:", userProgress);
+            } catch (initError) {
+              throw new Error("Failed to initialize progress: " + initError.message);
+            }
+          }
+
+          if (!userProgress) {
+            throw new Error("Could not load or initialize user progress");
+          }
+
           setProgress(userProgress);
           setError(null);
         } catch (error) {
-          console.error("Error fetching user progress:", error);
+          console.error("Critical error in progress handling:", error);
           setError(
-            "Failed to load progress data. Please try refreshing the page."
+            "Failed to load progress data. Please try refreshing the page. Error: " + error.message
           );
         } finally {
           setLoading(false);
         }
       } else {
+        console.log("No user authenticated, redirecting to login");
         setLoading(false);
         router.push("/auth/login");
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      console.log("Cleaning up auth listener");
+      unsubscribe();
+    };
   }, [auth, router]);
 
   if (loading) {
@@ -85,7 +109,7 @@ function DashboardContent() {
 
         {/* Quick Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12">
-          <Link href="/resume-builder" className="w-full">
+          <Link href="/resource-arena/resume-cover-tools/resume-builder" className="w-full">
             <Button
               variant="outline"
               size="lg"
@@ -94,7 +118,7 @@ function DashboardContent() {
               Create Resume
             </Button>
           </Link>
-          <Link href="/cover-letter" className="w-full">
+          <Link href="/resource-arena/resume-cover-tools/cover-letter-generator" className="w-full">
             <Button
               variant="outline"
               size="lg"
@@ -103,7 +127,7 @@ function DashboardContent() {
               Generate Cover Letter
             </Button>
           </Link>
-          <Link href="/assessment" className="w-full">
+          <Link href="/resource-arena/assessment-center" className="w-full">
             <Button
               variant="outline"
               size="lg"
@@ -112,7 +136,7 @@ function DashboardContent() {
               Take Assessment
             </Button>
           </Link>
-          <Link href="/community" className="w-full">
+          <Link href="/resource-arena/community-space" className="w-full">
             <Button
               variant="outline"
               size="lg"
