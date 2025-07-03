@@ -6,7 +6,7 @@ import {
   serverTimestamp,
   updateDoc,
 } from "firebase/firestore";
-import { recordUserActivity, updateUserProgress } from "@/lib/dashboard";
+import { updateUserProgress } from "@/lib/dashboard";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -14,42 +14,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { userId, action, progressUpdate } = req.body;
+    const { userId, progressUpdate } = req.body;
 
     if (!userId) {
       return res.status(400).json({ message: "User ID is required" });
     }
 
-    // Record the activity
-    if (action) {
-      const activityId = await recordUserActivity(userId, action);
-
-      // If there's a progress update associated with this action
-      if (progressUpdate) {
-        const completionRate = await updateUserProgress(userId, progressUpdate);
-        return res.status(200).json({
-          success: true,
-          activityId,
-          completionRate,
-        });
-      }
-
-      return res.status(200).json({
-        success: true,
-        activityId,
-      });
-    } else if (progressUpdate) {
-      // Just update progress without activity
+    // If there's a progress update
+    if (progressUpdate) {
       const completionRate = await updateUserProgress(userId, progressUpdate);
       return res.status(200).json({
         success: true,
         completionRate,
       });
-    } else {
-      return res
-        .status(400)
-        .json({ message: "Either action or progressUpdate is required" });
     }
+
+    return res.status(200).json({
+      success: true,
+    });
   } catch (error) {
     console.error("Error tracking user activity:", error);
     return res

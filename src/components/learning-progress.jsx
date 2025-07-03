@@ -20,7 +20,7 @@ import {
   Circle,
 } from "lucide-react";
 import Link from "next/link";
-import { updateUserProgress, recordUserActivity } from "@/lib/dashboard";
+import { updateUserProgress } from "@/lib/dashboard";
 import { getAuth } from "firebase/auth";
 import { toast } from "sonner";
 
@@ -196,14 +196,11 @@ export function LearningProgress({
             [fieldName]: isCompleting,
           });
 
-          // Record the activity
+          // Show toast notification
           const actionText = isCompleting
             ? `Completed: ${topic}`
             : `Marked incomplete: ${topic}`;
 
-          await recordUserActivity(user.uid, actionText);
-
-          // Show toast notification
           toast({
             title: isCompleting ? "Progress updated" : "Progress changed",
             description: actionText,

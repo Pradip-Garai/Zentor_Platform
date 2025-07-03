@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { getAuth } from "firebase/auth";
-import { updateUserProgress, recordUserActivity } from "@/lib/dashboard";
+import { updateUserProgress } from "@/lib/dashboard";
 import { toast } from "sonner";
 
 /**
@@ -31,11 +31,6 @@ export function useDashboardUpdate() {
         await updateUserProgress(user.uid, {
           [progressKey]: value,
         });
-
-        // Record the activity if provided
-        if (activityText) {
-          await recordUserActivity(user.uid, activityText);
-        }
 
         return true;
       } catch (error) {
@@ -175,30 +170,6 @@ export function useDashboardUpdate() {
     [updateProgress]
   );
 
-  /**
-   * Record a custom user activity
-   */
-  const recordActivity = useCallback(
-    async (activityText, category = "general") => {
-      try {
-        const auth = getAuth();
-        const user = auth.currentUser;
-
-        if (!user) {
-          console.error("No authenticated user found");
-          return false;
-        }
-
-        await recordUserActivity(user.uid, activityText, category);
-        return true;
-      } catch (error) {
-        console.error("Error recording activity:", error);
-        return false;
-      }
-    },
-    []
-  );
-
   return {
     updateProgress,
     updateResumeCreated,
@@ -206,6 +177,5 @@ export function useDashboardUpdate() {
     updateAssessmentCompleted,
     updateProfileCompleted,
     updateJoinedCommunity,
-    recordActivity,
   };
 }
