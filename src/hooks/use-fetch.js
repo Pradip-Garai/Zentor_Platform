@@ -12,7 +12,7 @@ export default function useFetch(asyncFunction) {
     setError(null);
 
     try {
-      const result = await asyncFunction(...args);
+      const result = await asyncFunction(...args); 
       setData(result);
       return result;
     } catch (err) {
