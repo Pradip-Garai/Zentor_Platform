@@ -22,6 +22,7 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Line } from "react-chartjs-2";
 import {
@@ -67,23 +68,31 @@ const PerformanceTrendGraph = ({ assessments }) => {
   );
 
   const data = {
-    labels: sortedAssessments.map((a) =>
-      new Date(a.completedAt?.toDate()).toLocaleDateString("en-US", {
+    labels: sortedAssessments.map((a) => {
+      const date = a.completedAt?.toDate
+        ? a.completedAt.toDate()
+        : new Date(a.completedAt);
+      return date.toLocaleDateString("en-US", {
         month: "short",
-        year: "2-digit",
-      })
-    ),
+        day: "numeric",
+      });
+    }),
     datasets: [
       {
         fill: true,
         label: "Score",
-        data: sortedAssessments.map((a) => a.score),
-        borderColor: "rgb(99, 102, 241)",
-        backgroundColor: "rgba(99, 102, 241, 0.1)",
+        data: sortedAssessments.map((a) => {
+          const correctAnswers = a.correctAnswers || a.score || 0;
+          const totalQuestions = a.totalQuestions || 0;
+          return totalQuestions > 0
+            ? Math.round((correctAnswers / totalQuestions) * 100)
+            : 0;
+        }),
+        borderColor: "rgb(255, 255, 255)",
+        backgroundColor: "rgba(255, 255, 255, 0.1)",
         borderWidth: 2,
         tension: 0.4,
-        pointRadius: 4,
-        pointBackgroundColor: "rgb(99, 102, 241)",
+        pointRadius: 0,
       },
     ],
   };
@@ -91,6 +100,9 @@ const PerformanceTrendGraph = ({ assessments }) => {
   const options = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: {
+      duration: 0, // Disable animations for smoother scrolling
+    },
     plugins: {
       legend: {
         display: false,
@@ -118,7 +130,35 @@ const PerformanceTrendGraph = ({ assessments }) => {
         padding: 12,
         displayColors: false,
         callbacks: {
-          label: (context) => `Score: ${context.raw}%`,
+          label: (context) => {
+            const assessment = sortedAssessments[context.dataIndex];
+            if (!assessment) return "";
+
+            const date = assessment.completedAt?.toDate
+              ? assessment.completedAt.toDate()
+              : new Date(assessment.completedAt);
+            const dateStr = date.toLocaleString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "numeric",
+              minute: "numeric",
+              hour12: true,
+            });
+
+            const correctAnswers =
+              assessment.correctAnswers || assessment.score || 0;
+            const totalQuestions = assessment.totalQuestions || 0;
+            const percentage =
+              totalQuestions > 0
+                ? Math.round((correctAnswers / totalQuestions) * 100)
+                : 0;
+
+            return [
+              dateStr,
+              `Score: ${correctAnswers} out of ${totalQuestions} (${percentage}%)`,
+            ];
+          },
         },
       },
     },
@@ -142,9 +182,11 @@ const PerformanceTrendGraph = ({ assessments }) => {
       y: {
         min: 0,
         max: 100,
+        beginAtZero: true,
         grid: {
           color: "rgba(75, 85, 99, 0.1)",
           drawBorder: false,
+          drawTicks: true,
         },
         border: {
           display: false,
@@ -154,6 +196,9 @@ const PerformanceTrendGraph = ({ assessments }) => {
           font: {
             size: 11,
           },
+          stepSize: 20,
+          padding: 8,
+          maxTicksLimit: 6,
           callback: (value) => `${value}%`,
         },
       },
@@ -265,7 +310,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0a]">
+    <div className="min-h-screen mt-12 w-full bg-black/60">
       <div className="max-w-[1200px] mx-auto px-6 py-8">
         {/* Header Section */}
         <div className="text-center mb-8">
@@ -303,9 +348,28 @@ function DashboardContent() {
           <p className="text-xs text-gray-600 mb-4">
             Your quiz scores over time
           </p>
-          <div className="h-[300px]">
-            <PerformanceTrendGraph assessments={assessments} />
+          <div className="overflow-x-auto">
+            <div
+              className="h-[300px]"
+              style={{
+                minWidth: "100%",
+                width: `${Math.max(100, assessments.length * 100)}px`,
+              }}
+            >
+              <PerformanceTrendGraph assessments={assessments} />
+            </div>
           </div>
+        </div>
+
+        {/* Contact Support Button */}
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => router.push("/contact")}
+            size="lg"
+          >
+            Contact Support
+          </Button>
         </div>
       </div>
     </div>
