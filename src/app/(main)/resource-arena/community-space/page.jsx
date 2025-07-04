@@ -7,9 +7,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { resourcesDb } from "@/lib/firebase";
-import { collection, addDoc, getDocs, updateDoc, doc, arrayUnion, Timestamp, orderBy, query, deleteDoc } from "firebase/firestore";
+import { collection, addDoc, getDocs, updateDoc, doc, arrayUnion, Timestamp, serverTimestamp, orderBy, query, deleteDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { LoadingScreen } from "@/components/ui/loading-screen";
+// Remove useDashboardUpdate import
 
 const categoryOptions = [
 	"general",
@@ -27,32 +28,29 @@ const categoryOptions = [
 const CommunitySpacePage = () => {
 	const { user } = useAuth();
 	const [question, setQuestion] = useState("");
-	const [posts, setPosts] = useState([]); // Start with no posts
+	const [posts, setPosts] = useState([]);
 	const [tab, setTab] = useState("all");
-	const [replyingTo, setReplyingTo] = useState(null); // post id
+	const [replyingTo, setReplyingTo] = useState(null);
 	const [replyText, setReplyText] = useState("");
 	const [category, setCategory] = useState("general");
 	const [customCategory, setCustomCategory] = useState("");
 	const [loading, setLoading] = useState(true);
-
-	// Delete post handler with custom confirmation UI
+	const [successMessage, setSuccessMessage] = useState("");
 	const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 	const [editingPostId, setEditingPostId] = useState(null);
 	const [editingPostContent, setEditingPostContent] = useState("");
 	const [editingReply, setEditingReply] = useState({ postId: null, replyId: null, content: "" });
-	const handleDeletePost = async (postId) => {
-		if (!user) return;
-		setLoading(true);
-		try {
-			await deleteDoc(doc(resourcesDb, "communityPosts", postId));
-			setPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
-		} catch (err) {
-			console.error("Failed to delete post", err);
-		} finally {
-			setLoading(false);
-			setDeleteConfirmId(null);
+	// Remove useDashboardUpdate as we're using the API directly
+
+	// Clear success message after 3 seconds
+	useEffect(() => {
+		if (successMessage) {
+			const timer = setTimeout(() => {
+				setSuccessMessage("");
+			}, 3000);
+			return () => clearTimeout(timer);
 		}
-	};
+	}, [successMessage]);
 
 	// Edit post handlers
 	const startEditPost = (post) => {
@@ -105,15 +103,35 @@ const CommunitySpacePage = () => {
 		}
 	};
 
+	// Delete post handler with custom confirmation UI
+	const handleDeletePost = async (postId) => {
+		if (!user) return;
+		setLoading(true);
+		try {
+			await deleteDoc(doc(resourcesDb, "communityPosts", postId));
+			setPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
+		} catch (err) {
+			console.error("Failed to delete post", err);
+		} finally {
+			setLoading(false);
+			setDeleteConfirmId(null);
+		}
+	};
+
 	// Fetch posts from Firestore on mount
 	useEffect(() => {
 		const fetchPosts = async () => {
 			setLoading(true);
-			const q = query(collection(resourcesDb, "communityPosts"), orderBy("createdAt", "desc"));
-			const querySnapshot = await getDocs(q);
-			const postsData = querySnapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
-			setPosts(postsData);
-			setLoading(false);
+			try {
+				const q = query(collection(resourcesDb, "communityPosts"), orderBy("createdAt", "desc"));
+				const querySnapshot = await getDocs(q);
+				const postsData = querySnapshot.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+				setPosts(postsData);
+			} catch (error) {
+				console.error("Error fetching posts:", error);
+			} finally {
+				setLoading(false);
+			}
 		};
 		fetchPosts();
 	}, []);
@@ -121,20 +139,75 @@ const CommunitySpacePage = () => {
 	const handleAsk = async () => {
 		const finalCategory = category === "other" && customCategory.trim() ? customCategory.trim() : category;
 		if (question.trim() && user) {
-			const newPost = {
-				userId: user.uid, // Store unique user ID
-				user: user.displayName || user.email || "Anonymous", // Display name for UI
-				userEmail: user.email || "", // Store email for additional identification
-				content: question,
-				tags: [finalCategory],
-				replies: [],
-				createdAt: Timestamp.now(),
-			};
-			const docRef = await addDoc(collection(resourcesDb, "communityPosts"), newPost);
-			setPosts(prev => [{ id: docRef.id, ...newPost }, ...prev]);
-			setQuestion("");
-			setCategory("general");
-			setCustomCategory("");
+			setLoading(true);
+			try {
+				// Create the post in community posts collection
+				const postsRef = collection(resourcesDb, "communityPosts");
+				await addDoc(postsRef, {
+					userId: user.uid,
+					user: user.displayName || user.email || "Anonymous",
+					userAvatar: user.photoURL || null,
+					question,
+					category: customCategory || category,
+					timestamp: serverTimestamp(),
+					likes: 0,
+					replies: [],
+				});
+
+				// Update progress to mark community joined
+				let retryCount = 0;
+				const maxRetries = 3;
+				
+				while (retryCount < maxRetries) {
+					try {
+						const response = await fetch("/api/track-activity", {
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({
+								userId: user.uid,
+								action: "Created first community post",
+								category: "community",
+								progressUpdate: {
+									joinedCommunity: true
+								}
+							})
+						});
+
+						const result = await response.json();
+
+						if (!response.ok) {
+							throw new Error(result.message || 'Failed to update progress');
+						}
+
+						// If successful, break the retry loop
+						break;
+					} catch (progressError) {
+						console.error(`Failed to update progress (attempt ${retryCount + 1}/${maxRetries}):`, progressError);
+						retryCount++;
+						
+						if (retryCount === maxRetries) {
+							setSuccessMessage("Post created, but progress update failed. Your progress will be updated later.");
+						} else {
+							// Wait for a short time before retrying
+							await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
+						}
+					}
+				}
+
+				// Clear form and show success message
+				setQuestion("");
+				setCategory("general");
+				setCustomCategory("");
+				setSuccessMessage("Post created successfully!");
+				
+				// Clear success message after 3 seconds
+				setTimeout(() => setSuccessMessage(""), 3000);
+			} catch (error) {
+				console.error("Error creating post:", error);
+				setSuccessMessage("Failed to create post. Please try again.");
+			} finally {
+				setLoading(false);
+			}
 		}
 	};
 
@@ -303,6 +376,11 @@ const CommunitySpacePage = () => {
 				</p>
 				<div className="bg-white/80 dark:bg-zinc-900/80 rounded-xl shadow-lg p-6 mb-8">
 					<h2 className="text-xl font-semibold mb-2">Ask a Question</h2>
+					{successMessage && (
+						<div className="mb-4 p-2 bg-green-100 text-green-700 rounded-md text-sm">
+							{successMessage}
+						</div>
+					)}
 					<div className="flex flex-col md:flex-row gap-2 mb-2">
 						<select
 							value={category}

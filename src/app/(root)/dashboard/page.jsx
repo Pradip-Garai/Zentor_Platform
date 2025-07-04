@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { initializeUserProgress } from "@/lib/progress-tracker";
 import ProtectedRoute from "@/components/protected-route";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { Button } from "@/components/ui/button";
@@ -15,10 +18,6 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { ProgressCard } from "@/components/ui/progress-card";
-import {
-  getUserProgress,
-  initializeUserProgress,
-} from "@/lib/progress-tracker";
 import Link from "next/link";
 
 function DashboardContent() {
@@ -33,40 +32,43 @@ function DashboardContent() {
       if (user) {
         try {
           console.log("User authenticated, fetching progress for:", user.uid);
+          setLoading(true);
 
-          // Try to get progress and initialize if needed
-          let userProgress;
-          try {
-            userProgress = await getUserProgress(user.uid);
-            console.log("Initial progress loaded:", userProgress);
-          } catch (progressError) {
-            console.error(
-              "Error getting progress, trying to initialize:",
-              progressError
-            );
-            try {
-              userProgress = await initializeUserProgress(user.uid);
-              console.log("Progress initialized:", userProgress);
-            } catch (initError) {
-              throw new Error(
-                "Failed to initialize progress: " + initError.message
-              );
+          // Setup real-time listener for progress updates
+          const progressRef = doc(db, "userProgress", user.uid);
+          const progressUnsubscribe = onSnapshot(
+            progressRef,
+            async (snapshot) => {
+              if (snapshot.exists()) {
+                console.log("Progress update received:", snapshot.data());
+                setProgress(snapshot.data());
+              } else {
+                console.log("No progress exists, initializing...");
+                try {
+                  const initialProgress = await initializeUserProgress(user.uid);
+                  setProgress(initialProgress);
+                } catch (initError) {
+                  console.error("Failed to initialize progress:", initError);
+                  setError("Failed to initialize progress: " + initError.message);
+                }
+              }
+              setLoading(false);
+            },
+            (error) => {
+              console.error("Error in progress listener:", error);
+              setError("Failed to listen to progress updates: " + error.message);
+              setLoading(false);
             }
-          }
-
-          if (!userProgress) {
-            throw new Error("Could not load or initialize user progress");
-          }
-
-          setProgress(userProgress);
-          setError(null);
-        } catch (error) {
-          console.error("Critical error in progress handling:", error);
-          setError(
-            "Failed to load progress data. Please try refreshing the page. Error: " +
-              error.message
           );
-        } finally {
+
+          // Return cleanup function that unsubscribes both listeners
+          return () => {
+            console.log("Cleaning up listeners");
+            progressUnsubscribe();
+          };
+        } catch (error) {
+          console.error("Error setting up progress listener:", error);
+          setError("Failed to setup progress monitoring: " + error.message);
           setLoading(false);
         }
       } else {
