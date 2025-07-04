@@ -4,6 +4,9 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import CircularProgress from "@/components/ui/CircularProgress";
+import { useAuth } from "@/context/AuthContext";
+import { db } from "@/lib/firebase";
+import { collection, addDoc } from "firebase/firestore";
 
 // Separate component that uses useSearchParams
 const ScoreContent = () => {
@@ -16,6 +19,53 @@ const ScoreContent = () => {
   const [scorePercentage, setScorePercentage] = useState(0);
   const [scoreOutOf100, setScoreOutOf100] = useState(0);
   const [quizDetails, setQuizDetails] = useState(null);
+  const { user } = useAuth();
+  const [saved, setSaved] = useState(false);
+  const [quizMetrics, setQuizMetrics] = useState({
+    attempted: 0,
+    correct: 0,
+    incorrect: 0,
+    totalQuestionCount: 0,
+    unattempted: 0,
+  });
+
+  // Update quiz metrics whenever quizDetails changes
+  useEffect(() => {
+    if (quizDetails?.questions) {
+      const attempted = quizDetails.questions.filter(
+        (q) =>
+          quizDetails.userAnswers &&
+          Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id)
+      ).length;
+
+      const correct = quizDetails.questions.filter((q) => {
+        const isCorrect =
+          quizDetails.userAnswers &&
+          Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id) &&
+          String(quizDetails.userAnswers[q.id]) === String(q.correctAnswer);
+        if (isCorrect) {
+          console.log(
+            `Correct answer for ${q.id}: user=${
+              quizDetails.userAnswers[q.id]
+            }, correct=${q.correctAnswer}`
+          );
+        }
+        return isCorrect;
+      }).length;
+
+      const incorrect = attempted - correct;
+      const totalQuestionCount = quizDetails.questions.length;
+      const unattempted = totalQuestionCount - attempted;
+
+      setQuizMetrics({
+        attempted,
+        correct,
+        incorrect,
+        totalQuestionCount,
+        unattempted,
+      });
+    }
+  }, [quizDetails]);
 
   useEffect(() => {
     const details = localStorage.getItem("zentor-quiz-details");
@@ -32,12 +82,14 @@ const ScoreContent = () => {
     }
   }, [score, totalQuestions]);
 
+  // Calculate quiz metrics
   const attempted =
     quizDetails?.questions?.filter(
       (q) =>
         quizDetails?.userAnswers &&
         Object.prototype.hasOwnProperty.call(quizDetails.userAnswers, q.id)
     )?.length || 0;
+
   const correct =
     quizDetails?.questions?.filter((q) => {
       const isCorrect =
@@ -73,6 +125,49 @@ const ScoreContent = () => {
   const totalQuestionCount = quizDetails?.questions?.length || 0;
   const unattempted = totalQuestionCount - attempted;
 
+  useEffect(() => {
+    const saveScore = async () => {
+      if (!user || saved || !quizDetails || !displayScore) return;
+
+      try {
+        // Save directly to Firestore instead of using API
+        const docRef = await addDoc(collection(db, "assessmentResults"), {
+          userId: user.uid,
+          score: displayScore,
+          scorePercentage: scorePercentage,
+          totalQuestions: totalQuestions,
+          attempted: quizMetrics.attempted,
+          correct: quizMetrics.correct,
+          incorrect: quizMetrics.incorrect,
+          unattempted: quizMetrics.unattempted,
+          category: quizDetails.category || "General",
+          assessmentName: quizDetails.title || "Assessment",
+          completed: true,
+          completedAt: new Date(),
+          details: {
+            questions: quizDetails.questions,
+            userAnswers: quizDetails.userAnswers,
+          },
+        });
+
+        setSaved(true);
+        console.log("Assessment score saved successfully with ID:", docRef.id);
+      } catch (error) {
+        console.error("Error saving assessment score:", error);
+      }
+    };
+
+    saveScore();
+  }, [
+    user,
+    saved,
+    quizDetails,
+    displayScore,
+    scorePercentage,
+    totalQuestions,
+    quizMetrics,
+  ]);
+
   return (
     <div className="min-h-screen bg-black/70 mt-4 text-white py-12 px-4">
       <div className="max-w-4xl mx-auto text-center">
@@ -83,21 +178,41 @@ const ScoreContent = () => {
         <div className="flex flex-wrap mb-10">
           {/* Total questions card - full width on mobile, normal on larger screens */}
           <div className="w-full md:w-1/5 p-2">
-            <InfoCard label="Total" value={totalQuestionCount} color="gray" />
+            <InfoCard
+              label="Total"
+              value={quizMetrics.totalQuestionCount}
+              color="gray"
+            />
           </div>
 
           {/* Main metrics - 2x2 grid on mobile, row on larger screens */}
           <div className="w-1/2 md:w-1/5 p-2">
-            <InfoCard label="Attempted" value={attempted} color="blue" />
+            <InfoCard
+              label="Attempted"
+              value={quizMetrics.attempted}
+              color="blue"
+            />
           </div>
           <div className="w-1/2 md:w-1/5 p-2">
-            <InfoCard label="Unattempted" value={unattempted} color="purple" />
+            <InfoCard
+              label="Unattempted"
+              value={quizMetrics.unattempted}
+              color="purple"
+            />
           </div>
           <div className="w-1/2 md:w-1/5 p-2">
-            <InfoCard label="Correct" value={correct} color="green" />
+            <InfoCard
+              label="Correct"
+              value={quizMetrics.correct}
+              color="green"
+            />
           </div>
           <div className="w-1/2 md:w-1/5 p-2">
-            <InfoCard label="Incorrect" value={incorrect} color="red" />
+            <InfoCard
+              label="Incorrect"
+              value={quizMetrics.incorrect}
+              color="red"
+            />
           </div>
         </div>
 

@@ -6,7 +6,7 @@ export function ProgressCard({ progress }) {
     { id: "resumeCreated", label: "Create Resume" },
     { id: "coverLetterGenerated", label: "Generate Cover Letter" },
     { id: "firstAssessmentCompleted", label: "Complete First Assessment" },
-    { id: "communityPostCreated", label: "Post in Community" },
+    { id: "joinedCommunity", label: "Post in Community" },
   ];
 
   const percentage =

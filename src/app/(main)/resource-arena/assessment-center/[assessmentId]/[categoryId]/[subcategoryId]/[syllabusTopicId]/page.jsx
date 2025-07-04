@@ -7,6 +7,8 @@ import { motion } from "framer-motion";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { slugify } from "@/lib/slugify";
 import { useAuth } from "@/context/AuthContext";
+import { db } from "@/lib/firebase";
+import { collection, addDoc } from "firebase/firestore";
 
 const QuizPage = () => {
   const params = useParams();
@@ -163,28 +165,41 @@ const QuizPage = () => {
       // Save the assessment score to the database
       if (user) {
         try {
-          const userId = user.uid || user.email || "anonymous-user";
+          const userId = user.uid;
           console.log("Recording assessment for user:", userId);
-          
-          const recordResponse = await fetch("/api/record-assessment", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userId: userId,
+
+          // First try to save directly to Firestore
+          try {
+            const assessmentResult = {
+              userId,
               score: scoreData.score,
+              totalQuestions: questions.length,
               assessmentId: `${assessmentId}-${categoryId}-${subcategoryId}-${syllabusTopicId}`,
               assessmentName: `${syllabusTopic} Quiz`,
-            }),
-          });
+              category: assessmentId,
+              completed: true,
+              completedAt: new Date(),
+              details: {
+                correct: scoreData.score,
+                total: questions.length,
+                userAnswers: userAnswers,
+                categoryId,
+                subcategoryId,
+                topicId: syllabusTopicId,
+              },
+            };
 
-          if (!recordResponse.ok) {
-            const errorText = await recordResponse.text();
-            console.error("Failed to record assessment score:", errorText);
-          } else {
-            const result = await recordResponse.json();
-            console.log("Assessment score recorded successfully:", result);
+            const docRef = await addDoc(
+              collection(db, "assessmentResults"),
+              assessmentResult
+            );
+            console.log("Assessment score saved with ID:", docRef.id);
+          } catch (firestoreError) {
+            console.error(
+              "Failed to save directly to Firestore:",
+              firestoreError
+            );
+            throw firestoreError; // Let the outer catch handle it
           }
         } catch (recordError) {
           console.error("Error recording assessment score:", recordError);

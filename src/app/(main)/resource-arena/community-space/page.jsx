@@ -11,6 +11,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  getDoc,
   updateDoc,
   doc,
   arrayUnion,
@@ -178,16 +179,22 @@ const CommunitySpacePage = () => {
       try {
         // Create the post in community posts collection
         const postsRef = collection(resourcesDb, "communityPosts");
-        await addDoc(postsRef, {
+        const docRef = await addDoc(postsRef, {
           userId: user.uid,
           user: user.displayName || user.email || "Anonymous",
           userAvatar: user.photoURL || null,
-          question,
-          category: customCategory || category,
-          timestamp: serverTimestamp(),
+          content: question,
+          category: finalCategory,
+          tags: [finalCategory], // Add tags array with the category
+          createdAt: serverTimestamp(),
           likes: 0,
           replies: [],
         });
+
+        // Fetch the new post and add it to the posts list
+        const newPostDoc = await getDoc(docRef);
+        const newPost = { id: docRef.id, ...newPostDoc.data() };
+        setPosts((prevPosts) => [newPost, ...prevPosts]);
 
         // Update progress to mark community joined
         let retryCount = 0;
@@ -200,21 +207,24 @@ const CommunitySpacePage = () => {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 userId: user.uid,
-                action: "Created first community post",
-                category: "community",
+                action: "Posted in community",
                 progressUpdate: {
                   joinedCommunity: true,
+                  communityPostCreated: true, // Add both flags to ensure compatibility
                 },
               }),
             });
-
             const result = await response.json();
 
             if (!response.ok) {
               throw new Error(result.message || "Failed to update progress");
             }
 
-            // If successful, break the retry loop
+            // If successful, show success message with progress update
+            setSuccessMessage(
+              "Post created and progress updated successfully!"
+            );
+            // Break the retry loop
             break;
           } catch (progressError) {
             console.error(
@@ -227,7 +237,7 @@ const CommunitySpacePage = () => {
 
             if (retryCount === maxRetries) {
               setSuccessMessage(
-                "Post created, but progress update failed. Your progress will be updated later."
+                "Post created, but progress update failed. Please refresh the page to see your updated progress."
               );
             } else {
               // Wait for a short time before retrying
@@ -238,11 +248,10 @@ const CommunitySpacePage = () => {
           }
         }
 
-        // Clear form and show success message
+        // Clear form
         setQuestion("");
         setCategory("general");
         setCustomCategory("");
-        setSuccessMessage("Post created successfully!");
 
         // Clear success message after 3 seconds
         setTimeout(() => setSuccessMessage(""), 3000);
@@ -308,7 +317,7 @@ const CommunitySpacePage = () => {
             You
           </Badge>
         )}
-        {post.tags.map((tag) => (
+        {(post.tags || []).map((tag) => (
           <Badge
             key={tag}
             className="border-2 bg-primary/80 text-black"
