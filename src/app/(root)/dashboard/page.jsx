@@ -67,23 +67,31 @@ const PerformanceTrendGraph = ({ assessments }) => {
   );
 
   const data = {
-    labels: sortedAssessments.map((a) =>
-      new Date(a.completedAt?.toDate()).toLocaleDateString("en-US", {
+    labels: sortedAssessments.map((a) => {
+      const date = a.completedAt?.toDate
+        ? a.completedAt.toDate()
+        : new Date(a.completedAt);
+      return date.toLocaleDateString("en-US", {
         month: "short",
-        year: "2-digit",
-      })
-    ),
+        day: "numeric",
+      });
+    }),
     datasets: [
       {
         fill: true,
         label: "Score",
-        data: sortedAssessments.map((a) => a.score),
+        data: sortedAssessments.map((a) => {
+          const correctAnswers = a.correctAnswers || a.score || 0;
+          const totalQuestions = a.totalQuestions || 0;
+          return totalQuestions > 0
+            ? Math.round((correctAnswers / totalQuestions) * 100)
+            : 0;
+        }),
         borderColor: "rgb(255, 255, 255)",
         backgroundColor: "rgba(255, 255, 255, 0.1)",
         borderWidth: 2,
         tension: 0.4,
-        pointRadius: 4,
-        pointBackgroundColor: "rgb(255, 255, 255)",
+        pointRadius: 0,
       },
     ],
   };
@@ -118,7 +126,35 @@ const PerformanceTrendGraph = ({ assessments }) => {
         padding: 12,
         displayColors: false,
         callbacks: {
-          label: (context) => `Score: ${context.raw}%`,
+          label: (context) => {
+            const assessment = sortedAssessments[context.dataIndex];
+            if (!assessment) return "";
+
+            const date = assessment.completedAt?.toDate
+              ? assessment.completedAt.toDate()
+              : new Date(assessment.completedAt);
+            const dateStr = date.toLocaleString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+              hour: "numeric",
+              minute: "numeric",
+              hour12: true,
+            });
+
+            const correctAnswers =
+              assessment.correctAnswers || assessment.score || 0;
+            const totalQuestions = assessment.totalQuestions || 0;
+            const percentage =
+              totalQuestions > 0
+                ? Math.round((correctAnswers / totalQuestions) * 100)
+                : 0;
+
+            return [
+              dateStr,
+              `Score: ${correctAnswers} out of ${totalQuestions} (${percentage}%)`,
+            ];
+          },
         },
       },
     },
@@ -142,9 +178,11 @@ const PerformanceTrendGraph = ({ assessments }) => {
       y: {
         min: 0,
         max: 100,
+        beginAtZero: true,
         grid: {
           color: "rgba(75, 85, 99, 0.1)",
           drawBorder: false,
+          drawTicks: true,
         },
         border: {
           display: false,
@@ -154,6 +192,9 @@ const PerformanceTrendGraph = ({ assessments }) => {
           font: {
             size: 11,
           },
+          stepSize: 20,
+          padding: 8,
+          maxTicksLimit: 6,
           callback: (value) => `${value}%`,
         },
       },
