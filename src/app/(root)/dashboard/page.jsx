@@ -22,6 +22,7 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Line } from "react-chartjs-2";
 import {
@@ -99,6 +100,9 @@ const PerformanceTrendGraph = ({ assessments }) => {
   const options = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: {
+      duration: 0, // Disable animations for smoother scrolling
+    },
     plugins: {
       legend: {
         display: false,
@@ -306,7 +310,7 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0a0a]">
+    <div className="min-h-screen mt-12 w-full bg-black/60">
       <div className="max-w-[1200px] mx-auto px-6 py-8">
         {/* Header Section */}
         <div className="text-center mb-8">
@@ -344,9 +348,28 @@ function DashboardContent() {
           <p className="text-xs text-gray-600 mb-4">
             Your quiz scores over time
           </p>
-          <div className="h-[300px]">
-            <PerformanceTrendGraph assessments={assessments} />
+          <div className="overflow-x-auto">
+            <div
+              className="h-[300px]"
+              style={{
+                minWidth: "100%",
+                width: `${Math.max(100, assessments.length * 100)}px`,
+              }}
+            >
+              <PerformanceTrendGraph assessments={assessments} />
+            </div>
           </div>
+        </div>
+
+        {/* Contact Support Button */}
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => router.push("/contact")}
+            size="lg"
+          >
+            Contact Support
+          </Button>
         </div>
       </div>
     </div>
