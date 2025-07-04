@@ -46,38 +46,47 @@ import { ResumePreview } from "@/components/resume-preview"
  */
 
 export function ResumeForm() {
-  const [activeTab, setActiveTab] = useState("form")
+  const [activeTab, setActiveTab] = useState("preview")
   const [formData, setFormData] = useState({
     personalInfo: {
-      name: "",
-      email: "",
-      phone: "",
-      location: "",
-      linkedin: "",
+      name: "your name",
+      email: "name@example.com",
+      phone: "phone number",
+      location: "location",
+      linkedin: "linkedin.com/in/yourname",
     },
-    summary: "",
+    summary: "Results-driven software developer with 5+ years of experience building web applications using React, Node.js, and cloud technologies. Passionate about creating clean, efficient code and delivering exceptional user experiences.",
     workExperience: [
       {
         id: "exp-1",
-        company: "",
-        position: "",
-        startDate: "",
-        endDate: "",
-        description: "",
-        achievements: "",
+        company: "Tech Innovators Inc.",
+        position: "Senior Software Developer",
+        startDate: "Jan 2020",
+        endDate: "Present",
+        description: "Lead developer for customer-facing web applications",
+        achievements: "• Improved application performance by 40%\n• Led team of 5 developers\n• Implemented CI/CD pipeline reducing deployment time by 60%\n• Reduced bug reports by 35% through automated testing",
+      },
+      {
+        id: "exp-2",
+        company: "Digital Solutions LLC",
+        position: "Frontend Developer",
+        startDate: "Mar 2018",
+        endDate: "Dec 2019",
+        description: "Developed responsive web interfaces for enterprise clients",
+        achievements: "• Created component library used across 12 projects\n• Implemented responsive design patterns\n• Collaborated with UX team to improve user satisfaction by 25%",
       },
     ],
     education: [
       {
         id: "edu-1",
-        institution: "",
-        degree: "",
-        field: "",
-        graduationDate: "",
-        description: "",
+        institution: "University of Technology",
+        degree: "Bachelor of Science",
+        field: "Computer Science",
+        graduationDate: "2018",
+        description: "Focus on software engineering and data structures. Dean's List all semesters.",
       },
     ],
-    skills: "",
+    skills: "JavaScript, React, Node.js, TypeScript, HTML, CSS, Git, AWS, Docker, Jest, Agile, REST APIs",
   })
 
   const handlePersonalInfoChange = (e) => {
@@ -182,8 +191,19 @@ export function ResumeForm() {
     <div className="max-w-4xl mx-auto">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 mb-6">
-          <TabsTrigger value="form">Resume Information</TabsTrigger>
-          <TabsTrigger value="preview">Resume Preview</TabsTrigger>
+          <TabsTrigger value="form" className="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Edit Resume
+          </TabsTrigger>
+          <TabsTrigger value="preview" className="flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            Preview Resume
+          </TabsTrigger>
         </TabsList>
         
         <TabsContent value="form">
@@ -200,7 +220,7 @@ export function ResumeForm() {
                       name="name"
                       value={formData.personalInfo.name}
                       onChange={handlePersonalInfoChange}
-                      placeholder="John Smith"
+                      placeholder="Your Name"
                       className="bg-background/50"
                     />
                   </div>
@@ -212,7 +232,7 @@ export function ResumeForm() {
                       type="email"
                       value={formData.personalInfo.email}
                       onChange={handlePersonalInfoChange}
-                      placeholder="john@example.com"
+                      placeholder="name@example.com"
                       className="bg-background/50"
                     />
                   </div>
@@ -245,7 +265,7 @@ export function ResumeForm() {
                       name="linkedin"
                       value={formData.personalInfo.linkedin}
                       onChange={handlePersonalInfoChange}
-                      placeholder="linkedin.com/in/johnsmith"
+                      placeholder="linkedin.com/in/yourname"
                       className="bg-background/50"
                     />
                   </div>
