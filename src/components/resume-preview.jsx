@@ -149,14 +149,16 @@ export function ResumePreview({ formData }) {
               .skill-tag,
               span[class*="bg-card"] {
                 display: inline-block;
-                background-color: #f5f5f5;
-                border: 1px solid #e0e0e0;
-                padding: 4px 10px;
-                border-radius: 4px;
+                background-color: #f7f9fc;
+                border: 1px solid #e6e9ef;
+                padding: 3px 8px;
+                border-radius: 3px;
                 margin-right: 8px;
                 margin-bottom: 8px;
-                font-size: 14px;
-                color: #333333;
+                font-size: 13px;
+                color: #4a5568;
+                font-weight: normal;
+                line-height: 1.4;
               }
               .flex {
                 display: flex;
@@ -694,7 +696,7 @@ export function ResumePreview({ formData }) {
                 {/* Skills */}
                 <div>
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">Skills</h2>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 mt-3">
                     {formData.skills ? (
                       formatSkills(formData.skills).map((skill, index) => (
                         <span key={index} className="skill-tag">
@@ -706,6 +708,8 @@ export function ResumePreview({ formData }) {
                         <span className="skill-tag">Skill 1</span>
                         <span className="skill-tag">Skill 2</span>
                         <span className="skill-tag">Skill 3</span>
+                        <span className="skill-tag">Skill 4</span>
+                        <span className="skill-tag">Skill 5</span>
                       </>
                     )}
                   </div>
