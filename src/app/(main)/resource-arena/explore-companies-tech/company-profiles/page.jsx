@@ -5,13 +5,9 @@ import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useEffect, useState, useCallback } from "react";
 import { resourcesDb } from "@/lib/firebase";
-import { collection, getDocs, query, limit } from "firebase/firestore";
+import { collection, getDocs, query } from "firebase/firestore";
 import { Loader2 } from "lucide-react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
-
-// Cache for storing fetched companies
-const CACHE_KEY = "zentor_companies_cache";
-const CACHE_EXPIRY = 1000 * 60 * 60; // 1 hour
 
 export default function CompanyList() {
   const router = useRouter();
@@ -21,34 +17,13 @@ export default function CompanyList() {
   const [error, setError] = useState(null);
   const [retryCount, setRetryCount] = useState(0);
 
-  // Function to check if cache is valid
-  const isValidCache = useCallback((cachedData) => {
-    if (!cachedData) return false;
-    const now = new Date().getTime();
-    return now - cachedData.timestamp < CACHE_EXPIRY;
-  }, []);
-
-  // Fetch companies with caching
+  // Fetch companies directly from Firestore (no cache)
   const fetchCompanies = useCallback(async (retry = 0) => {
     setLoading(true);
     setError(null);
-    
     try {
-      // Try to get data from cache first
-      const cachedCompanies = JSON.parse(localStorage.getItem(CACHE_KEY));
-      
-      if (isValidCache(cachedCompanies)) {
-        console.log("Using cached companies data");
-        setCompanies(cachedCompanies.data);
-        setLoading(false);
-        return;
-      }
-      
-      console.log("Fetching fresh companies data");
-      // If no valid cache, fetch from Firestore
       const companiesQuery = query(collection(resourcesDb, "Companies"));
       const querySnapshot = await getDocs(companiesQuery);
-      
       const companiesData = querySnapshot.docs.map((doc) => {
         const data = doc.data();
         return {
@@ -57,35 +32,23 @@ export default function CompanyList() {
           logo: data.logo,
         };
       });
-      
-      const sortedCompanies = companiesData.sort((a, b) => 
+      const sortedCompanies = companiesData.sort((a, b) =>
         a.name.localeCompare(b.name)
       );
-      
-      // Cache the fetched data with timestamp
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        data: sortedCompanies,
-        timestamp: new Date().getTime()
-      }));
-      
       setCompanies(sortedCompanies);
     } catch (error) {
       console.error("Error fetching companies:", error);
       setError("Failed to load companies. Please try again.");
-      
-      // Retry logic (max 3 retries)
       if (retry < 3) {
-        console.log(`Retrying... Attempt ${retry + 1}`);
         setTimeout(() => {
           setRetryCount(retry + 1);
-        }, 1500); // Wait before retry
+        }, 1500);
       }
     } finally {
       setLoading(false);
     }
-  }, [isValidCache]);
+  }, []);
 
-  // Fetch companies on initial load and retry when retryCount changes
   useEffect(() => {
     fetchCompanies(retryCount);
   }, [fetchCompanies, retryCount]);
@@ -98,15 +61,16 @@ export default function CompanyList() {
 
   const filteredCompanies = companies.filter((company) =>
     company.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );  // Function to retry loading when there's an error
+  );
+
   const handleRetry = () => {
-    setRetryCount(prev => prev + 1);
+    setRetryCount((prev) => prev + 1);
   };
+
   if (loading) {
     return <LoadingScreen message="Loading company profiles..." />;
   }
-  
-  // Error state
+
   if (error) {
     return (
       <div className="min-h-screen bg-black/95 px-4 py-8">
@@ -114,7 +78,7 @@ export default function CompanyList() {
           <div className="text-center">
             <h1 className="text-4xl font-bold mb-2 text-white">Unable to Load Companies</h1>
             <p className="text-gray-400 mb-6">{error}</p>
-            <button 
+            <button
               onClick={handleRetry}
               className="px-6 py-3 bg-gray-800 hover:bg-gray-700 transition-colors text-white rounded-lg"
             >
@@ -134,7 +98,8 @@ export default function CompanyList() {
         </h1>
         <p className="text-gray-400 text-center mb-6">
           Click on a company to explore preparation resources
-        </p>        <div className="max-w-md mx-auto mb-8">
+        </p>
+        <div className="max-w-md mx-auto mb-8">
           <div className="relative">
             <input
               type="text"
@@ -144,7 +109,7 @@ export default function CompanyList() {
               className="w-full px-4 py-3 rounded-lg bg-gray-900 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-transparent transition-all duration-300"
             />
             {searchQuery && (
-              <button 
+              <button
                 onClick={() => setSearchQuery("")}
                 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
               >
@@ -155,13 +120,13 @@ export default function CompanyList() {
               </button>
             )}
           </div>
-        </div>{filteredCompanies.length === 0 && searchQuery && (
+        </div>
+        {filteredCompanies.length === 0 && searchQuery && (
           <div className="text-center py-12">
             <h3 className="text-xl text-white mb-2">No companies match your search</h3>
             <p className="text-gray-400">Try a different search term or clear the search</p>
           </div>
         )}
-        
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCompanies.map((company, index) => (
             <motion.div
@@ -181,7 +146,7 @@ export default function CompanyList() {
                       alt={`${company.name} logo`}
                       fill
                       style={{ objectFit: "contain" }}
-                      loading={index < 6 ? "eager" : "lazy"} 
+                      loading={index < 6 ? "eager" : "lazy"}
                       priority={index < 6}
                       placeholder="blur"
                       blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+P+/HgAFeAJcIQyBKgAAAABJRU5ErkJggg=="
