@@ -1,5 +1,15 @@
 import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+  limit,
+} from "firebase/firestore";
 
 const INITIAL_PROGRESS = {
   resumeCreated: false,
@@ -62,8 +72,15 @@ export async function updateUserProgress(userId, progressUpdates) {
     const currentProgress = progressDoc.exists()
       ? progressDoc.data()
       : INITIAL_PROGRESS;
-    const updatedProgress = { ...currentProgress, ...progressUpdates };
 
+    // Create updated progress object
+    const updatedProgress = {
+      ...currentProgress,
+      ...progressUpdates,
+      lastUpdated: new Date().toISOString(),
+    };
+
+    // Calculate completion based on all required tasks
     const tasks = [
       updatedProgress.resumeCreated,
       updatedProgress.coverLetterGenerated,
@@ -81,10 +98,9 @@ export async function updateUserProgress(userId, progressUpdates) {
       lastUpdated: new Date().toISOString(),
     });
 
+    // Get and return the updated document
     const updatedDoc = await getDoc(userProgressRef);
-    const updatedData = updatedDoc.data();
-    console.log("Progress updated successfully:", updatedData);
-    return updatedData;
+    return updatedDoc.data();
   } catch (error) {
     console.error("Error updating user progress:", error);
     throw new Error("Failed to update user progress");
@@ -99,10 +115,23 @@ export async function getUserProgress(userId) {
     throw new Error("Database not initialized");
   }
 
-  // First, let's check if the user has any resumes
+  // Check if the user has any resumes
   const resumesRef = collection(db, "resumes");
-  const resumeQuery = query(resumesRef, where("userId", "==", userId), limit(1));
+  const resumeQuery = query(
+    resumesRef,
+    where("userId", "==", userId),
+    limit(1)
+  );
   const resumeSnapshot = await getDocs(resumeQuery);
+
+  // Check if the user has any community posts
+  const communityPostsRef = collection(db, "communityPosts");
+  const communityQuery = query(
+    communityPostsRef,
+    where("userId", "==", userId),
+    limit(1)
+  );
+  const communitySnapshot = await getDocs(communityQuery);
 
   if (!userId) {
     console.error("No user ID provided to getUserProgress");
@@ -112,7 +141,7 @@ export async function getUserProgress(userId) {
   try {
     const userProgressRef = doc(db, "userProgress", userId);
     const progressDoc = await getDoc(userProgressRef);
-    
+
     let currentProgress;
     if (!progressDoc.exists()) {
       console.log("No progress document found, initializing");
@@ -121,11 +150,29 @@ export async function getUserProgress(userId) {
       currentProgress = progressDoc.data();
     }
 
-    // Check if we found any resumes and need to update the progress
+    // Check for resumes and community posts and update progress if needed
     const hasResume = !resumeSnapshot.empty;
+    const hasCommunityPost = !communitySnapshot.empty;
+
+    const progressUpdates = {};
+    let needsUpdate = false;
+
     if (hasResume && !currentProgress.resumeCreated) {
-      console.log("Found resume for user, updating progress");
-      currentProgress = await updateUserProgress(userId, { resumeCreated: true });
+      console.log("Found resume for user, will update progress");
+      progressUpdates.resumeCreated = true;
+      needsUpdate = true;
+    }
+
+    if (hasCommunityPost && !currentProgress.joinedCommunity) {
+      console.log("Found community post for user, will update progress");
+      progressUpdates.joinedCommunity = true;
+      needsUpdate = true;
+    }
+
+    // Update progress if needed
+    if (needsUpdate) {
+      console.log("Updating progress with:", progressUpdates);
+      currentProgress = await updateUserProgress(userId, progressUpdates);
     }
 
     console.log("Retrieved user progress:", currentProgress);
