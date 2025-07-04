@@ -1,5 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./a4-resume.css";
+import "./print.css";
 import Header from "@/components/header";
 import { ThemeProvider } from "next-themes";
 import { DotBackground } from "@/components/ui/DotBackground";

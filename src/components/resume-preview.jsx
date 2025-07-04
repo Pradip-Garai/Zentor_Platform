@@ -80,81 +80,181 @@ export function ResumePreview({ formData }) {
           <head>
             <title>${formData.personalInfo.name || 'My'} - Resume</title>
             <style>
-              body {
+              @page {
+                size: A4;
+                margin: 0;
+              }
+              html, body {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 0;
+                background-color: #ffffff;
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
                 line-height: 1.6;
-                color: #333;
-                max-width: 800px;
-                margin: 0 auto;
-                padding: 20px;
+                color: #000000;
               }
-              h1, h2, h3 {
-                color: #111;
-                margin-top: 20px;
-                margin-bottom: 10px;
+              .a4-container {
+                width: 210mm;
+                height: 297mm;
+                padding: 20mm;
+                margin: 0;
+                background-color: #ffffff;
+                box-sizing: border-box;
+                position: relative;
               }
               h1 {
                 font-size: 24px;
+                font-weight: bold;
                 text-align: center;
-                margin-bottom: 5px;
+                margin-bottom: 8px;
+                color: #000000;
+              }
+              h2 {
+                font-size: 18px;
+                font-weight: 600;
+                border-bottom: 1px solid #000000;
+                padding-bottom: 5px;
+                margin-bottom: 10px;
+                color: #000000;
               }
               .contact-info {
                 text-align: center;
-                margin-bottom: 20px;
+                margin-bottom: 16px;
                 font-size: 14px;
               }
               .section {
-                margin-bottom: 20px;
+                margin-bottom: 16px;
               }
-              .section-title {
-                font-size: 18px;
-                border-bottom: 1px solid #ddd;
-                padding-bottom: 5px;
-                margin-bottom: 10px;
-              }
-              .job-title, .education-title {
-                font-weight: bold;
-                margin-bottom: 0;
-              }
-              .job-company, .education-institution {
+              .font-bold, strong {
                 font-weight: bold;
               }
-              .job-date, .education-date {
-                float: right;
-              }
-              .job-description, .education-description {
-                margin-top: 5px;
+              .font-medium {
+                font-weight: 500;
               }
               ul {
-                margin-top: 5px;
+                margin-top: 8px;
                 padding-left: 20px;
+                margin-bottom: 8px;
+                list-style-type: disc;
               }
-              .skills-list {
-                display: flex;
-                flex-wrap: wrap;
-                gap: 10px;
+              li {
+                margin-bottom: 4px;
+                color: #000000;
               }
-              .skill-item {
+              p {
+                margin-bottom: 8px;
+                color: #000000;
+              }
+              .skill-tag,
+              span[class*="bg-card"] {
+                display: inline-block;
                 background-color: #f5f5f5;
-                padding: 3px 8px;
-                border-radius: 3px;
+                border: 1px solid #e0e0e0;
+                padding: 4px 10px;
+                border-radius: 4px;
+                margin-right: 8px;
+                margin-bottom: 8px;
                 font-size: 14px;
+                color: #333333;
+              }
+              .flex {
+                display: flex;
+              }
+              .flex-wrap {
+                flex-wrap: wrap;
+              }
+              .justify-between {
+                justify-content: space-between;
+              }
+              .justify-center {
+                justify-content: center;
+              }
+              .gap-2 {
+                gap: 8px;
+              }
+              .gap-4 {
+                gap: 16px;
+              }
+              .mb-2 {
+                margin-bottom: 8px;
+              }
+              .mb-3 {
+                margin-bottom: 12px;
+              }
+              .mb-5 {
+                margin-bottom: 20px;
+              }
+              .mb-6 {
+                margin-bottom: 24px;
+              }
+              .text-sm {
+                font-size: 14px;
+              }
+              .italic {
+                font-style: italic;
+              }
+              .text-center {
+                text-align: center;
+              }
+              .pb-3 {
+                padding-bottom: 12px;
+              }
+              .border-b, .border-b-2 {
+                border-bottom: 1px solid #000000;
+              }
+              .text-gray-500 {
+                color: #6b7280;
               }
               @media print {
                 body {
-                  padding: 0;
+                  -webkit-print-color-adjust: exact;
+                  print-color-adjust: exact;
+                }
+                * {
+                  color: #000000 !important;
                 }
               }
             </style>
           </head>
           <body>
-            ${resumeRef.current.innerHTML}
+            <div class="a4-container">
+              ${resumeRef.current.innerHTML}
+            </div>
+            <script>
+              // Convert any problematic elements before printing
+              document.querySelectorAll('.bg-card, [class*="text-"]').forEach(el => {
+                if (el.classList.contains('bg-card')) {
+                  el.classList.remove('bg-card');
+                  el.classList.add('skill-tag');
+                }
+                
+                // Remove any text-white or similar classes that might cause color issues
+                if (el.classList.contains('text-white')) {
+                  el.style.color = '#000000';
+                  el.classList.remove('text-white');
+                }
+              });
+              
+              // Auto-print once fully loaded to ensure proper rendering
+              window.onload = function() {
+                setTimeout(function() {
+                  window.print();
+                }, 500);
+              };
+            </script>
           </body>
         </html>
       `)
       printWindow.document.close()
       printWindow.focus()
-      printWindow.print()
+      
+      // Give the browser a moment to properly load the content before printing
+      setTimeout(() => {
+        printWindow.print()
+        // Close the window after printing (optional, comment out if you don't want this behavior)
+        // printWindow.close()
+      }, 500)
     }
   }
 
@@ -162,33 +262,294 @@ export function ResumePreview({ formData }) {
     if (!resumeRef.current) return;
     
     try {
-      // Show a loading state or notification
+      // Show loading indication
+      const loadingMessage = document.createElement('div');
+      loadingMessage.style.position = 'fixed';
+      loadingMessage.style.top = '50%';
+      loadingMessage.style.left = '50%';
+      loadingMessage.style.transform = 'translate(-50%, -50%)';
+      loadingMessage.style.padding = '20px';
+      loadingMessage.style.background = 'rgba(0,0,0,0.8)';
+      loadingMessage.style.color = 'white';
+      loadingMessage.style.borderRadius = '8px';
+      loadingMessage.style.zIndex = '9999';
+      loadingMessage.innerHTML = 'Generating PDF...';
+      document.body.appendChild(loadingMessage);
+      
+      // Get the name for the file
       const name = formData.personalInfo.name || 'My Resume';
       
-      // Capture the content as an image using html2canvas
-      const canvas = await html2canvas(resumeRef.current, {
-        scale: 2, // Higher scale for better quality
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff'
-      });
+      // Create a clean printable version that won't use any CSS variables
+      const printWindow = window.open('', '_blank');
       
-      // Create PDF with jsPDF
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-      });
-      
-      const imgData = canvas.toDataURL('image/png');
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = canvas.height * imgWidth / canvas.width;
-      
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      pdf.save(`${name.replace(/\s+/g, '_')}_ATS_Resume.pdf`);
+      if (printWindow) {
+        printWindow.document.write(`
+          <html>
+            <head>
+              <title>${name} - Resume</title>
+              <style>
+                @page {
+                  size: A4;
+                  margin: 0;
+                }
+                html, body {
+                  width: 210mm;
+                  height: 297mm;
+                  margin: 0;
+                  padding: 0;
+                  background-color: #ffffff;
+                  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                  line-height: 1.6;
+                  color: #000000;
+                }
+                .a4-container {
+                  width: 210mm;
+                  height: 297mm;
+                  padding: 20mm;
+                  margin: 0;
+                  background-color: #ffffff;
+                  box-sizing: border-box;
+                  position: relative;
+                }
+                h1 {
+                  font-size: 24px;
+                  font-weight: bold;
+                  text-align: center;
+                  margin-bottom: 8px;
+                  color: #000000;
+                }
+                h2 {
+                  font-size: 18px;
+                  font-weight: 600;
+                  border-bottom: 1px solid #000000;
+                  padding-bottom: 5px;
+                  margin-bottom: 10px;
+                  color: #000000;
+                }
+                .contact-info {
+                  text-align: center;
+                  margin-bottom: 16px;
+                  font-size: 14px;
+                }
+                .section {
+                  margin-bottom: 16px;
+                }
+                .font-bold, strong {
+                  font-weight: bold;
+                }
+                .font-medium {
+                  font-weight: 500;
+                }
+                ul {
+                  margin-top: 8px;
+                  padding-left: 20px;
+                  margin-bottom: 8px;
+                  list-style-type: disc;
+                }
+                li {
+                  margin-bottom: 4px;
+                  color: #000000;
+                }
+                p {
+                  margin-bottom: 8px;
+                  color: #000000;
+                }
+                .skill-tag {
+                  display: inline-block;
+                  background-color: #f5f5f5;
+                  border: 1px solid #000000;
+                  padding: 3px 8px;
+                  border-radius: 3px;
+                  margin-right: 8px;
+                  margin-bottom: 8px;
+                  font-size: 14px;
+                  color: #000000;
+                }
+                .flex {
+                  display: flex;
+                }
+                .flex-wrap {
+                  flex-wrap: wrap;
+                }
+                .justify-between {
+                  justify-content: space-between;
+                }
+                .justify-center {
+                  justify-content: center;
+                }
+                .gap-2 {
+                  gap: 8px;
+                }
+                .gap-4 {
+                  gap: 16px;
+                }
+                .mb-2 {
+                  margin-bottom: 8px;
+                }
+                .mb-3 {
+                  margin-bottom: 12px;
+                }
+                .mb-5 {
+                  margin-bottom: 20px;
+                }
+                .mb-6 {
+                  margin-bottom: 24px;
+                }
+                .mt-2 {
+                  margin-top: 8px;
+                }
+                .mt-3 {
+                  margin-top: 12px;
+                }
+                .text-sm {
+                  font-size: 14px;
+                }
+                .italic {
+                  font-style: italic;
+                }
+                .text-center {
+                  text-align: center;
+                }
+                .pb-3 {
+                  padding-bottom: 12px;
+                }
+                .border-b-2 {
+                  border-bottom: 2px solid #000000;
+                }
+                .pb-1 {
+                  padding-bottom: 4px;
+                }
+                .text-lg {
+                  font-size: 18px;
+                }
+                .last\\:border-b-0:last-child {
+                  border-bottom: none;
+                }
+                .last\\:pb-0:last-child {
+                  padding-bottom: 0;
+                }
+                .text-gray-500 {
+                  color: #6b7280;
+                }
+                .leading-relaxed {
+                  line-height: 1.625;
+                }
+                .space-y-1 > * + * {
+                  margin-top: 4px;
+                }
+                .space-y-2 > * + * {
+                  margin-top: 8px;
+                }
+                .pl-5 {
+                  padding-left: 20px;
+                }
+              </style>
+            </head>
+            <body>
+              <div class="a4-container">
+                ${resumeRef.current.innerHTML}
+              </div>
+              <script>
+                // Convert any dynamic classes to static ones
+                document.querySelectorAll('.bg-card, [class*="text-"]').forEach(el => {
+                  if (el.classList.contains('bg-card')) {
+                    el.classList.remove('bg-card');
+                    el.classList.add('skill-tag');
+                  }
+                  
+                  // Remove any text-white or similar classes that might cause color issues
+                  if (el.classList.contains('text-white')) {
+                    el.classList.remove('text-white');
+                  }
+                });
+                
+                // Clean up any other problematic styles
+                document.querySelectorAll('*').forEach(el => {
+                  if (getComputedStyle(el).color === 'transparent') {
+                    el.style.color = '#000000';
+                  }
+                });
+                
+                // Wait for resources to load
+                window.onload = function() {
+                  // Function to convert the document to PDF
+                  const convertToPdf = async () => {
+                    try {
+                      // Get HTML content
+                      const html = document.documentElement.outerHTML;
+                      
+                      // Import and use jsPDF directly
+                      const pdf = new window.parent.jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4'
+                      });
+                      
+                      // Capture the content
+                      const canvas = await html2canvas(document.body.firstChild, {
+                        scale: 2,
+                        useCORS: true,
+                        logging: false,
+                        backgroundColor: '#ffffff'
+                      });
+                      
+                      // Calculate dimensions
+                      const imgData = canvas.toDataURL('image/png');
+                      const pdfWidth = pdf.internal.pageSize.getWidth();
+                      const pdfHeight = pdf.internal.pageSize.getHeight();
+                      const ratio = canvas.width / canvas.height;
+                      const imgWidth = pdfWidth;
+                      const imgHeight = pdfWidth / ratio;
+                      
+                      // Add image to PDF with appropriate scaling
+                      if (imgHeight <= pdfHeight) {
+                        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                      } else {
+                        const scale = pdfHeight / imgHeight;
+                        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth * scale, pdfHeight);
+                      }
+                      
+                      // Save the PDF
+                      pdf.save("${name.replace(/\s+/g, '_')}_ATS_Resume.pdf");
+                      window.close();
+                    } catch (error) {
+                      console.error("PDF conversion error:", error);
+                      alert("Could not generate PDF: " + error.message);
+                      window.close();
+                    }
+                  };                      // Execute the PDF conversion directly
+                      convertToPdf();
+                };
+              </script>
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        
+        // Set up a listener to know when the window is done processing
+        const checkWindowClosed = setInterval(() => {
+          if (printWindow.closed) {
+            clearInterval(checkWindowClosed);
+            document.body.removeChild(loadingMessage);
+          }
+        }, 1000);
+        
+        // Fallback cleanup after 15 seconds
+        setTimeout(() => {
+          clearInterval(checkWindowClosed);
+          if (document.body.contains(loadingMessage)) {
+            document.body.removeChild(loadingMessage);
+          }
+        }, 15000);
+      } else {
+        document.body.removeChild(loadingMessage);
+        alert("Could not open a new window for PDF generation. Please check your popup blocker settings.");
+      }
     } catch (error) {
       console.error("Error generating PDF:", error);
-      alert("There was an issue creating your PDF. Please try again.");
+      const loadingMessage = document.querySelector('div[style*="z-index: 9999"]');
+      if (loadingMessage) document.body.removeChild(loadingMessage);
+      alert("There was an issue creating your PDF. Please try again: " + error.message);
     }
   }
 
@@ -201,9 +562,9 @@ export function ResumePreview({ formData }) {
         </h2>
         <div className="flex gap-2">
           <Button 
-            variant="outline" 
+            variant="outline"
             onClick={printResume} 
-            className="flex items-center gap-2 hover:border-primary/50 hover:bg-primary/5 transition-all"
+            className="flex items-center gap-2 hover:bg-primary/10 transition-all"
           >
             <Download className="h-4 w-4" />
             Download Resume
@@ -235,108 +596,125 @@ export function ResumePreview({ formData }) {
             ATS Optimization Tips
           </TabsTrigger>
         </TabsList>
+        
         <TabsContent value="preview">
-          <Card className="p-8 bg-white shadow-xl border border-primary/10 hover:shadow-2xl hover:border-primary/20 transition-all duration-300">
-            <div ref={resumeRef} className="max-w-[800px] mx-auto">
-              {/* Header */}
-              <div className="text-center mb-6 text-black">
-                <h1 className="text-3xl font-bold mb-2 text-black">{formData.personalInfo.name || "Your Name"}</h1>
-                <div className="text-sm space-y-1">
-                  {formData.personalInfo.email && <div className="text-black">{formData.personalInfo.email}</div>}
-                  <div className="flex flex-wrap justify-center gap-4 text-black">
-                    {formData.personalInfo.phone && <span>{formData.personalInfo.phone}</span>}
-                    {formData.personalInfo.location && <span>{formData.personalInfo.location}</span>}
-                    {formData.personalInfo.linkedin && <span>{formData.personalInfo.linkedin}</span>}
+          <div className="flex justify-center print-container">
+            <div className="a4-page shadow-lg border border-gray-200 bg-white">
+              <div ref={resumeRef} className="resume-content">
+                {/* Header */}
+                <div className="text-center -mt-9">
+                  <h1>{formData.personalInfo.name || "Full Name"}</h1>
+                  <div className="text-sm space-y-1">
+                    <div>{formData.personalInfo.email || "email@example.com"}</div>
+                    <div className="flex flex-wrap justify-center gap-4">
+                      <span>{formData.personalInfo.phone || "Phone Number"}</span>
+                      <span>{formData.personalInfo.location || "City, State"}</span>
+                      <span>{formData.personalInfo.linkedin || "LinkedIn URL"}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Summary */}
-              {formData.summary && (
+                {/* Summary */}
                 <div className="mb-6">
-                  <h2 className="text-lg font-semibold border-b border-black pb-1 mb-3 text-black">Professional Summary</h2>
-                  <p className="leading-relaxed text-black">{formData.summary}</p>
+                  <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">Professional Summary</h2>
+                  <p className="leading-relaxed">
+                    {formData.summary || "Your professional summary will appear here. Add a brief overview of your skills, experience, and career objectives."}
+                  </p>
                 </div>
-              )}
 
-              {/* Work Experience */}
-              {formData.workExperience.some((exp) => exp.company || exp.position) && (
-                <div className="mb-6 text-black">
-                  <h2 className="text-lg font-semibold border-b border-black pb-1 mb-3">Work Experience</h2>
-                  {formData.workExperience.map((exp, index) => (
-                    <div key={exp.id} className="mb-5 pb-3 border-b last:border-b-0 last:pb-0">
-                      {(exp.company || exp.position) && (
+                {/* Work Experience */}
+                <div className="mb-6">
+                  <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">Work Experience</h2>
+                  {formData.workExperience.length > 0 ? (
+                    formData.workExperience.map((exp) => (
+                      <div key={exp.id} className="mb-5 pb-3 last:pb-0">
                         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-1">
                           <div>
-                            {exp.position && <div className="font-bold text-black">{exp.position}</div>}
-                            {exp.company && <div className="font-medium">{exp.company}</div>}
+                            <div className="font-bold">{exp.position || "Position Title"}</div>
+                            <div className="font-medium">{exp.company || "Company Name"}</div>
                           </div>
-                          {(exp.startDate || exp.endDate) && (
-                            <div className="text-sm text-black italic">
-                              {exp.startDate} {exp.startDate && exp.endDate && "–"} {exp.endDate}
-                            </div>
-                          )}
+                          <div className="text-sm italic">
+                            {exp.startDate || "Start Date"} {" – "} {exp.endDate || "End Date"}
+                          </div>
                         </div>
-                      )}
-                      {exp.description && <p className="mt-2 text-sm leading-relaxed text-black">{exp.description}</p>}
-                      {exp.achievements && (
+                        <p className="mt-2 text-sm leading-relaxed">
+                          {exp.description || "Brief description of your role and responsibilities"}
+                        </p>
                         <ul className="mt-3 text-sm list-disc pl-5 space-y-2">
-                          {formatAchievements(exp.achievements).map((achievement, i) => (
-                            <li key={i} className="leading-relaxed">{achievement.replace(/^•\s*/, "")}</li>
-                          ))}
+                          {exp.achievements ? (
+                            formatAchievements(exp.achievements).map((achievement, i) => (
+                              <li key={i} className="leading-relaxed">{achievement.replace(/^•\s*/, "")}</li>
+                            ))
+                          ) : (
+                            <li className="leading-relaxed text-gray-500">Add key achievements and results here</li>
+                          )}
                         </ul>
-                      )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-gray-500 italic text-sm">
+                      Your work experience will appear here. Add details about your previous roles.
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
 
-              {/* Education */}
-              {formData.education.some((edu) => edu.institution || edu.degree) && (
-                <div className="mb-6 text-black">
-                  <h2 className="text-lg font-semibold border-b border-black pb-1 mb-3 text-black">Education</h2>
-                  {formData.education.map((edu, index) => (
-                    <div key={edu.id} className="mb-5 pb-3 border-b last:border-b-0 last:pb-0">
-                      {(edu.institution || edu.degree || edu.field) && (
+                {/* Education */}
+                <div className="mb-6">
+                  <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">Education</h2>
+                  {formData.education.length > 0 ? (
+                    formData.education.map((edu) => (
+                      <div key={edu.id} className="mb-5 pb-3 last:pb-0">
                         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-1">
                           <div>
                             {edu.degree && edu.field ? (
-                              <div className="font-bold text-black">
+                              <div className="font-bold">
                                 {edu.degree} in {edu.field}
                               </div>
                             ) : (
-                              <>
-                                {edu.degree && <div className="font-bold text-black">{edu.degree}</div>}
-                                {edu.field && <div className="font-bold text-black">{edu.field}</div>}
-                              </>
+                              <div className="font-bold">
+                                {edu.degree || "Degree"} {edu.field ? `in ${edu.field}` : "(Field of Study)"}
+                              </div>
                             )}
-                            {edu.institution && <div className="font-medium">{edu.institution}</div>}
+                            <div className="font-medium">{edu.institution || "Institution Name"}</div>
                           </div>
-                          {edu.graduationDate && <div className="text-sm text-black italic">{edu.graduationDate}</div>}
+                          <div className="text-sm italic">{edu.graduationDate || "Graduation Year"}</div>
                         </div>
-                      )}
-                      {edu.description && <p className="mt-2 text-sm leading-relaxed">{edu.description}</p>}
+                        <p className="mt-2 text-sm leading-relaxed">
+                          {edu.description || "Additional details about your education, honors, relevant coursework, etc."}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-gray-500 italic text-sm">
+                      Your education details will appear here. Add information about your degrees and institutions.
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
 
-              {/* Skills */}
-              {formData.skills && (
+                {/* Skills */}
                 <div>
-                  <h2 className="text-lg font-semibold border-b border-primary/20 pb-1 mb-3 text-black">Skills</h2>
+                  <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">Skills</h2>
                   <div className="flex flex-wrap gap-2">
-                    {formatSkills(formData.skills).map((skill, index) => (
-                      <span key={index} className="bg-card border border-primary/10 px-3 py-1.5 rounded-md text-sm">
-                        {skill}
-                      </span>
-                    ))}
+                    {formData.skills ? (
+                      formatSkills(formData.skills).map((skill, index) => (
+                        <span key={index} className="skill-tag">
+                          {skill}
+                        </span>
+                      ))
+                    ) : (
+                      <>
+                        <span className="skill-tag">Skill 1</span>
+                        <span className="skill-tag">Skill 2</span>
+                        <span className="skill-tag">Skill 3</span>
+                      </>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
             </div>
-          </Card>
+          </div>
         </TabsContent>
+        
         <TabsContent value="ats-tips">
           <Card className="p-6 border border-primary/10 shadow-lg hover:shadow-xl transition-all duration-300">
             <h3 className="text-xl font-semibold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary/70">ATS Optimization Tips</h3>

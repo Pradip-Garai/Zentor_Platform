@@ -2,7 +2,10 @@ import nodemailer from 'nodemailer';
 
 export async function POST(req) {
   try {
-    const { name, email, message } = await req.json();
+    const { firstname, lastname, email, subject, message } = await req.json();
+    
+    // Combine first and last name
+    const fullName = `${firstname} ${lastname}`.trim();
 
     // Create transporter
     const transporter = nodemailer.createTransport({
@@ -19,8 +22,15 @@ export async function POST(req) {
     const mailOptions = {
       from: process.env.SMTP_EMAIL,
       to: process.env.SMTP_EMAIL, // send to self
-      subject: `New Contact Form Submission from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`,
+      subject: `New Contact Form Submission: ${subject || 'General Inquiry'}`,
+      text: `Name: ${fullName}\nEmail: ${email}\nSubject: ${subject || 'General Inquiry'}\nMessage: ${message}`,
+      html: `
+        <h2>New Contact Form Submission</h2>
+        <p><strong>Name:</strong> ${fullName}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Subject:</strong> ${subject || 'General Inquiry'}</p>
+        <p><strong>Message:</strong> ${message}</p>
+      `,
     };
 
     // Send email

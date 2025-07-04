@@ -1,14 +1,9 @@
 import { ResumeForm } from "@/components/resume-form"
-import { ResumePageBackground } from "./components/resume-page-background"
 import { ATSTips } from "./components/ats-tips"
 
 export default function Home() {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden">
-      {/* Background Elements */}
-      <div className="fixed inset-0 -z-10">
-        <ResumePageBackground />
-      </div>
+    <div className="relative min-h-screen w-full bg-black/90 overflow-hidden">
       <div className="absolute top-10 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl -z-10 animate-pulse"></div>
       <div className="absolute top-40 right-20 w-80 h-80 bg-secondary/5 rounded-full blur-3xl -z-10 animate-pulse" style={{ animationDelay: '1s', animationDuration: '7s' }}></div>
       <div className="absolute bottom-40 left-1/4 w-96 h-96 bg-accent/5 rounded-full blur-3xl -z-10 animate-pulse" style={{ animationDelay: '2s', animationDuration: '8s' }}></div>

@@ -46,47 +46,38 @@ import { ResumePreview } from "@/components/resume-preview"
  */
 
 export function ResumeForm() {
-  const [activeTab, setActiveTab] = useState("preview")
+  const [activeTab, setActiveTab] = useState("form")
   const [formData, setFormData] = useState({
     personalInfo: {
-      name: "your name",
-      email: "name@example.com",
-      phone: "phone number",
-      location: "location",
-      linkedin: "linkedin.com/in/yourname",
+      name: "",
+      email: "",
+      phone: "",
+      location: "",
+      linkedin: "",
     },
-    summary: "Results-driven software developer with 5+ years of experience building web applications using React, Node.js, and cloud technologies. Passionate about creating clean, efficient code and delivering exceptional user experiences.",
+    summary: "",
     workExperience: [
       {
         id: "exp-1",
-        company: "Tech Innovators Inc.",
-        position: "Senior Software Developer",
-        startDate: "Jan 2020",
-        endDate: "Present",
-        description: "Lead developer for customer-facing web applications",
-        achievements: "• Improved application performance by 40%\n• Led team of 5 developers\n• Implemented CI/CD pipeline reducing deployment time by 60%\n• Reduced bug reports by 35% through automated testing",
-      },
-      {
-        id: "exp-2",
-        company: "Digital Solutions LLC",
-        position: "Frontend Developer",
-        startDate: "Mar 2018",
-        endDate: "Dec 2019",
-        description: "Developed responsive web interfaces for enterprise clients",
-        achievements: "• Created component library used across 12 projects\n• Implemented responsive design patterns\n• Collaborated with UX team to improve user satisfaction by 25%",
+        company: "",
+        position: "",
+        startDate: "",
+        endDate: "",
+        description: "",
+        achievements: "",
       },
     ],
     education: [
       {
         id: "edu-1",
-        institution: "University of Technology",
-        degree: "Bachelor of Science",
-        field: "Computer Science",
-        graduationDate: "2018",
-        description: "Focus on software engineering and data structures. Dean's List all semesters.",
+        institution: "",
+        degree: "",
+        field: "",
+        graduationDate: "",
+        description: "",
       },
     ],
-    skills: "JavaScript, React, Node.js, TypeScript, HTML, CSS, Git, AWS, Docker, Jest, Agile, REST APIs",
+    skills: "",
   })
 
   const handlePersonalInfoChange = (e) => {
@@ -243,7 +234,7 @@ export function ResumeForm() {
                       name="phone"
                       value={formData.personalInfo.phone}
                       onChange={handlePersonalInfoChange}
-                      placeholder="+1 (555) 123-4567"
+                      placeholder="+91 xxxxxxxxxx"
                       className="bg-background/50"
                     />
                   </div>
@@ -254,7 +245,7 @@ export function ResumeForm() {
                       name="location"
                       value={formData.personalInfo.location}
                       onChange={handlePersonalInfoChange}
-                      placeholder="New York, NY"
+                      placeholder="India, Kolkata"
                       className="bg-background/50"
                     />
                   </div>
@@ -283,7 +274,7 @@ export function ResumeForm() {
                     id="summary"
                     value={formData.summary}
                     onChange={handleSummaryChange}
-                    placeholder="Experienced software engineer with a passion for creating scalable, user-friendly applications..."
+                    placeholder="Example: Results-driven software developer with 5+ years of experience building web applications using React, Node.js, and cloud technologies. Passionate about creating clean, efficient code and delivering exceptional user experiences."
                     className="min-h-[120px] bg-background/50"
                   />
                   <p className="text-sm text-muted-foreground">
@@ -367,7 +358,7 @@ export function ResumeForm() {
                           id={`description-${experience.id}`}
                           value={experience.description}
                           onChange={(e) => handleWorkExperienceChange(experience.id, "description", e.target.value)}
-                          placeholder="Brief description of your role and responsibilities"
+                          placeholder="Example: Lead developer for customer-facing web applications, responsible for architecture design and team coordination"
                           className="min-h-[80px] bg-background/50"
                         />
                       </div>
@@ -484,7 +475,7 @@ export function ResumeForm() {
                     id="skills"
                     value={formData.skills}
                     onChange={handleSkillsChange}
-                    placeholder="JavaScript, React, Node.js, UI/UX Design, Project Management"
+                    placeholder="Example: JavaScript, React, Node.js, TypeScript, HTML, CSS, Git, AWS, Docker, Jest, Agile, REST APIs"
                     className="min-h-[100px] bg-background/50"
                   />
                   <p className="text-sm text-muted-foreground mt-1">Separate skills with commas or new lines
