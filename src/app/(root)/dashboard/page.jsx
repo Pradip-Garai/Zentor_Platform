@@ -45,18 +45,24 @@ function DashboardContent() {
               } else {
                 console.log("No progress exists, initializing...");
                 try {
-                  const initialProgress = await initializeUserProgress(user.uid);
+                  const initialProgress = await initializeUserProgress(
+                    user.uid
+                  );
                   setProgress(initialProgress);
                 } catch (initError) {
                   console.error("Failed to initialize progress:", initError);
-                  setError("Failed to initialize progress: " + initError.message);
+                  setError(
+                    "Failed to initialize progress: " + initError.message
+                  );
                 }
               }
               setLoading(false);
             },
             (error) => {
               console.error("Error in progress listener:", error);
-              setError("Failed to listen to progress updates: " + error.message);
+              setError(
+                "Failed to listen to progress updates: " + error.message
+              );
               setLoading(false);
             }
           );

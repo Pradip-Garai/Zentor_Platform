@@ -1,5 +1,15 @@
 import { db } from "@/lib/firebase";
-import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, limit } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+  limit,
+} from "firebase/firestore";
 
 const INITIAL_PROGRESS = {
   resumeCreated: false,
@@ -62,12 +72,12 @@ export async function updateUserProgress(userId, progressUpdates) {
     const currentProgress = progressDoc.exists()
       ? progressDoc.data()
       : INITIAL_PROGRESS;
-    
+
     // Create updated progress object
-    const updatedProgress = { 
-      ...currentProgress, 
+    const updatedProgress = {
+      ...currentProgress,
       ...progressUpdates,
-      lastUpdated: new Date().toISOString()
+      lastUpdated: new Date().toISOString(),
     };
 
     // Calculate completion based on all required tasks
@@ -75,7 +85,7 @@ export async function updateUserProgress(userId, progressUpdates) {
       updatedProgress.resumeCreated,
       updatedProgress.coverLetterGenerated,
       updatedProgress.firstAssessmentCompleted,
-      updatedProgress.joinedCommunity
+      updatedProgress.joinedCommunity,
     ];
 
     const completedTasks = tasks.filter(Boolean).length;
@@ -107,12 +117,20 @@ export async function getUserProgress(userId) {
 
   // Check if the user has any resumes
   const resumesRef = collection(db, "resumes");
-  const resumeQuery = query(resumesRef, where("userId", "==", userId), limit(1));
+  const resumeQuery = query(
+    resumesRef,
+    where("userId", "==", userId),
+    limit(1)
+  );
   const resumeSnapshot = await getDocs(resumeQuery);
 
   // Check if the user has any community posts
   const communityPostsRef = collection(db, "communityPosts");
-  const communityQuery = query(communityPostsRef, where("userId", "==", userId), limit(1));
+  const communityQuery = query(
+    communityPostsRef,
+    where("userId", "==", userId),
+    limit(1)
+  );
   const communitySnapshot = await getDocs(communityQuery);
 
   if (!userId) {
@@ -123,7 +141,7 @@ export async function getUserProgress(userId) {
   try {
     const userProgressRef = doc(db, "userProgress", userId);
     const progressDoc = await getDoc(userProgressRef);
-    
+
     let currentProgress;
     if (!progressDoc.exists()) {
       console.log("No progress document found, initializing");
@@ -135,7 +153,7 @@ export async function getUserProgress(userId) {
     // Check for resumes and community posts and update progress if needed
     const hasResume = !resumeSnapshot.empty;
     const hasCommunityPost = !communitySnapshot.empty;
-    
+
     const progressUpdates = {};
     let needsUpdate = false;
 
