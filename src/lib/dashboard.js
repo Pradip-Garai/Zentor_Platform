@@ -102,48 +102,6 @@ export async function getDashboardData(userId) {
       });
     }
 
-    // Get user activities
-    const activitiesRef = collection(db, "userActivities");
-    const activitiesQuery = query(
-      activitiesRef,
-      where("userId", "==", userId),
-      orderBy("timestamp", "desc"),
-      limit(10)
-    );
-    const activitiesSnapshot = await getDocs(activitiesQuery);
-    const recentActivity = [];
-    activitiesSnapshot.forEach((doc) => {
-      const data = doc.data();
-      recentActivity.push({
-        id: doc.id,
-        action: data.action,
-        category: data.category || "general",
-        date:
-          data.timestamp?.toDate().toISOString().split("T")[0] ||
-          new Date().toISOString().split("T")[0],
-        time:
-          data.timestamp?.toDate().toLocaleTimeString() ||
-          new Date().toLocaleTimeString(),
-      });
-    });
-
-    // If no activities, create initial activity
-    if (recentActivity.length === 0) {
-      const activityData = {
-        userId,
-        action: "Joined Zentor",
-        category: "general",
-        timestamp: serverTimestamp(),
-      };
-      await addDoc(collection(db, "userActivities"), activityData);
-      recentActivity.push({
-        action: activityData.action,
-        category: "general",
-        date: new Date().toISOString().split("T")[0],
-        time: new Date().toLocaleTimeString(),
-      });
-    }
-
     // Get assessment scores with enhanced details
     const assessmentStats = await safeFirebaseOperation(
       () => getDetailedAssessmentStats(userId),
@@ -187,46 +145,23 @@ export async function getDashboardData(userId) {
       }
     );
 
-    // Get industry insights
-    const insightsDoc = await safeFirebaseOperation(
-      () => getDoc(doc(db, "industryInsights", "latest")),
-      "getIndustryInsights",
-      null
-    );
-
-    let industryInsights;
-    if (insightsDoc && insightsDoc.exists()) {
-      industryInsights = insightsDoc.data();
-    } else {
-      // Create real industry insights in the database
-      const realInsights = {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        lastUpdated: new Date().toISOString(),
-        nextUpdate: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updatedAt: serverTimestamp(),
-        recommendedSkills: ["TypeScript", "Cloud", "Docker", "CI/CD", "React"],
-      };
-
-      // Always create the insights document if it doesn't exist
-      try {
-        await setDoc(doc(db, "industryInsights", "latest"), realInsights);
-        console.log("Created industry insights document in Firebase");
-        industryInsights = realInsights;
-      } catch (insightError) {
-        console.error("Error creating industry insights:", insightError);
-        throw new Error("Failed to initialize industry insights");
-      }
-    }
+    // Use lightweight fallback industry insights instead of storing in backend
+    const industryInsights = {
+      marketOutlook: "Positive",
+      growthRate: 8.2,
+      demandLevel: "High",
+      topSkills: ["React", "Node.js", "SQL", "Communication"],
+      keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
+      salaryRanges: [
+        { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
+        { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
+      ],
+      lastUpdated: new Date().toISOString(),
+      nextUpdate: new Date(
+        Date.now() + 30 * 24 * 60 * 60 * 1000
+      ).toISOString(),
+      recommendedSkills: ["TypeScript", "Cloud", "Docker", "CI/CD", "React"],
+    };
 
     // Calculate completion rate
     const progressItems = [
@@ -482,7 +417,6 @@ export async function getDashboardData(userId) {
         detailedStats: assessmentStats.byAssessment,
       },
       learningProgress: learningCompletion,
-      recentActivity,
       industryInsights,
     };
   } catch (error) {
@@ -571,58 +505,6 @@ export async function updateUserProgress(
       completionRate,
     });
 
-    // Record activities for newly completed items
-    if (recordActivity) {
-      for (const [key, value] of Object.entries(progressUpdates)) {
-        if (value === true && (!oldProgress || oldProgress[key] !== true)) {
-          let activityText = "";
-          let category = "progress";
-
-          switch (key) {
-            case "resumeCreated":
-              activityText = "Created a resume";
-              category = "resume";
-              break;
-            case "coverLetterGenerated":
-              activityText = "Generated a cover letter";
-              category = "cover-letter";
-              break;
-            case "firstAssessmentCompleted":
-              activityText = "Completed first assessment";
-              category = "assessment";
-              break;
-            case "profileCompleted":
-              activityText = "Completed profile information";
-              category = "profile";
-              break;
-            case "joinedCommunity":
-              activityText = "Joined the community";
-              category = "community";
-              break;
-            default:
-              activityText = `Updated progress: ${key}`;
-          }
-
-          await recordUserActivity(userId, activityText, category);
-
-          // Also update user document with timestamp for this milestone
-          try {
-            const userRef = doc(db, "users", userId);
-            await updateDoc(userRef, {
-              [`milestones.${key}`]: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-          } catch (userUpdateError) {
-            console.error(
-              `Error updating user milestones for ${key}:`,
-              userUpdateError
-            );
-            // Non-blocking error, continue execution
-          }
-        }
-      }
-    }
-
     return completionRate;
   } catch (error) {
     console.error("Error updating user progress:", error);
@@ -630,32 +512,7 @@ export async function updateUserProgress(
   }
 }
 
-/**
- * Records a user activity in the database
- * @param {string} userId - The user's ID
- * @param {string} action - The action description
- * @param {string} category - The category of the action (optional)
- * @returns {Promise<string>} The ID of the new activity
- */
-export async function recordUserActivity(userId, action, category = "general") {
-  if (!userId || !action) {
-    throw new Error("User ID and action are required");
-  }
 
-  const db = getFirestore();
-  try {
-    const docRef = await addDoc(collection(db, "userActivities"), {
-      userId,
-      action,
-      category,
-      timestamp: serverTimestamp(),
-    });
-    return docRef.id;
-  } catch (error) {
-    console.error("Error recording user activity:", error);
-    throw error;
-  }
-}
 
 /**
  * Records an assessment score in the database
@@ -705,53 +562,9 @@ export async function recordAssessmentScore(userId, score, assessmentId) {
       }
     }, "updateFirstAssessmentCompleted");
 
-    // Record activity if this is their first assessment
-    if (!progressDoc.exists() || !progressDoc.data().firstAssessmentCompleted) {
-      await safeFirebaseOperation(
-        () =>
-          recordUserActivity(
-            userId,
-            "Completed first assessment",
-            "assessment"
-          ),
-        "recordFirstAssessmentActivity"
-      );
-    }
-
     return docRef.id;
   } catch (error) {
     console.error("Error recording assessment score:", error);
-    throw error;
-  }
-}
-
-/**
- * Initializes industry insights if they don't exist
- * @returns {Promise<void>}
- */
-export async function initializeInsights() {
-  const db = getFirestore();
-  try {
-    const insightsRef = doc(db, "industryInsights", "latest");
-    const insightsDoc = await getDoc(insightsRef);
-
-    if (!insightsDoc.exists()) {
-      await setDoc(insightsRef, {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-  } catch (error) {
-    console.error("Error initializing insights:", error);
     throw error;
   }
 }
@@ -860,24 +673,6 @@ export async function ensureDashboardCollections(userId) {
       }
     }
 
-    // Ensure user has at least one activity
-    const activitiesRef = collection(db, "userActivities");
-    const activitiesQuery = query(
-      activitiesRef,
-      where("userId", "==", userId),
-      limit(1)
-    );
-    const activitiesSnapshot = await getDocs(activitiesQuery);
-
-    if (activitiesSnapshot.empty) {
-      console.log("Creating initial user activity");
-      await addDoc(activitiesRef, {
-        userId,
-        action: "Joined Zentor",
-        timestamp: serverTimestamp(),
-      });
-    }
-
     // Ensure industry insights document exists
     await initializeInsights();
 
@@ -902,7 +697,6 @@ export async function validateUserCollections(userId) {
   const result = {
     userExists: false,
     progressExists: false,
-    hasActivities: false,
     hasScores: false,
     insightsExist: false,
   };
@@ -915,16 +709,6 @@ export async function validateUserCollections(userId) {
     // Check progress document
     const progressDoc = await getDoc(doc(db, "userProgress", userId));
     result.progressExists = progressDoc.exists();
-
-    // Check activities
-    const activitiesRef = collection(db, "userActivities");
-    const activitiesQuery = query(
-      activitiesRef,
-      where("userId", "==", userId),
-      limit(1)
-    );
-    const activitiesSnapshot = await getDocs(activitiesQuery);
-    result.hasActivities = !activitiesSnapshot.empty;
 
     // Check scores
     const scoresRef = collection(db, "assessmentScores");
@@ -979,9 +763,6 @@ export async function updateUserSkills(userId, skills) {
         updatedAt: serverTimestamp(),
       });
     }
-
-    // Record activity
-    await recordUserActivity(userId, "Updated skills profile");
 
     return true;
   } catch (error) {
@@ -1042,17 +823,6 @@ export async function recordLearningProgress(
         updatedAt: serverTimestamp(),
       });
 
-      // If completed for the first time, record as activity
-      if (isNewCompletion) {
-        await recordUserActivity(
-          userId,
-          `Completed course: ${
-            courseName || existingData.courseName || courseId
-          }`,
-          "learning"
-        );
-      }
-
       recordId = snapshot.docs[0].id;
     } else {
       // Create new record
@@ -1066,24 +836,7 @@ export async function recordLearningProgress(
         updatedAt: serverTimestamp(),
       });
 
-      // Record as activity
-      await recordUserActivity(
-        userId,
-        `Started course: ${courseName || courseId}`,
-        "learning"
-      );
-
       recordId = docRef.id;
-
-      // If completed immediately, mark as new completion
-      if (completed) {
-        isNewCompletion = true;
-        await recordUserActivity(
-          userId,
-          `Completed course: ${courseName || courseId}`,
-          "learning"
-        );
-      }
     }
 
     // If the course is completed, update the assessment completion status
@@ -1328,100 +1081,7 @@ export async function getDetailedAssessmentStats(userId) {
   }
 }
 
-/**
- * Gets user engagement metrics
- * @param {string} userId - The user's ID
- * @returns {Promise<Object>} - Engagement metrics
- */
-export async function getUserEngagementMetrics(userId) {
-  if (!userId) {
-    throw new Error("User ID is required");
-  }
 
-  const db = getFirestore();
-  try {
-    // Get all user activities
-    const activitiesRef = collection(db, "userActivities");
-    const q = query(
-      activitiesRef,
-      where("userId", "==", userId),
-      orderBy("timestamp", "desc")
-    );
-    const snapshot = await getDocs(q);
-
-    const activities = [];
-    snapshot.forEach((doc) => {
-      activities.push({
-        id: doc.id,
-        ...doc.data(),
-        timestamp: doc.data().timestamp?.toDate() || new Date(),
-      });
-    });
-
-    // Calculate engagement metrics
-    const now = new Date();
-    const oneDay = 24 * 60 * 60 * 1000;
-    const sevenDaysAgo = new Date(now - 7 * oneDay);
-    const thirtyDaysAgo = new Date(now - 30 * oneDay);
-
-    // Activity dates set for unique days
-    const activityDates = new Set(
-      activities.map((a) => a.timestamp.toISOString().split("T")[0])
-    );
-
-    // Recent activity dates set
-    const recentActivityDates = new Set(
-      activities
-        .filter((a) => a.timestamp >= sevenDaysAgo)
-        .map((a) => a.timestamp.toISOString().split("T")[0])
-    );
-
-    // Monthly activity dates set
-    const monthlyActivityDates = new Set(
-      activities
-        .filter((a) => a.timestamp >= thirtyDaysAgo)
-        .map((a) => a.timestamp.toISOString().split("T")[0])
-    );
-
-    // Calculate streak
-    const sortedDates = Array.from(activityDates).sort().reverse();
-    let currentStreak = 0;
-
-    // Check if user is active today
-    const today = now.toISOString().split("T")[0];
-    const isActiveToday = sortedDates[0] === today;
-
-    if (isActiveToday) {
-      currentStreak = 1;
-      for (let i = 1; i < sortedDates.length; i++) {
-        // Calculate date difference
-        const currentDate = new Date(sortedDates[i - 1]);
-        const prevDate = new Date(sortedDates[i]);
-        const diffTime = currentDate - prevDate;
-        const diffDays = Math.round(diffTime / oneDay);
-
-        if (diffDays === 1) {
-          currentStreak++;
-        } else {
-          break;
-        }
-      }
-    }
-
-    return {
-      totalDaysActive: activityDates.size,
-      daysActiveLastWeek: recentActivityDates.size,
-      daysActiveLastMonth: monthlyActivityDates.size,
-      currentStreak,
-      lastActive:
-        activities.length > 0 ? activities[0].timestamp.toISOString() : null,
-      totalActivities: activities.length,
-    };
-  } catch (error) {
-    console.error("Error getting user engagement metrics:", error);
-    throw error;
-  }
-}
 
 /**
  * Safely execute a Firebase operation with error handling
@@ -1579,12 +1239,6 @@ export async function updateUserProfile(userId, profileData) {
     // Update profile completion status if needed
     if (hasEssentialFields) {
       await updateProfileProgress(userId, true);
-
-      // Also record an activity for profile completion
-      await safeFirebaseOperation(
-        () => recordUserActivity(userId, "Completed profile information"),
-        "recordProfileCompletion"
-      );
     }
 
     return userData;
@@ -1928,67 +1582,6 @@ export async function refreshUserInfo(userId) {
     return null;
   } catch (error) {
     console.error("Error refreshing user info:", error);
-    throw error;
-  }
-}
-
-/**
- * Refreshes industry insights data and ensures it's up-to-date
- * @returns {Promise<Object>} The latest industry insights
- */
-export async function refreshIndustryInsights() {
-  const db = getFirestore();
-  try {
-    console.log("Refreshing industry insights data");
-
-    // Check if insights document exists
-    const insightsRef = doc(db, "industryInsights", "latest");
-    const insightsDoc = await getDoc(insightsRef);
-
-    if (insightsDoc.exists()) {
-      // Update the existing document with refreshed data
-      // Here you would typically fetch real-time data from an API
-      // For now we'll just update the timestamps
-      const updatedInsights = {
-        ...insightsDoc.data(),
-        lastUpdated: new Date().toISOString(),
-        nextUpdate: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updatedAt: serverTimestamp(),
-      };
-
-      await updateDoc(insightsRef, updatedInsights);
-      console.log("Industry insights refreshed in Firebase");
-
-      return updatedInsights;
-    } else {
-      // Create the document if it doesn't exist
-      const newInsights = {
-        marketOutlook: "Positive",
-        growthRate: 8.2,
-        demandLevel: "High",
-        topSkills: ["React", "Node.js", "SQL", "Communication"],
-        keyTrends: ["Remote Work", "AI Integration", "Upskilling"],
-        salaryRanges: [
-          { role: "Software Engineer", min: 600, median: 1200, max: 2000 },
-          { role: "Data Analyst", min: 500, median: 1000, max: 1800 },
-        ],
-        lastUpdated: new Date().toISOString(),
-        nextUpdate: new Date(
-          Date.now() + 30 * 24 * 60 * 60 * 1000
-        ).toISOString(),
-        updatedAt: serverTimestamp(),
-        recommendedSkills: ["TypeScript", "Cloud", "Docker", "CI/CD", "React"],
-      };
-
-      await setDoc(insightsRef, newInsights);
-      console.log("Created new industry insights in Firebase");
-
-      return newInsights;
-    }
-  } catch (error) {
-    console.error("Error refreshing industry insights:", error);
     throw error;
   }
 }

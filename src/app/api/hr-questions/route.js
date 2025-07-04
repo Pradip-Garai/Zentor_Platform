@@ -1,4 +1,4 @@
-import { db } from "@/lib/firebase";
+import { resourcesDb } from "@/lib/firebase";
 import { collection, addDoc, getDocs } from "firebase/firestore";
 import { NextResponse } from "next/server";
 
@@ -10,7 +10,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Question is required" }, { status: 400 });
     }
 
-    const docRef = await addDoc(collection(db, "hrQuestions"), {
+    const docRef = await addDoc(collection(resourcesDb, "hrQuestions"), {
       question: question,
       suggestion: suggestion || "", // Store suggestion, default to empty string if not provided
       createdAt: new Date(),
@@ -25,7 +25,7 @@ export async function POST(request) {
 
 export async function GET() {
   try {
-    const querySnapshot = await getDocs(collection(db, "hrQuestions"));
+    const querySnapshot = await getDocs(collection(resourcesDb, "hrQuestions"));
     const questions = [];
     querySnapshot.forEach((doc) => {
       questions.push({ id: doc.id, ...doc.data() });

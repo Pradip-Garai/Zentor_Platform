@@ -1,5 +1,5 @@
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { recordUserActivity } from './dashboard';
+import { updateUserProgress } from './dashboard';
 
 export async function initializeUser(userId, userData = {}) {
   if (!userId) {
@@ -33,9 +33,6 @@ export async function initializeUser(userId, userData = {}) {
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-      
-      // Record initial activity
-      await recordUserActivity(userId, "Joined Zentor");
       
       console.log("User initialized successfully");
     }
@@ -74,9 +71,6 @@ export async function updateUserProfile(userId, profileData) {
         profileCompleted: true,
         updatedAt: serverTimestamp()
       }, { merge: true });
-      
-      // Record activity
-      await recordUserActivity(userId, "Completed profile");
     }
   } catch (error) {
     console.error("Error updating user profile:", error);

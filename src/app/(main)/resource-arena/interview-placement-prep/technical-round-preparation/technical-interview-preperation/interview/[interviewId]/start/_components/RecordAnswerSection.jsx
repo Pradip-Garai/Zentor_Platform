@@ -37,7 +37,10 @@ function RecordAnswerSection({
 
   useEffect(() => {
     setMounted(true);
-    setUserAnswer(transcript);
+    // Only update userAnswer with transcript when actively recording
+    if (listening && transcript) {
+      setUserAnswer(transcript);
+    }
     // Check localStorage for webcam state
     if (typeof window !== "undefined") {
       const storedWebcam = localStorage.getItem("zenterview-webcam-enabled");
@@ -45,7 +48,7 @@ function RecordAnswerSection({
         setWebcamOn(JSON.parse(storedWebcam));
       }
     }
-  }, [transcript]);
+  }, [transcript, listening]);
 
   // Use effect to load previously saved answer when switching questions
   useEffect(() => {
@@ -55,7 +58,10 @@ function RecordAnswerSection({
       const savedAnswer = localStorage.getItem(storageKey);
       
       if (savedAnswer) {
-        setUserAnswer(savedAnswer);
+        // Only set saved answer if not currently recording
+        if (!listening) {
+          setUserAnswer(savedAnswer);
+        }
       } else {
         // If not in localStorage, try to load from Firestore
         const loadSavedAnswer = async () => {
@@ -70,12 +76,17 @@ function RecordAnswerSection({
             
             if (!querySnapshot.empty) {
               const savedData = querySnapshot.docs[0].data();
-              setUserAnswer(savedData.userAnswer);
+              // Only set saved answer if not currently recording
+              if (!listening) {
+                setUserAnswer(savedData.userAnswer);
+              }
               // Also save to localStorage for faster future access
               localStorage.setItem(storageKey, savedData.userAnswer);
             } else {
-              // No saved answer
-              setUserAnswer("");
+              // No saved answer - set empty only if not currently recording
+              if (!listening) {
+                setUserAnswer("");
+              }
             }
           } catch (error) {
             console.error("Error loading saved answer:", error);
@@ -85,7 +96,7 @@ function RecordAnswerSection({
         loadSavedAnswer();
       }
     }
-  }, [activeQuestionIndex, interviewData?.mockId, user?.email, mounted]);
+  }, [activeQuestionIndex, interviewData?.mockId, user?.email, mounted, listening]);
 
   // Prevent hydration mismatch: render nothing until mounted
   if (!mounted) return null;
@@ -135,7 +146,7 @@ function RecordAnswerSection({
 
         // Reset the transcript and user answer after successful save
         resetTranscript();
-        setUserAnswer("");
+        // Don't clear userAnswer - keep it visible for user reference
       } catch (error) {
         console.error("Error saving answer:", error);
         toast.error("Failed to save your answer. Please try again.", {
@@ -146,7 +157,7 @@ function RecordAnswerSection({
       }
     } else {
       resetTranscript();
-      setUserAnswer("");
+      // Don't clear userAnswer when starting recording - keep previous answer visible
       toast.info("Recording started", {
         description: "Speak clearly into your microphone",
       });

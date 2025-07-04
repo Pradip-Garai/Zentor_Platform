@@ -41,19 +41,8 @@ async function checkFirebase() {
       });
     }
     
-    // Check for industry insights
-    console.log("\nChecking industryInsights collection...");
-    const insightsDoc = await getDoc(doc(db, "industryInsights", "latest"));
-    
-    if (insightsDoc.exists()) {
-      console.log("Industry insights found:");
-      const data = insightsDoc.data();
-      console.log(`- Market Outlook: ${data.marketOutlook}`);
-      console.log(`- Growth Rate: ${data.growthRate}`);
-      console.log(`- Top Skills: ${data.topSkills.join(', ')}`);
-    } else {
-      console.log("No industry insights found");
-    }
+    // Note: Industry insights are now handled client-side with localStorage
+    console.log("\nIndustry insights are now handled client-side (localStorage) - no backend storage needed");
     
     // Check for test user
     console.log("\nChecking test user data...");
@@ -65,12 +54,6 @@ async function checkFirebase() {
       // Check progress
       const progressDoc = await getDoc(doc(db, "userProgress", "test-user-123"));
       console.log("User progress exists:", progressDoc.exists());
-      
-      // Check activities
-      const activitiesRef = collection(db, "userActivities");
-      const activitiesQuery = query(activitiesRef, limit(5));
-      const activitiesSnapshot = await getDocs(activitiesQuery);
-      console.log(`Found ${activitiesSnapshot.size} activities`);
       
       // Check scores
       const scoresRef = collection(db, "assessmentScores");
