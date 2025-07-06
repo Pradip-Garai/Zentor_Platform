@@ -87,7 +87,7 @@ export async function POST(request) {
           `\nContext: The candidate is interviewing for a ${userInfo.position} position with ${userInfo.experience} years of experience. Tech stack: ${userInfo.techStack}.` : 
           '';
           
-        const prompt = `You are an expert technical interviewer evaluating a candidate's answer. ${userContext}
+        const prompt = `You are a senior technical interviewer tasked with critically evaluating a candidate's answer. Be strict and precise in your assessment. ${userContext}
 
 Question: ${question}
 
@@ -95,16 +95,22 @@ Expected answer: ${answer}
 
 Candidate's answer: ${answer}
 
-Provide a detailed evaluation with scores from 0 to 100 in each category. Be objective and thorough.
+Evaluate the answer with the following criteria:
+1. Technical Accuracy: Is the answer technically correct and complete? Penalize severely for wrong concepts or unnecessary information.
+2. Relevance: Does the answer directly address the question? Deduct points for irrelevant information.
+3. Depth of Knowledge: Does the answer demonstrate proper understanding or just surface-level knowledge?
+4. Code Quality & Best Practices (if applicable): Are coding standards and best practices followed?
 
 Return ONLY a JSON object with these exact fields:
 {
-  "communicationSkills": <score 0-100>,
-  "technicalKnowledge": <score 0-100>,
-  "problemSolving": <score 0-100>, 
+  "communicationSkills": <score 0-100, consider clarity and structured presentation>,
+  "technicalKnowledge": <score 0-100, be strict on technical accuracy and depth>,
+  "problemSolving": <score 0-100, evaluate approach and efficiency>,
   "culturalRoleFit": <score 0-100>,
-  "feedback": "<detailed feedback with strengths, weaknesses, and suggestions>"
-}`;
+  "feedback": "<detailed critical feedback highlighting technical inaccuracies, irrelevant points, and areas for improvement>"
+}
+
+Important: Be very strict with scoring. If the answer contains technical inaccuracies or unnecessary information, the technical score should reflect that severely. A perfect score should only be given for technically perfect answers.`;
 
         let retryError;
         for (let retry = 0; retry < 3; retry++) {
