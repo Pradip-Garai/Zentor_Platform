@@ -39,17 +39,17 @@
   /* Style skill tags properly for print */
   .skill-tag,
   span[class*="bg-card"] {
-    display: inline-block !important;
-    background-color: #f9f9f9 !important;
-    border: 1px solid #e0e0e0 !important;
-    padding: 3px 8px !important;
-    border-radius: 3px !important;
-    margin-right: 8px !important;
-    margin-bottom: 8px !important;
-    font-size: 13px !important;
-    color: #333333 !important;
+    display: inline !important;
+    background-color: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    font-size: 14px !important;
+    color: #000000 !important;
     box-shadow: none !important;
     font-weight: normal !important;
+    line-height: 1.5 !important;
   }
   
   /* Clear any problematic color values that could cause errors */

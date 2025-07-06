@@ -65,9 +65,9 @@ export function ResumePreview({ formData }) {
   const formatSkills = (skills) => {
     if (!skills) return []
 
-    // Split by commas, new lines, or bullet points
+    // Split by commas, new lines, bullet points, or vertical bars
     return skills
-      .split(/,|\n|•/)
+      .split(/,|\n|•|\|/)
       .map((item) => item.trim())
       .filter((item) => item.length > 0)
   }
@@ -148,17 +148,16 @@ export function ResumePreview({ formData }) {
               }
               .skill-tag,
               span[class*="bg-card"] {
-                display: inline-block;
-                background-color: #f7f9fc;
-                border: 1px solid #e6e9ef;
-                padding: 3px 8px;
-                border-radius: 3px;
-                margin-right: 8px;
-                margin-bottom: 8px;
-                font-size: 13px;
-                color: #4a5568;
+                display: inline;
+                background-color: transparent;
+                color: #000000;
+                border: none;
+                padding: 0;
+                margin: 0;
+                font-size: 14px;
                 font-weight: normal;
-                line-height: 1.4;
+                line-height: 1.5;
+              }
               }
               .flex {
                 display: flex;
@@ -357,15 +356,15 @@ export function ResumePreview({ formData }) {
                   color: #000000;
                 }
                 .skill-tag {
-                  display: inline-block;
-                  background-color: #f5f5f5;
-                  border: 1px solid #000000;
-                  padding: 3px 8px;
-                  border-radius: 3px;
-                  margin-right: 8px;
-                  margin-bottom: 8px;
+                  display: inline;
+                  background-color: transparent;
+                  border: none;
+                  padding: 0;
+                  margin: 0;
                   font-size: 14px;
                   color: #000000;
+                  font-weight: normal;
+                }
                 }
                 .flex {
                   display: flex;
@@ -696,23 +695,13 @@ export function ResumePreview({ formData }) {
                 {/* Skills */}
                 <div>
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">Skills</h2>
-                  <div className="flex flex-wrap gap-1.5 mt-3">
+                  <p className="mt-2 leading-relaxed">
                     {formData.skills ? (
-                      formatSkills(formData.skills).map((skill, index) => (
-                        <span key={index} className="skill-tag">
-                          {skill}
-                        </span>
-                      ))
+                      formatSkills(formData.skills).join(" • ")
                     ) : (
-                      <>
-                        <span className="skill-tag">Skill 1</span>
-                        <span className="skill-tag">Skill 2</span>
-                        <span className="skill-tag">Skill 3</span>
-                        <span className="skill-tag">Skill 4</span>
-                        <span className="skill-tag">Skill 5</span>
-                      </>
+                      "JavaScript • React • Node.js • UI/UX Design • Agile Methodology"
                     )}
-                  </div>
+                  </p>
                 </div>
               </div>
             </div>
