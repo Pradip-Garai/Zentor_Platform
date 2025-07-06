@@ -82,7 +82,12 @@ const PerformanceTrendGraph = ({ assessments }) => {
         fill: true,
         label: "Score",
         data: sortedAssessments.map((a) => {
-          const correctAnswers = a.correctAnswers || a.score || 0;
+          // If score is already a percentage, use it directly
+          if (a.score >= 0 && a.score <= 100) {
+            return a.score;
+          }
+          // Otherwise calculate from correctAnswers and totalQuestions
+          const correctAnswers = a.correctAnswers || 0;
           const totalQuestions = a.totalQuestions || 0;
           return totalQuestions > 0
             ? Math.round((correctAnswers / totalQuestions) * 100)
@@ -92,7 +97,12 @@ const PerformanceTrendGraph = ({ assessments }) => {
         backgroundColor: "rgba(255, 255, 255, 0.1)",
         borderWidth: 2,
         tension: 0.4,
-        pointRadius: 0,
+        pointRadius: 4,
+        pointBackgroundColor: "rgb(255, 255, 255)",
+        pointBorderColor: "rgb(255, 255, 255)",
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: "rgb(255, 255, 255)",
+        pointHoverBorderColor: "rgb(255, 255, 255)",
       },
     ],
   };
@@ -146,18 +156,19 @@ const PerformanceTrendGraph = ({ assessments }) => {
               hour12: true,
             });
 
-            const correctAnswers =
-              assessment.correctAnswers || assessment.score || 0;
-            const totalQuestions = assessment.totalQuestions || 0;
-            const percentage =
-              totalQuestions > 0
-                ? Math.round((correctAnswers / totalQuestions) * 100)
-                : 0;
+            // Get the score (which is already a percentage)
+            const score = assessment.score || 0;
 
-            return [
-              dateStr,
-              `Score: ${correctAnswers} out of ${totalQuestions} (${percentage}%)`,
-            ];
+            // If we have detailed question info, show it
+            if (assessment.correctAnswers && assessment.totalQuestions) {
+              return [
+                dateStr,
+                `Score: ${assessment.correctAnswers} out of ${assessment.totalQuestions} (${score}%)`,
+              ];
+            }
+
+            // Otherwise just show the percentage
+            return [dateStr, `Score: ${score}%`];
           },
         },
       },
@@ -243,18 +254,49 @@ function DashboardContent() {
           const assessmentData = [];
           querySnapshot.forEach((doc) => {
             const data = doc.data();
-            console.log("Assessment data:", data);
+            console.log("Raw assessment data:", data);
+
+            // Get score either directly or calculate from answers
+            let finalScore;
+            if (typeof data.score === "number" && !isNaN(data.score)) {
+              // Use direct score if available
+              finalScore = data.score;
+            } else {
+              // Calculate from correct answers and total questions
+              const correctAnswers = parseInt(data.correctAnswers) || 0;
+              const totalQuestions = parseInt(data.totalQuestions) || 0;
+              finalScore =
+                totalQuestions > 0
+                  ? Math.round((correctAnswers / totalQuestions) * 100)
+                  : 0;
+            }
+
+            console.log(`Calculated score for assessment ${doc.id}:`, {
+              correctAnswers: data.correctAnswers,
+              totalQuestions: data.totalQuestions,
+              finalScore,
+            });
+
             assessmentData.push({
               id: doc.id,
               ...data,
-              score: data.score || data.finalScore || 0, // Handle different score field names
-              completedAt: data.completedAt || data.timestamp || new Date(), // Handle different timestamp field names
-              title: data.title || data.assessmentType || "Assessment", // Handle different title field names
+              correctAnswers: parseInt(data.correctAnswers) || 0,
+              totalQuestions: parseInt(data.totalQuestions) || 0,
+              score: finalScore,
+              completedAt: data.completedAt || data.timestamp || new Date(),
+              title: data.title || data.assessmentType || "Assessment",
             });
           });
 
-          console.log("Processed assessment data:", assessmentData);
-          setAssessments(assessmentData);
+          // Sort assessments by date before setting state
+          const sortedData = assessmentData.sort((a, b) => {
+            const dateA = a.completedAt?.toDate?.() || new Date(a.completedAt);
+            const dateB = b.completedAt?.toDate?.() || new Date(b.completedAt);
+            return dateB - dateA;
+          });
+
+          console.log("Final processed assessment data:", sortedData);
+          setAssessments(sortedData);
 
           // Set user data
           setUserData({
@@ -286,13 +328,50 @@ function DashboardContent() {
   };
 
   const calculateOverallScore = () => {
-    if (assessments.length === 0) return 0;
-    const totalScore = assessments.reduce(
-      (sum, assessment) => sum + assessment.score,
+    if (!assessments || assessments.length === 0) return 0;
+
+    // Filter out any invalid scores
+    const validScores = assessments
+      .map((a) => a.score)
+      .filter((score) => typeof score === "number" && !isNaN(score));
+
+    if (validScores.length === 0) return 0;
+
+    // Calculate average
+    const total = validScores.reduce((sum, score) => sum + score, 0);
+    const average = Math.round(total / validScores.length);
+
+    console.log("Average score calculation:", {
+      totalScore: total,
+      numberAssessments: validScores.length,
+      average: average,
+    });
+
+    return average;
+  };
+
+  // Get latest assessment score
+  const getLatestScore = () => {
+    if (!assessments || assessments.length === 0) return 0;
+    const latestAssessment = assessments[0]; // Already sorted in the useEffect
+    return latestAssessment.score || 0;
+  };
+
+  // Calculate total questions
+  const getTotalQuestions = () => {
+    if (!assessments || assessments.length === 0) return 0;
+    return assessments.reduce(
+      (sum, a) => sum + (parseInt(a.totalQuestions) || 0),
       0
     );
-    return Math.round(totalScore / assessments.length);
   };
+
+  // Sort assessments by completedAt date for latest score
+  const sortedAssessments = [...assessments].sort((a, b) => {
+    const dateA = a.completedAt?.toDate?.() || new Date(a.completedAt);
+    const dateB = b.completedAt?.toDate?.() || new Date(b.completedAt);
+    return dateB - dateA;
+  });
 
   if (loading) {
     return <LoadingScreen message="Loading your dashboard..." />;
@@ -325,20 +404,26 @@ function DashboardContent() {
           <StatsCard
             title="Average Score"
             value={`${calculateOverallScore()}%`}
-            subtitle={`Across ${assessments.length} assessments`}
+            subtitle={`Across ${assessments.length} assessment${
+              assessments.length !== 1 ? "s" : ""
+            }`}
           />
           <StatsCard
             title="Questions Practiced"
-            value={assessments.reduce(
-              (sum, a) => sum + (a.totalQuestions || 0),
-              0
-            )}
+            value={getTotalQuestions()}
             subtitle="Total questions"
           />
           <StatsCard
             title="Latest Score"
-            value={`${assessments[0]?.score || 0}%`}
-            subtitle="Most recent quiz"
+            value={`${getLatestScore()}%`}
+            subtitle={
+              assessments[0]
+                ? `From ${new Date(
+                    assessments[0].completedAt?.toDate?.() ||
+                      assessments[0].completedAt
+                  ).toLocaleDateString()}`
+                : "No assessments yet"
+            }
           />
         </div>
 

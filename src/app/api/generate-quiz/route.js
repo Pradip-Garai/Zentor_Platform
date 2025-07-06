@@ -58,48 +58,87 @@ export async function POST(request) {
         { status: 500 }
       );
     }
+
     let lastError = null;
     for (let attempt = 0; attempt < apiKeys.length; attempt++) {
       const currentKey = geminiApiKeyManager.getNextKey();
       try {
         const genAI = new GoogleGenerativeAI(currentKey);
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-        const prompt = `
-      Generate 20 multiple-choice questions about "${syllabusTopic}" from the broader topic of 
-      "${syllabusContent.name}" in computer science/aptitude testing. Follow these guidelines:
-      
-      1. Questions should be clear and concise
-      2. Provide 4 options for each question
-      3. Mark the correct answer with an asterisk (*)
-      4. Questions should range from basic to advanced
-      5. Format each question like this:
-         Q1. [Question text]
-         A) [Option 1]
-         B) [Option 2]
-         C) [Option 3] *
-         D) [Option 4]
-      
-      Focus specifically on: ${syllabusTopic}
-    `;
-        const result = await model.generateContent(prompt);
-        const response = await result.response;
-        const text = response.text();
-        const generatedQuestions = parseGeneratedQuestions(text);
-        return NextResponse.json({
-          questions: generatedQuestions,
-          meta: {
-            assessmentId,
-            categoryId,
-            subcategoryId,
-            syllabusTopicId,
-            syllabusTopic,
-          },
-        });
+
+        // Try up to 3 times to get exactly 20 questions
+        for (let retry = 0; retry < 3; retry++) {
+          const prompt = `
+            Generate EXACTLY 20 multiple-choice questions about "${syllabusTopic}" from the broader topic of 
+            "${syllabusContent.name}" in computer science/aptitude testing. Follow these requirements strictly:
+            
+            1. You MUST generate EXACTLY 20 questions, numbered Q1 to Q20
+            2. Questions should be clear and concise
+            3. Each question MUST have EXACTLY 4 options (A, B, C, D)
+            4. Mark the correct answer with an asterisk (*)
+            5. Questions should range from basic to advanced
+            6. Format MUST be exactly like this for all 20 questions:
+               Q1. [Question text]
+               A) [Option 1]
+               B) [Option 2]
+               C) [Option 3] *
+               D) [Option 4]
+               
+               Q2. [Next question]
+               ...and so on until Q20
+            
+            Topic: ${syllabusTopic}
+            Focus on practical applications and real-world scenarios.
+          `;
+
+          const result = await model.generateContent(prompt);
+          const response = await result.response;
+          const text = response.text();
+          const generatedQuestions = parseGeneratedQuestions(text);
+
+          console.log(
+            `Generated ${generatedQuestions.length} questions on attempt ${
+              retry + 1
+            }`
+          );
+
+          // Check if we got exactly 20 valid questions
+          if (generatedQuestions.length === 20) {
+            return NextResponse.json({
+              questions: generatedQuestions,
+              meta: {
+                assessmentId,
+                categoryId,
+                subcategoryId,
+                syllabusTopicId,
+                syllabusTopic,
+              },
+            });
+          }
+
+          // If not 20 questions and we have retries left, continue the loop
+          if (retry < 2) {
+            console.log(
+              `Retrying question generation, got ${generatedQuestions.length} instead of 20`
+            );
+            continue;
+          }
+        }
+
+        throw new Error(
+          "Failed to generate exactly 20 questions after 3 attempts"
+        );
       } catch (error) {
         geminiApiKeyManager.markKeyAsFailed(currentKey);
         lastError = error;
+        console.error(
+          "Error with key:",
+          currentKey.substring(0, 10),
+          error.message
+        );
       }
     }
+
     // If we get here, all API keys failed
     return NextResponse.json(
       {
@@ -147,12 +186,15 @@ function parseGeneratedQuestions(text) {
       }
     }
 
-    questions.push({
-      id: `q${questions.length + 1}`,
-      text: questionText,
-      options: options,
-      correctAnswer: correctAnswer,
-    });
+    // Only add questions that have a valid correct answer and 4 options
+    if (correctAnswer && options.length === 4) {
+      questions.push({
+        id: `q${questions.length + 1}`,
+        text: questionText,
+        options: options,
+        correctAnswer: correctAnswer,
+      });
+    }
   }
 
   return questions;
