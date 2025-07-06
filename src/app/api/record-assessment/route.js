@@ -1,6 +1,14 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/firebase";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import {
+  collection,
+  addDoc,
+  serverTimestamp,
+  query,
+  where,
+  getDocs,
+  deleteDoc,
+} from "firebase/firestore";
 
 export async function POST(request) {
   try {
@@ -17,13 +25,32 @@ export async function POST(request) {
     // Calculate percentage score
     const percentageScore = Math.round((score / totalQuestions) * 100);
 
-    // Save assessment result to Firestore
+    // Check for existing results for this assessment and user
+    const existingQuery = query(
+      collection(db, "assessmentResults"),
+      where("userId", "==", userId),
+      where("assessmentName", "==", details.assessmentName)
+    );
+
+    const existingDocs = await getDocs(existingQuery);
+
+    // Delete any existing results
+    for (const doc of existingDocs.docs) {
+      await deleteDoc(doc.ref);
+    }
+
+    // Save new assessment result
     const assessmentResult = {
       userId,
       score: percentageScore,
       rawScore: score,
       totalQuestions,
       category: category || "General",
+      assessmentName: details.assessmentName,
+      attempted: details.attempted,
+      correct: details.correct,
+      incorrect: details.incorrect,
+      unattempted: details.unattempted,
       details: details || {},
       completed: true,
       completedAt: serverTimestamp(),

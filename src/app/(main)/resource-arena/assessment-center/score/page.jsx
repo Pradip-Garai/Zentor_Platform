@@ -130,28 +130,36 @@ const ScoreContent = () => {
       if (!user || saved || !quizDetails || !displayScore) return;
 
       try {
-        // Save directly to Firestore instead of using API
-        const docRef = await addDoc(collection(db, "assessmentResults"), {
-          userId: user.uid,
-          score: displayScore,
-          scorePercentage: scorePercentage,
-          totalQuestions: totalQuestions,
-          attempted: quizMetrics.attempted,
-          correct: quizMetrics.correct,
-          incorrect: quizMetrics.incorrect,
-          unattempted: quizMetrics.unattempted,
-          category: quizDetails.category || "General",
-          assessmentName: quizDetails.title || "Assessment",
-          completed: true,
-          completedAt: new Date(),
-          details: {
-            questions: quizDetails.questions,
-            userAnswers: quizDetails.userAnswers,
+        // Save score through API endpoint
+        const response = await fetch("/api/record-assessment", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
+          body: JSON.stringify({
+            userId: user.uid,
+            score: displayScore,
+            totalQuestions: totalQuestions,
+            category: quizDetails.category || "General",
+            details: {
+              scorePercentage: scorePercentage,
+              attempted: quizMetrics.attempted,
+              correct: quizMetrics.correct,
+              incorrect: quizMetrics.incorrect,
+              unattempted: quizMetrics.unattempted,
+              assessmentName: quizDetails.title || "Assessment",
+              questions: quizDetails.questions,
+              userAnswers: quizDetails.userAnswers,
+            },
+          }),
         });
 
+        if (!response.ok) {
+          throw new Error("Failed to save assessment score");
+        }
+
         setSaved(true);
-        console.log("Assessment score saved successfully with ID:", docRef.id);
+        console.log("Assessment score saved successfully");
       } catch (error) {
         console.error("Error saving assessment score:", error);
       }
