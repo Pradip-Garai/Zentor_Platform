@@ -127,7 +127,7 @@ const QuizPage = () => {
   };
 
   const handleSubmitQuiz = async () => {
-    setSubmitting(true); // Only set submitting to true
+    setSubmitting(true);
     clearInterval(timerRef.current);
 
     try {
@@ -159,63 +159,18 @@ const QuizPage = () => {
         JSON.stringify({
           questions: questions.map((q) => ({ ...q })),
           userAnswers,
+          category: assessmentId,
+          title: `${syllabusTopic} Quiz`,
         })
       );
 
-      // Save the assessment score to the database
-      if (user) {
-        try {
-          const userId = user.uid;
-          console.log("Recording assessment for user:", userId);
-
-          // First try to save directly to Firestore
-          try {
-            const assessmentResult = {
-              userId,
-              score: scoreData.score,
-              totalQuestions: questions.length,
-              assessmentId: `${assessmentId}-${categoryId}-${subcategoryId}-${syllabusTopicId}`,
-              assessmentName: `${syllabusTopic} Quiz`,
-              category: assessmentId,
-              completed: true,
-              completedAt: new Date(),
-              details: {
-                correct: scoreData.score,
-                total: questions.length,
-                userAnswers: userAnswers,
-                categoryId,
-                subcategoryId,
-                topicId: syllabusTopicId,
-              },
-            };
-
-            const docRef = await addDoc(
-              collection(db, "assessmentResults"),
-              assessmentResult
-            );
-            console.log("Assessment score saved with ID:", docRef.id);
-          } catch (firestoreError) {
-            console.error(
-              "Failed to save directly to Firestore:",
-              firestoreError
-            );
-            throw firestoreError; // Let the outer catch handle it
-          }
-        } catch (recordError) {
-          console.error("Error recording assessment score:", recordError);
-          // Don't block navigation even if recording fails
-        }
-      } else {
-        console.warn("No user found, skipping assessment score recording");
-      }
-
       // Navigate to the score page with score and total questions as query params
       router.push(
-        `/resource-arena/assessment-center/score?score=${scoreData.score}&totalQuestions=${scoreData.totalQuestions}`
+        `/resource-arena/assessment-center/score?score=${scoreData.score}&totalQuestions=${questions.length}`
       );
     } catch (err) {
       setError(err.message);
-      setSubmitting(false); // Only set submitting to false if error
+      setSubmitting(false);
     }
   };
 
