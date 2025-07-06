@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 import { geminiApiKeyManager } from "@/lib/utils";
+import { deleteUserAnswersAfterFeedback } from "@/lib/cleanup-utils";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -51,7 +52,7 @@ const cleanJSONString = (text) => {
 export async function POST(request) {
   try {
     const requestBody = await request.json();
-    const { question, userAnswer } = requestBody;
+    const { question, userAnswer, userId } = requestBody;
     
     if (!question || !userAnswer) {
       return NextResponse.json({ error: "Missing question or user answer" }, { status: 400 });
@@ -132,6 +133,18 @@ Respond ONLY with a valid JSON object in this format:
                 typeof parsedData.culturalRoleFit !== "number" ||
                 typeof parsedData.confidenceClarity !== "number") {
               throw new Error('Response missing required fields');
+            }
+            
+            // Delete user answers after feedback is generated
+            if (userId) {
+              // After successfully generating feedback, delete the user answers
+              try {
+                await deleteUserAnswersAfterFeedback(userId);
+                console.log(`Successfully deleted user answers for userId: ${userId}`);
+              } catch (cleanupError) {
+                console.error('Error while cleaning up user answers:', cleanupError);
+                // Continue with the response even if cleanup fails
+              }
             }
             
             // Return the parsed data

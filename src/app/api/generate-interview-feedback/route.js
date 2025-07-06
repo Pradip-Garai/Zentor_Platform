@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 import { geminiApiKeyManager } from "@/lib/utils";
+import { deleteUserAnswersAfterFeedback } from "@/lib/cleanup-utils";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -48,7 +49,7 @@ const cleanJSONString = (text) => {
 
 export async function POST(request) {
   try {
-    const { question, answer, userInfo } = await request.json();
+    const { question, answer, userInfo, userId } = await request.json();
     
     if (!question || !answer) {
       return NextResponse.json({ error: "Missing question or answer" }, { status: 400 });
@@ -151,6 +152,17 @@ Return ONLY a JSON object with these exact fields:
             
             const averageScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
             feedbackData.rating = Math.round(averageScore);
+            
+            if (userId) {
+              // After successfully generating feedback, delete the user answers
+              try {
+                await deleteUserAnswersAfterFeedback(userId);
+                console.log(`Successfully deleted user answers for userId: ${userId}`);
+              } catch (cleanupError) {
+                console.error('Error while cleaning up user answers:', cleanupError);
+                // Continue with the response even if cleanup fails
+              }
+            }
             
             return NextResponse.json({ feedback: feedbackData });
           } catch (error) {

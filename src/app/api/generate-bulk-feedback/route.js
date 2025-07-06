@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextResponse } from "next/server";
 import { geminiApiKeyManager } from "@/lib/utils";
+import { deleteRecordsAfterFeedback } from "@/lib/cleanup-utils";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -48,7 +49,7 @@ const cleanJSONString = (text) => {
 
 export async function POST(request) {
   try {
-    const { answers, interviewId, userInfo } = await request.json();
+    const { answers, interviewId, userInfo, userId } = await request.json();
     
     if (!answers || answers.length === 0 || !interviewId) {
       return NextResponse.json({ error: "Missing answers or interviewId" }, { status: 400 });
@@ -166,6 +167,26 @@ Return ONLY a JSON object with these exact fields:
           isComprehensiveSummary: true
         }];
         
+        // Delete user answers after generating feedback
+        if (userId) {
+          try {
+            await deleteUserAnswersAfterFeedback(userId);
+            console.log(`Successfully deleted user answers for userId: ${userId}`);
+          } catch (cleanupError) {
+            console.error('Error while cleaning up user answers:', cleanupError);
+            // Continue with the response even if cleanup fails
+          }
+        }
+        
+        // Also try to clean up any answer records associated with this interview
+        try {
+          await deleteRecordsAfterFeedback("UserAnswer", "mockIdRef", interviewId);
+          console.log(`Successfully deleted answers for interview: ${interviewId}`);
+        } catch (cleanupError) {
+          console.error('Error while cleaning up interview answers:', cleanupError);
+          // Continue with the response even if cleanup fails
+        }
+        
         // Return the single comprehensive feedback
         return NextResponse.json({ feedbackResults });
         
@@ -189,6 +210,16 @@ Return ONLY a JSON object with these exact fields:
       createdAt: new Date().toISOString(),
       generationFailed: true
     }];
+    
+    // Despite the failure in generating good feedback, try to clean up user answers
+    if (userId) {
+      try {
+        await deleteUserAnswersAfterFeedback(userId);
+        console.log(`Successfully deleted user answers for userId: ${userId}`);
+      } catch (cleanupError) {
+        console.error('Error while cleaning up user answers:', cleanupError);
+      }
+    }
     
     // Return the fallback feedback
     return NextResponse.json({ feedbackResults });
