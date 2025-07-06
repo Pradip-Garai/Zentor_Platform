@@ -130,6 +130,8 @@ const ScoreContent = () => {
       if (!user || saved || !quizDetails || !displayScore) return;
 
       try {
+        setSaved(true); // Set saved first to prevent duplicate submissions
+
         // Save score through API endpoint
         const response = await fetch("/api/record-assessment", {
           method: "POST",
@@ -150,18 +152,24 @@ const ScoreContent = () => {
               assessmentName: quizDetails.title || "Assessment",
               questions: quizDetails.questions,
               userAnswers: quizDetails.userAnswers,
+              timestamp: new Date().toISOString(),
             },
           }),
         });
 
         if (!response.ok) {
+          setSaved(false); // Reset saved state if the save failed
           throw new Error("Failed to save assessment score");
         }
 
-        setSaved(true);
-        console.log("Assessment score saved successfully");
+        const result = await response.json();
+        console.log("Assessment score saved successfully:", result);
+
+        // Clear the quiz details from localStorage to prevent duplicate submissions
+        localStorage.removeItem("zentor-quiz-details");
       } catch (error) {
         console.error("Error saving assessment score:", error);
+        setSaved(false); // Reset saved state if there was an error
       }
     };
 
@@ -286,7 +294,7 @@ const ScoreContent = () => {
                     ? rawCorrectOption.replace(/^[A-D][\)\.]?\s*/, "")
                     : null;
 
-                  // Get the user option text and clean it
+                  // Get the user option and clean it
                   const rawUserOption =
                     userIndex >= 0 && q.options && q.options[userIndex]
                       ? q.options[userIndex]
