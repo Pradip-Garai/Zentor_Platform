@@ -23,7 +23,7 @@ const tools = [
     title: "Resume Builder",
     description:
       "Build a professional resume with our easy-to-use tools and templates",
-    link: "/resource-arena/resume-cover-tools/resume-builder",
+    link: "/resource-arena/resume-cover-tools/ats-resume-builder",
     features: [
       "Industry-specific templates",
       "Skills and experience optimization",

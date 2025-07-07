@@ -1,5 +1,5 @@
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { updateUserProgress } from './dashboard';
+// import { updateUserProgress } from './dashboard';
 
 export async function initializeUser(userId, userData = {}) {
   if (!userId) {
@@ -22,17 +22,7 @@ export async function initializeUser(userId, userData = {}) {
         updatedAt: serverTimestamp()
       });
       
-      // Initialize progress
-      await setDoc(doc(db, "userProgress", userId), {
-        resumeCreated: false,
-        coverLetterGenerated: false,
-        firstAssessmentCompleted: false,
-        profileCompleted: false,
-        joinedCommunity: false,
-        completionRate: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
+      // Removed userProgress collection creation
       
       console.log("User initialized successfully");
     }
@@ -63,15 +53,7 @@ export async function updateUserProfile(userId, profileData) {
     }, { merge: true });
     
     // Check if this is the first time completing profile
-    const progressDoc = await getDoc(doc(db, "userProgress", userId));
-    
-    if (progressDoc.exists() && !progressDoc.data().profileCompleted) {
-      // Update progress
-      await setDoc(doc(db, "userProgress", userId), {
-        profileCompleted: true,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-    }
+    // Removed userProgress update logic
   } catch (error) {
     console.error("Error updating user profile:", error);
     throw error;

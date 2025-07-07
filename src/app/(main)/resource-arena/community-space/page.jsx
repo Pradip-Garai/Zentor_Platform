@@ -185,7 +185,7 @@ const CommunitySpacePage = () => {
           userAvatar: user.photoURL || null,
           content: question,
           category: finalCategory,
-          tags: [finalCategory], // Add tags array with the category
+          tags: [finalCategory],
           createdAt: serverTimestamp(),
           likes: 0,
           replies: [],
@@ -196,65 +196,10 @@ const CommunitySpacePage = () => {
         const newPost = { id: docRef.id, ...newPostDoc.data() };
         setPosts((prevPosts) => [newPost, ...prevPosts]);
 
-        // Update progress to mark community joined
-        let retryCount = 0;
-        const maxRetries = 3;
-
-        while (retryCount < maxRetries) {
-          try {
-            const response = await fetch("/api/track-activity", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                userId: user.uid,
-                action: "Posted in community",
-                progressUpdate: {
-                  joinedCommunity: true,
-                  communityPostCreated: true, // Add both flags to ensure compatibility
-                },
-              }),
-            });
-            const result = await response.json();
-
-            if (!response.ok) {
-              throw new Error(result.message || "Failed to update progress");
-            }
-
-            // If successful, show success message with progress update
-            setSuccessMessage(
-              "Post created and progress updated successfully!"
-            );
-            // Break the retry loop
-            break;
-          } catch (progressError) {
-            console.error(
-              `Failed to update progress (attempt ${
-                retryCount + 1
-              }/${maxRetries}):`,
-              progressError
-            );
-            retryCount++;
-
-            if (retryCount === maxRetries) {
-              setSuccessMessage(
-                "Post created, but progress update failed. Please refresh the page to see your updated progress."
-              );
-            } else {
-              // Wait for a short time before retrying
-              await new Promise((resolve) =>
-                setTimeout(resolve, 1000 * retryCount)
-              );
-            }
-          }
-        }
-
         // Clear form
         setQuestion("");
         setCategory("general");
         setCustomCategory("");
-
-        // Clear success message after 3 seconds
-        setTimeout(() => setSuccessMessage(""), 3000);
       } catch (error) {
         console.error("Error creating post:", error);
         setSuccessMessage("Failed to create post. Please try again.");
@@ -299,28 +244,20 @@ const CommunitySpacePage = () => {
     return item.user === user.displayName || item.user === user.email;
   };
 
+  // Responsive and simplified post UI, "You" badge removed, mobile-friendly layout
   const renderPost = (post) => (
     <div
       key={post.id}
-      className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-4 shadow flex flex-col gap-2"
+      className="bg-zinc-100 dark:bg-zinc-800 rounded-lg p-3 shadow flex flex-col gap-2 sm:p-4"
     >
-      <div className="flex items-center gap-2">
-        <span className="font-semibold text-zinc-700 dark:text-zinc-200">
+      <div className="flex flex-wrap items-center gap-2 w-full">
+        <span className="font-semibold text-zinc-700 dark:text-zinc-200 text-sm sm:text-base">
           {post.user}
         </span>
-        {/* Show user indicator if it's current user's post */}
-        {isOwner(post) && (
-          <Badge
-            variant="secondary"
-            className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-          >
-            You
-          </Badge>
-        )}
         {(post.tags || []).map((tag) => (
           <Badge
             key={tag}
-            className="border-2 bg-primary/80 text-black"
+            className="border-2 bg-primary/80 text-black text-xs sm:text-sm"
             variant="outline"
           >
             {tag}
@@ -391,16 +328,18 @@ const CommunitySpacePage = () => {
           autoFocus
         />
       ) : (
-        <div className="text-zinc-600 dark:text-zinc-300">{post.content}</div>
+        <div className="text-zinc-600 dark:text-zinc-300 text-sm sm:text-base break-words">
+          {post.content}
+        </div>
       )}
       <div className="text-xs text-zinc-400">
         Replies: {post.replies?.length || 0}
       </div>
       <div className="space-y-2 mt-2">
         {post.replies && post.replies.length > 0 && (
-          <div className="pl-4 border-l border-zinc-300 dark:border-zinc-700 space-y-2">
+          <div className="pl-2 sm:pl-4 border-l border-zinc-300 dark:border-zinc-700 space-y-2">
             {post.replies.map((reply) => (
-              <div key={reply.id} className="flex gap-2 items-center">
+              <div key={reply.id} className="flex gap-2 items-center flex-wrap">
                 <span className="font-semibold text-xs text-zinc-500 dark:text-zinc-400">
                   {reply.user}:
                 </span>
@@ -498,7 +437,9 @@ const CommunitySpacePage = () => {
     </div>
   );
 
-  if (loading) {
+
+  // Only show loading screen on initial mount, not after posting
+  if (loading && posts.length === 0) {
     return <LoadingScreen message="Loading community posts..." />;
   }
 
@@ -514,11 +455,7 @@ const CommunitySpacePage = () => {
         </p>
         <div className="bg-white/80 dark:bg-zinc-900/80 rounded-xl shadow-lg p-6 mb-8">
           <h2 className="text-xl font-semibold mb-2">Ask a Question</h2>
-          {successMessage && (
-            <div className="mb-4 p-2 bg-green-100 text-green-700 rounded-md text-sm">
-              {successMessage}
-            </div>
-          )}
+          {/* No post success message shown */}
           <div className="flex flex-col md:flex-row gap-2 mb-2">
             <select
               value={category}
