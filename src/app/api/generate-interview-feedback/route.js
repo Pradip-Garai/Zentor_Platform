@@ -15,7 +15,7 @@ const logErrorDetails = (phase, error, details = {}) => {
     console.error("Additional details:");
     for (const [key, value] of Object.entries(details)) {
       console.error(`  ${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`);
-    }
+    } 
   }
   console.error("------- END ERROR INFO -------");
 };
