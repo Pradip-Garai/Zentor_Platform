@@ -339,6 +339,30 @@ export default function CompanyPage() {
             </Link>
          </div>
       );
+    } else if (activeSection === 'questions') {
+      return (
+        <div className="space-y-6">
+          <h2 className="text-2xl font-semibold mb-6 text-white">{currentSection.title}</h2>
+          <ul className="space-y-3">
+            {currentSection.content.map((item, index) => (
+              <li key={index} className="flex items-center">
+                <span className="text-blue-400 mr-3 text-lg">•</span>
+                <motion.a
+                  href={item}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="text-blue-400 underline underline-offset-4 hover:text-blue-300 text-lg font-medium cursor-pointer transition-colors duration-200"
+                >
+                  {`Question Set ${index + 1}`}
+                </motion.a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
     } else {
       return (
         <div className="space-y-6">
