@@ -10,7 +10,8 @@
     "lint": "next lint",
     "init-dashboard": "node scripts/init-dashboard-data.js",
     "init-test-user": "node scripts/init-test-user-data.js",
-    "check-firebase": "node scripts/check-firebase.js"
+    "check-firebase": "node scripts/check-firebase.js",
+    "cleanup-userprogress": "node scripts/cleanup-userProgress.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

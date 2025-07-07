@@ -79,27 +79,25 @@ export async function getDashboardData(userId) {
     const updatedUserDoc = await getDoc(doc(db, "users", userId));
     const userData = updatedUserDoc.exists() ? updatedUserDoc.data() : {};
 
-    // Get progress data
-    const progressDoc = await getDoc(doc(db, "userProgress", userId));
-    let progress;
-    if (progressDoc.exists()) {
-      progress = progressDoc.data();
-    } else {
-      // If no progress exists, create default progress
-      progress = {
-        resumeCreated: false,
-        coverLetterGenerated: false,
-        firstAssessmentCompleted: false,
-        profileCompleted: false,
-        joinedCommunity: false,
-        completionRate: 0,
-      };
-      // Save the default progress
-      await setDoc(doc(db, "userProgress", userId), {
-        ...progress,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    // Default progress data - no longer storing in userProgress collection
+    let progress = {
+      resumeCreated: false,
+      coverLetterGenerated: false,
+      firstAssessmentCompleted: false,
+      profileCompleted: false,
+      joinedCommunity: false,
+      completionRate: 0,
+    };
+    
+    // Check if user data contains any progress information
+    if (userData) {
+      // Use progress data from user document if available
+      progress.resumeCreated = userData.resumeCreated || progress.resumeCreated;
+      progress.coverLetterGenerated = userData.coverLetterGenerated || progress.coverLetterGenerated;
+      progress.firstAssessmentCompleted = userData.firstAssessmentCompleted || progress.firstAssessmentCompleted;
+      progress.profileCompleted = userData.profileCompleted || progress.profileCompleted;
+      progress.joinedCommunity = userData.joinedCommunity || progress.joinedCommunity;
+      progress.completionRate = userData.completionRate || progress.completionRate;
     }
 
     // Get assessment scores with enhanced details
@@ -426,7 +424,8 @@ export async function getDashboardData(userId) {
 }
 
 /**
- * Updates a user's progress in the database
+ * Updates a user's progress in the database - now stores progress in the user document
+ * No longer creates/updates the userProgress collection
  * @param {string} userId - The user's ID
  * @param {Object} progressUpdates - The progress updates
  * @param {boolean} recordActivity - Whether to record activity for progress updates
@@ -442,50 +441,18 @@ export async function updateUserProgress(
   }
 
   const db = getFirestore();
-  const progressRef = doc(db, "userProgress", userId);
+  const userRef = doc(db, "users", userId);
 
   try {
-    // Get current progress
-    const progressDoc = await getDoc(progressRef);
-    const oldProgress = progressDoc.exists() ? progressDoc.data() : {};
-
     // Get current user info from Auth if available
     const auth = getAuth();
     const currentUser = auth.currentUser;
 
-    // Prepare user info to include with progress updates
-    const userInfo = {
-      userDisplayName:
-        currentUser?.displayName || oldProgress.userDisplayName || "User",
-      userEmail: currentUser?.email || oldProgress.userEmail || "",
-      userPhotoURL: currentUser?.photoURL || oldProgress.userPhotoURL || null,
-    };
-
-    if (progressDoc.exists()) {
-      // Update existing progress with user info
-      await updateDoc(progressRef, {
-        ...progressUpdates,
-        ...userInfo, // Include user info in every update
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      // Create new progress document with user info
-      await setDoc(progressRef, {
-        resumeCreated: false,
-        coverLetterGenerated: false,
-        firstAssessmentCompleted: false,
-        profileCompleted: false,
-        joinedCommunity: false,
-        ...progressUpdates,
-        ...userInfo, // Include user info
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
+    // Get current user data
+    const userDoc = await getDoc(userRef);
+    const userData = userDoc.exists() ? userDoc.data() : {};
+    
     // Calculate new completion rate
-    const updatedDoc = await getDoc(progressRef);
-    const progress = updatedDoc.data();
     const progressItems = [
       "resumeCreated",
       "coverLetterGenerated",
@@ -493,18 +460,29 @@ export async function updateUserProgress(
       "profileCompleted",
       "joinedCommunity",
     ];
+    
+    // Merge existing progress with updates
+    const updatedProgress = {
+      ...userData,
+      ...progressUpdates,
+    };
+    
     const completedItems = progressItems.filter(
-      (item) => progress[item]
+      (item) => updatedProgress[item]
     ).length;
+    
     const completionRate = Math.round(
       (completedItems / progressItems.length) * 100
     );
 
-    // Update completionRate
-    await updateDoc(progressRef, {
+    // Update the user document instead of userProgress collection
+    await updateDoc(userRef, {
+      ...progressUpdates,
       completionRate,
+      updatedAt: serverTimestamp(),
     });
 
+    console.log(`User progress updated for ${userId} in users collection only`);
     return completionRate;
   } catch (error) {
     console.error("Error updating user progress:", error);
@@ -536,30 +514,16 @@ export async function recordAssessmentScore(userId, score, assessmentId) {
       timestamp: serverTimestamp(),
     });
 
-    // Always update user progress to mark first assessment completed
-    // This ensures the progress indicator is updated correctly
-    const progressRef = doc(db, "userProgress", userId);
-    const progressDoc = await getDoc(progressRef);
-
     await safeFirebaseOperation(async () => {
-      // Update user progress to mark assessment as completed
+      // Update user progress to mark assessment as completed directly in the user document
       await updateUserProgress(
         userId,
         {
           firstAssessmentCompleted: true,
+          firstAssessmentCompletedAt: serverTimestamp(),
         },
         false
       ); // Set recordActivity to false to avoid duplicate activity records
-
-      // Record milestone timestamp if it doesn't exist
-      if (
-        progressDoc.exists() &&
-        !progressDoc.data().firstAssessmentCompletedAt
-      ) {
-        await updateDoc(progressRef, {
-          firstAssessmentCompletedAt: serverTimestamp(),
-        });
-      }
     }, "updateFirstAssessmentCompleted");
 
     return docRef.id;
@@ -625,49 +589,30 @@ export async function ensureDashboardCollections(userId) {
       }
     }
 
-    // Ensure user progress document exists and has user info
-    const progressRef = doc(db, "userProgress", userId);
-    const progressDoc = await getDoc(progressRef);
-
-    // Try to get the most up-to-date user info either from Auth or the users collection
-    let bestUserInfo = userInfo;
-    if (!bestUserInfo) {
-      const refreshedUserDoc = await getDoc(userRef);
-      if (refreshedUserDoc.exists()) {
-        const userData = refreshedUserDoc.data();
-        bestUserInfo = {
-          displayName: userData.displayName || "User",
-          email: userData.email || "",
-          photoURL: userData.photoURL || null,
-        };
-      }
-    }
-
-    if (!progressDoc.exists()) {
-      console.log("Creating user progress document");
-      await setDoc(progressRef, {
-        resumeCreated: false,
-        coverLetterGenerated: false,
-        firstAssessmentCompleted: false,
-        profileCompleted: false,
-        joinedCommunity: false,
-        completionRate: 0,
-        userDisplayName: bestUserInfo?.displayName || "User",
-        userEmail: bestUserInfo?.email || "",
-        userPhotoURL: userInfo?.photoURL || null,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      // Update user info in existing progress document if it's missing
-      const progressData = progressDoc.data();
-      if (!progressData.userDisplayName || !progressData.userEmail) {
-        console.log("Updating user info in progress document");
-        await updateDoc(progressRef, {
-          userDisplayName:
-            userInfo?.displayName || progressData.userDisplayName || "User",
-          userEmail: userInfo?.email || progressData.userEmail || "",
-          userPhotoURL: userInfo?.photoURL || progressData.userPhotoURL || null,
+    // No longer creating user progress documents
+    // Instead, we'll store progress information directly in the user document
+    console.log("Progress data is now stored in the users collection");
+    
+    // Ensure basic progress fields exist in the user document
+    const refreshedUserDoc = await getDoc(userRef);
+    if (refreshedUserDoc.exists()) {
+      const userData = refreshedUserDoc.data();
+      
+      // Only update if progress fields are missing
+      if (!userData.hasOwnProperty('resumeCreated') && 
+          !userData.hasOwnProperty('coverLetterGenerated') &&
+          !userData.hasOwnProperty('firstAssessmentCompleted') &&
+          !userData.hasOwnProperty('profileCompleted') &&
+          !userData.hasOwnProperty('joinedCommunity')) {
+        
+        console.log("Adding default progress fields to user document");
+        await updateDoc(userRef, {
+          resumeCreated: false,
+          coverLetterGenerated: false,
+          firstAssessmentCompleted: false,
+          profileCompleted: false,
+          joinedCommunity: false,
+          completionRate: 0,
           updatedAt: serverTimestamp(),
         });
       }
@@ -696,7 +641,7 @@ export async function validateUserCollections(userId) {
   const db = getFirestore();
   const result = {
     userExists: false,
-    progressExists: false,
+    progressExists: false, // Now checks if progress fields exist in user document
     hasScores: false,
     insightsExist: false,
   };
@@ -705,10 +650,17 @@ export async function validateUserCollections(userId) {
     // Check user document
     const userDoc = await getDoc(doc(db, "users", userId));
     result.userExists = userDoc.exists();
-
-    // Check progress document
-    const progressDoc = await getDoc(doc(db, "userProgress", userId));
-    result.progressExists = progressDoc.exists();
+    
+    // Check if user document has progress fields
+    if (result.userExists) {
+      const userData = userDoc.data();
+      result.progressExists = 
+        userData.hasOwnProperty('resumeCreated') ||
+        userData.hasOwnProperty('coverLetterGenerated') ||
+        userData.hasOwnProperty('firstAssessmentCompleted') ||
+        userData.hasOwnProperty('profileCompleted') ||
+        userData.hasOwnProperty('joinedCommunity');
+    }
 
     // Check scores
     const scoresRef = collection(db, "assessmentScores");
@@ -1267,10 +1219,15 @@ export async function getAllUsersProgress() {
       const userId = userDoc.id;
       const userData = userDoc.data();
 
-      // Get progress data
-      const progressRef = doc(db, "userProgress", userId);
-      const progressDoc = await getDoc(progressRef);
-      const progress = progressDoc.exists() ? progressDoc.data() : null;
+      // Progress data is now stored in the user document
+      const progress = {
+        resumeCreated: userData.resumeCreated || false,
+        coverLetterGenerated: userData.coverLetterGenerated || false,
+        firstAssessmentCompleted: userData.firstAssessmentCompleted || false,
+        profileCompleted: userData.profileCompleted || false,
+        joinedCommunity: userData.joinedCommunity || false,
+        completionRate: userData.completionRate || 0,
+      };
 
       // Convert timestamp objects to ISO strings for serialization
       const milestones = userData.milestones || {};
@@ -1286,20 +1243,17 @@ export async function getAllUsersProgress() {
       });
 
       // Get user display name with fallbacks
-      const displayName =
-        // First try to get from progress document
-        (progress && progress.userDisplayName) ||
-        // Then try from user document
+      const displayName = 
+        // Use the user document
         userData.displayName ||
         // Default to Unknown User
         "Unknown User";
 
       // Get user email with fallbacks
-      const email = (progress && progress.userEmail) || userData.email || "";
+      const email = userData.email || "";
 
       // Get user photo URL with fallbacks
-      const photoURL =
-        (progress && progress.userPhotoURL) || userData.photoURL || null;
+      const photoURL = userData.photoURL || null;
 
       // Add user with progress to results
       usersData.push({
@@ -1467,38 +1421,8 @@ export async function updateUserInfoInProgress(
       photoURL: userInfo?.photoURL || userData?.photoURL || null,
     };
 
-    // Update the userProgress document with user info
-    const progressRef = doc(db, "userProgress", userId);
-    const progressDoc = await getDoc(progressRef);
-
-    if (progressDoc.exists()) {
-      // Update existing progress with user info
-      await updateDoc(progressRef, {
-        userDisplayName: mergedUserInfo.displayName,
-        userEmail: mergedUserInfo.email,
-        userPhotoURL: mergedUserInfo.photoURL,
-        updatedAt: serverTimestamp(),
-      });
-    } else {
-      // Create new progress document with user info
-      await setDoc(progressRef, {
-        resumeCreated: false,
-        coverLetterGenerated: false,
-        firstAssessmentCompleted: false,
-        profileCompleted: false,
-        joinedCommunity: false,
-        completionRate: 0,
-        userDisplayName: mergedUserInfo.displayName,
-        userEmail: mergedUserInfo.email,
-        userPhotoURL: mergedUserInfo.photoURL,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-
-    // Also update the users collection if requested
+    // Only update if the values are different
     if (updateUserCollection && userDoc.exists()) {
-      // Only update if the values are different
       const needsUpdate =
         (mergedUserInfo.displayName &&
           mergedUserInfo.displayName !== userData.displayName) ||
