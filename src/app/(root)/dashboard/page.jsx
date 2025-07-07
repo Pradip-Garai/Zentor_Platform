@@ -10,6 +10,7 @@ import {
   query,
   where,
   getDocs,
+  Timestamp,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import ProtectedRoute from "@/components/protected-route";
@@ -49,6 +50,51 @@ ChartJS.register(
   Legend
 );
 
+// Utility function to safely parse any date format
+const safeParseDateToString = (dateInput) => {
+  try {
+    // Case 1: It's a Firestore Timestamp
+    if (dateInput && typeof dateInput.toDate === "function") {
+      return dateInput.toDate().toISOString();
+    }
+
+    // Case 2: It's an ISO string already
+    if (typeof dateInput === "string") {
+      const parsedDate = new Date(dateInput);
+      if (!isNaN(parsedDate.getTime())) {
+        return parsedDate.toISOString();
+      }
+    }
+
+    // Case 3: It's a Date object
+    if (dateInput instanceof Date && !isNaN(dateInput)) {
+      return dateInput.toISOString();
+    }
+
+    // Case 4: It's a number (timestamp in ms)
+    if (typeof dateInput === "number") {
+      return new Date(dateInput).toISOString();
+    }
+
+    // Default fallback
+    return new Date().toISOString();
+  } catch (err) {
+    console.warn("Error parsing date:", err, dateInput);
+    return new Date().toISOString();
+  }
+};
+
+// Utility function to safely parse any date format to a Date object
+const safeParseDate = (dateInput) => {
+  try {
+    // Return a Date object from various possible input formats
+    return new Date(safeParseDateToString(dateInput));
+  } catch (err) {
+    console.warn("Error converting to Date object:", err);
+    return new Date();
+  }
+};
+
 // Stats Card Component
 const StatsCard = ({ title, value, subtitle }) => (
   <div className="bg-[#1a1a1a] rounded-lg p-4 border border-gray-800">
@@ -62,16 +108,58 @@ const StatsCard = ({ title, value, subtitle }) => (
 
 // Performance Trend Graph Component
 const PerformanceTrendGraph = ({ assessments }) => {
-  const sortedAssessments = [...assessments].sort(
-    (a, b) =>
-      new Date(a.completedAt?.toDate()) - new Date(b.completedAt?.toDate())
+  console.log("Assessments passed to graph:", assessments);
+
+  if (!assessments || assessments.length === 0) {
+    console.log("No assessments to display in graph");
+    return (
+      <div className="text-white text-center py-10">
+        No assessment data available
+      </div>
+    );
+  }
+
+  // Create a hard copy of the assessments to avoid mutation issues
+  const sortedAssessments = JSON.parse(JSON.stringify(assessments)).sort(
+    (a, b) => {
+      // Debug the dates being compared
+      console.log("Comparing dates in graph component:", {
+        a: a.completedAt,
+        b: b.completedAt,
+      });
+
+      // Use our utility function for consistent date parsing
+      return safeParseDate(a.completedAt) - safeParseDate(b.completedAt);
+    }
   );
+
+  // Special handling for single assessment to make it visible in the chart
+  if (sortedAssessments.length === 1) {
+    console.log(
+      "Only one assessment found, duplicating it to make a visible line"
+    );
+
+    // Create a duplicate entry with a slightly earlier date to form a line
+    const singleAssessment = sortedAssessments[0];
+    const duplicateAssessment = { ...singleAssessment };
+
+    // Set the duplicate's date to 1 day earlier
+    const earlierDate = safeParseDate(singleAssessment.completedAt);
+    earlierDate.setDate(earlierDate.getDate() - 1);
+    duplicateAssessment.completedAt = earlierDate.toISOString();
+
+    // Add the duplicate to create a line instead of just a point
+    sortedAssessments.push(duplicateAssessment);
+  }
+
+  console.log("Sorted assessments for graph:", sortedAssessments);
 
   const data = {
     labels: sortedAssessments.map((a) => {
-      const date = a.completedAt?.toDate
-        ? a.completedAt.toDate()
-        : new Date(a.completedAt);
+      // Use our utility function for consistent date parsing
+      const date = safeParseDate(a.completedAt);
+      console.log("Formatting date for label:", a.completedAt, "to", date);
+
       return date.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -82,16 +170,24 @@ const PerformanceTrendGraph = ({ assessments }) => {
         fill: true,
         label: "Score",
         data: sortedAssessments.map((a) => {
+          console.log("Preparing score data point for:", a.title, a);
+
           // If score is already a percentage, use it directly
           if (a.score >= 0 && a.score <= 100) {
             return a.score;
           }
           // Otherwise calculate from correctAnswers and totalQuestions
-          const correctAnswers = a.correctAnswers || 0;
+          const correctAnswers = a.correctAnswers || a.correct || 0;
           const totalQuestions = a.totalQuestions || 0;
-          return totalQuestions > 0
-            ? Math.round((correctAnswers / totalQuestions) * 100)
-            : 0;
+          const calculatedScore =
+            totalQuestions > 0
+              ? Math.round((correctAnswers / totalQuestions) * 100)
+              : 0;
+
+          console.log(
+            `Calculated score: ${correctAnswers}/${totalQuestions} = ${calculatedScore}%`
+          );
+          return calculatedScore;
         }),
         borderColor: "rgb(255, 255, 255)",
         backgroundColor: "rgba(255, 255, 255, 0.1)",
@@ -144,9 +240,9 @@ const PerformanceTrendGraph = ({ assessments }) => {
             const assessment = sortedAssessments[context.dataIndex];
             if (!assessment) return "";
 
-            const date = assessment.completedAt?.toDate
-              ? assessment.completedAt.toDate()
-              : new Date(assessment.completedAt);
+            // Use our utility function for date parsing
+            const date = safeParseDate(assessment.completedAt);
+
             const dateStr = date.toLocaleString("en-US", {
               year: "numeric",
               month: "long",
@@ -251,10 +347,58 @@ function DashboardContent() {
           const querySnapshot = await getDocs(q);
           console.log("Found", querySnapshot.size, "assessments");
 
-          const assessmentData = [];
-          querySnapshot.forEach((doc) => {
+          // Debug: Log raw data from Firestore to inspect structure
+          console.log(
+            "Raw assessment documents:",
+            querySnapshot.docs.map((doc) => {
+              const data = doc.data();
+              return {
+                id: doc.id,
+                hasDetailsField: "details" in data, // Check if details field exists
+                fields: Object.keys(data).sort(), // Show all fields
+                ...doc.data(),
+              };
+            })
+          );
+
+          // Create a map to store unique assessments by title/category/type
+          const uniqueAssessmentsMap = new Map();
+
+          // First, sort all documents by completedAt date (newest first)
+          const sortedDocs = querySnapshot.docs.sort((a, b) => {
+            const dataA = a.data();
+            const dataB = b.data();
+
+            // Use our utility function to get consistent date objects
+            const dateA = safeParseDate(dataA.completedAt || dataA.timestamp);
+            const dateB = safeParseDate(dataB.completedAt || dataB.timestamp);
+
+            return dateB - dateA; // newest first
+          });
+
+          console.log(
+            "Sorted documents by date:",
+            sortedDocs.map((doc) => {
+              const data = doc.data();
+              return {
+                id: doc.id,
+                completedAt: data.completedAt,
+                title: data.title || data.assessmentType,
+              };
+            })
+          );
+
+          // Process each document in date order (newest first)
+          sortedDocs.forEach((doc) => {
             const data = doc.data();
-            console.log("Raw assessment data:", data);
+            console.log("Processing assessment data:", data);
+
+            // Check and warn if details field is present (it should never be)
+            if ("details" in data) {
+              console.error(
+                `WARNING: Found 'details' field in assessment document ${doc.id} - this should not happen!`
+              );
+            }
 
             // Get score either directly or calculate from answers
             let finalScore;
@@ -263,7 +407,8 @@ function DashboardContent() {
               finalScore = data.score;
             } else {
               // Calculate from correct answers and total questions
-              const correctAnswers = parseInt(data.correctAnswers) || 0;
+              const correctAnswers =
+                parseInt(data.correctAnswers || data.correct) || 0;
               const totalQuestions = parseInt(data.totalQuestions) || 0;
               finalScore =
                 totalQuestions > 0
@@ -272,30 +417,93 @@ function DashboardContent() {
             }
 
             console.log(`Calculated score for assessment ${doc.id}:`, {
-              correctAnswers: data.correctAnswers,
+              correctAnswers: data.correctAnswers || data.correct,
               totalQuestions: data.totalQuestions,
               finalScore,
             });
 
-            assessmentData.push({
+            // Normalize the date using our utility function
+            const normalizedDateStr = safeParseDateToString(
+              data.completedAt || data.timestamp || new Date()
+            );
+            const normalizedDate = new Date(normalizedDateStr);
+
+            // Create a processed assessment object with normalized data
+            const processedAssessment = {
               id: doc.id,
               ...data,
-              correctAnswers: parseInt(data.correctAnswers) || 0,
+              correctAnswers:
+                parseInt(data.correctAnswers || data.correct) || 0,
               totalQuestions: parseInt(data.totalQuestions) || 0,
               score: finalScore,
-              completedAt: data.completedAt || data.timestamp || new Date(),
+              completedAt: normalizedDateStr, // Store as ISO string for consistency
+              completedAtDate: normalizedDate, // Store as Date object for easy comparison
               title: data.title || data.assessmentType || "Assessment",
-            });
+            };
+
+            // Create a unique key for each assessment type
+            const uniqueKey = `${data.category || "unknown"}-${
+              data.title || data.assessmentType || "unknown"
+            }`;
+            console.log("Assessment unique key:", uniqueKey);
+
+            // Since we're processing newest first, only add if not already present
+            if (!uniqueAssessmentsMap.has(uniqueKey)) {
+              console.log("Adding assessment to map:", uniqueKey);
+              uniqueAssessmentsMap.set(uniqueKey, processedAssessment);
+            } else {
+              console.log(
+                "Skipping duplicate assessment:",
+                uniqueKey,
+                "because a newer one exists"
+              );
+            }
           });
 
-          // Sort assessments by date before setting state
+          // Convert map values to array
+          const assessmentData = Array.from(uniqueAssessmentsMap.values());
+
+          // Sort assessments by date before setting state (using the normalized dates)
+          // The assessments should already be in order, but this ensures consistent sorting
           const sortedData = assessmentData.sort((a, b) => {
-            const dateA = a.completedAt?.toDate?.() || new Date(a.completedAt);
-            const dateB = b.completedAt?.toDate?.() || new Date(b.completedAt);
-            return dateB - dateA;
+            // Use the normalized date fields we created
+            return new Date(b.completedAt) - new Date(a.completedAt);
           });
 
           console.log("Final processed assessment data:", sortedData);
+
+          // Debug function to find duplicates by title/category
+          const findDuplicates = (assessments) => {
+            const seen = new Map();
+            const duplicates = [];
+
+            assessments.forEach((assessment) => {
+              const key = `${assessment.category}-${assessment.title}`;
+
+              if (seen.has(key)) {
+                duplicates.push({
+                  key,
+                  first: seen.get(key),
+                  duplicate: assessment,
+                });
+              } else {
+                seen.set(key, assessment);
+              }
+            });
+
+            return duplicates;
+          };
+
+          const duplicates = findDuplicates(sortedData);
+          if (duplicates.length > 0) {
+            console.warn(
+              "Found duplicates in final assessment data:",
+              duplicates
+            );
+          } else {
+            console.log("No duplicates found in final assessment data");
+          }
+
           setAssessments(sortedData);
 
           // Set user data
@@ -368,9 +576,8 @@ function DashboardContent() {
 
   // Sort assessments by completedAt date for latest score
   const sortedAssessments = [...assessments].sort((a, b) => {
-    const dateA = a.completedAt?.toDate?.() || new Date(a.completedAt);
-    const dateB = b.completedAt?.toDate?.() || new Date(b.completedAt);
-    return dateB - dateA;
+    // Use our utility function for consistent date parsing
+    return safeParseDate(b.completedAt) - safeParseDate(a.completedAt); // Sort descending (newest first)
   });
 
   if (loading) {
@@ -418,9 +625,8 @@ function DashboardContent() {
             value={`${getLatestScore()}%`}
             subtitle={
               assessments[0]
-                ? `From ${new Date(
-                    assessments[0].completedAt?.toDate?.() ||
-                      assessments[0].completedAt
+                ? `From ${safeParseDate(
+                    assessments[0].completedAt
                   ).toLocaleDateString()}`
                 : "No assessments yet"
             }

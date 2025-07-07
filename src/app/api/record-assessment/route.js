@@ -52,7 +52,8 @@ export async function POST(request) {
         // Check for existing results using the same unique ID
         const existingDoc = await getDoc(resultRef);
 
-        // Create the new assessment result document
+        // Create the new assessment result document WITHOUT the details field
+        // We extract what we need from details but don't include the full details object
         const assessmentResult = {
           userId,
           score: percentageScore,
@@ -64,7 +65,8 @@ export async function POST(request) {
           correct: details.correct,
           incorrect: details.incorrect,
           unattempted: details.unattempted,
-          details: details || {},
+          // IMPORTANT: The details field is deliberately NOT included here
+          // to avoid storing large objects in Firestore
           completed: true,
           completedAt: serverTimestamp(),
           lastUpdated: serverTimestamp(),
@@ -72,6 +74,12 @@ export async function POST(request) {
             ? (existingDoc.data().attempts || 0) + 1
             : 1,
         };
+
+        // Safety check - ensure details is not present in the object we'll write to Firestore
+        if (assessmentResult.details) {
+          console.warn("Removing details field before writing to Firestore");
+          delete assessmentResult.details;
+        }
 
         // Use a transaction to atomically update or create the document
         await runTransaction(db, async (transaction) => {
