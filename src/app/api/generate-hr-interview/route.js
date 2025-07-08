@@ -67,7 +67,7 @@ export async function POST(request) {
           apiKey: currentKey,
           baseURL: "https://api.groq.com/openai/v1"
         });
-        const prompt = `You are an HR interviewer conducting an HR round interview for a ${jobPosition} position. Create ${nQuestions} HR round interview questions based on the following job description and experience level:\n\nJob Description: ${jobDescription}\n\nRequired Experience: ${jobExperience}\n\nProvide the response in the following JSON format:\n{\n  \"interviewQuestions\": [\n    {\n      \"question\": \"question text\",\n      \"expectedAnswer\": \"brief expected answer or key points\"\n    }\n  ]\n}`;
+        const prompt = `You are an HR interviewer conducting an HR round interview for a ${jobPosition} position. Create ${nQuestions} HR round interview questions based on the following job description and experience level:\n\nJob Description: ${jobDescription}\n\nRequired Experience: ${jobExperience}\n\nRespond ONLY with a valid JSON object in this format. Do not include any explanation, commentary, or text before or after the JSON. If you cannot comply, respond with a valid JSON error object: {\"error\":\"Invalid input\"}.\n{\n  \"interviewQuestions\": [\n    {\n      \"question\": \"question text\",\n      \"expectedAnswer\": \"brief expected answer or key points\"\n    }\n  ]\n}`;
         let retryError;
         for (let retry = 0; retry < 3; retry++) {
           try {
@@ -85,13 +85,19 @@ export async function POST(request) {
             });
             const text = result.choices[0]?.message?.content || "";
             console.log('Raw response start:', text.substring(0, 100));
-            const cleanedJson = cleanJSONString(text);
-            const parsedData = JSON.parse(cleanedJson);
+            let cleanedJson, parsedData;
+            try {
+              cleanedJson = cleanJSONString(text);
+              parsedData = JSON.parse(cleanedJson);
+            } catch (jsonError) {
+              logErrorDetails('JSON Parse', jsonError, { rawText: text.substring(0, 200) });
+              return NextResponse.json({ error: "The AI response could not be parsed as valid JSON. Please try again or contact support." }, { status: 500 });
+            }
             if (!parsedData.interviewQuestions || !Array.isArray(parsedData.interviewQuestions)) {
-              throw new Error('Response does not contain an interviewQuestions array');
+              return NextResponse.json({ error: 'Response does not contain an interviewQuestions array' }, { status: 500 });
             }
             if (parsedData.interviewQuestions.length === 0) {
-              throw new Error('No interview questions were generated');
+              return NextResponse.json({ error: 'No interview questions were generated' }, { status: 500 });
             }
             return NextResponse.json(parsedData);
           } catch (error) {

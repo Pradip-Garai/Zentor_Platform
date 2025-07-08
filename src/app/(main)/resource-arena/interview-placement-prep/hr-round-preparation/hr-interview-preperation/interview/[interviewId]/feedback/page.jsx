@@ -2,8 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { db } from "@/lib/firebase";
-import { collection, query, where, getDocs } from "firebase/firestore";
 import { Loader2, Trophy, Home, ArrowLeft, Share2 } from "lucide-react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import styles from "./feedback.module.css";
@@ -31,12 +29,12 @@ function Feedback({ params }) {
   const GetFeedback = async () => {
     setLoading(true);
     try {
-      const q = query(
-        collection(db, "hrInterviewFeedback"),
-        where("mockIdRef", "==", interviewId)
-      );
-      const querySnapshot = await getDocs(q);
-      const result = querySnapshot.docs.map((doc) => doc.data());
+      // Read from localStorage
+      const data = localStorage.getItem(`hrInterviewFeedback_${interviewId}`);
+      let result = [];
+      if (data) {
+        result = JSON.parse(data);
+      }
       setFeedbackList(result);
       if (result && result.length > 0) {
         const sum = result.reduce(
