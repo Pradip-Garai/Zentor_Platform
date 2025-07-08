@@ -37,23 +37,39 @@ export async function POST(request) {
 
     // Calculate percentage score
     const percentageScore = Math.round((score / totalQuestions) * 100);
+
+    // IMPORTANT: This function should only be used as a fallback or for external integrations
+    // The main assessment submission should happen directly in the quiz component
+    // to avoid creating duplicate documents
+    console.log(
+      "⚠️ API route assessment submission - should only be used for external integrations"
+    );
+
+    // Create a deterministic document ID that will match the one used in the component
+    const safeAssessmentName = details.assessmentName.replace(
+      /[^a-zA-Z0-9]/g,
+      "_"
+    );
+    const safeUserId = userId.replace(/[^a-zA-Z0-9]/g, "_");
+    const uniqueId = `${safeUserId}_${
+      category || "General"
+    }_${safeAssessmentName}`;
+
+    console.log(`📝 Using deterministic document ID: ${uniqueId}`);
+
     let lastError = null;
 
     // Retry loop for handling race conditions
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       try {
-        // Create a unique document ID based on userId and assessmentName
-        const uniqueId = `${userId}_${details.assessmentName.replace(
-          /[^a-zA-Z0-9]/g,
-          "_"
-        )}`;
+        // Direct reference to the document we want to save/update
         const resultRef = doc(db, "assessmentResults", uniqueId);
 
-        // Check for existing results using the same unique ID
+        // Check if document with this ID already exists
         const existingDoc = await getDoc(resultRef);
 
-        // Create the new assessment result document WITHOUT the details field
-        // We extract what we need from details but don't include the full details object
+        // Create assessment result object WITHOUT the details field
+        // Extract only what we need from details but NEVER include the full details object
         const assessmentResult = {
           userId,
           score: percentageScore,
@@ -61,25 +77,33 @@ export async function POST(request) {
           totalQuestions,
           category: category || "General",
           assessmentName: details.assessmentName,
+          title: details.assessmentName, // For dashboard consistency
+          assessmentType: details.assessmentName, // For backward compatibility
           attempted: details.attempted,
           correct: details.correct,
           incorrect: details.incorrect,
           unattempted: details.unattempted,
-          // IMPORTANT: The details field is deliberately NOT included here
-          // to avoid storing large objects in Firestore
+          // IMPORTANT: The details field is NEVER included in Firestore
+          // to avoid storing large objects and ensure consistency
           completed: true,
           completedAt: serverTimestamp(),
           lastUpdated: serverTimestamp(),
           attempts: existingDoc.exists()
             ? (existingDoc.data().attempts || 0) + 1
             : 1,
+          assessmentId: uniqueId, // Store the document ID in the document for reference
         };
 
-        // Safety check - ensure details is not present in the object we'll write to Firestore
-        if (assessmentResult.details) {
-          console.warn("Removing details field before writing to Firestore");
+        // Multiple safety checks to ensure details is NEVER saved to Firestore
+        if ("details" in assessmentResult) {
+          console.error(
+            "🚨 CRITICAL ERROR: details field detected in Firestore object!"
+          );
           delete assessmentResult.details;
         }
+
+        console.log("📤 Fields to be saved:", Object.keys(assessmentResult));
+        console.log("🔍 Details field present?", "details" in assessmentResult);
 
         // Use a transaction to atomically update or create the document
         await runTransaction(db, async (transaction) => {

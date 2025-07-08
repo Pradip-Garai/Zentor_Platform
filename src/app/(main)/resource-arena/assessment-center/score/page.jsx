@@ -132,7 +132,26 @@ const ScoreContent = () => {
       try {
         setSaved(true); // Set saved first to prevent duplicate submissions
 
-        // Save score through API endpoint
+        // CRITICAL: Check if we have details from localStorage first
+        // This means the assessment was already saved to Firestore in the quiz component
+        const savedAssessment = localStorage.getItem(
+          "zentor-assessment-details"
+        );
+        const hasDetails = searchParams.get("hasDetails") === "true";
+
+        if (savedAssessment && hasDetails) {
+          console.log(
+            "✅ DUPLICATE PREVENTION: Assessment already saved to Firestore - skipping API call"
+          );
+          return; // Skip the API call to prevent duplicate documents
+        }
+
+        // FALLBACK ONLY: Save score through API endpoint if not already saved
+        // This should only happen if the user somehow reached the score page without
+        // going through the normal quiz submission process
+        console.log(
+          "⚠️ FALLBACK: Saving assessment via API route (should be rare)"
+        );
         const response = await fetch("/api/record-assessment", {
           method: "POST",
           headers: {

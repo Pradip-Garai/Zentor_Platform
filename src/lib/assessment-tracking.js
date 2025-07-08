@@ -12,6 +12,29 @@ export async function trackAssessmentCompletion(
   assessmentName
 ) {
   try {
+    // FIRST check localStorage for already saved assessment to prevent duplicates
+    const savedAssessment = localStorage.getItem("zentor-assessment-details");
+    if (savedAssessment) {
+      try {
+        const parsed = JSON.parse(savedAssessment);
+        // If we find a saved assessment with matching id and it's recent (within 5 min)
+        if (
+          parsed.assessmentId === assessmentId ||
+          (parsed.title === assessmentName &&
+            new Date(parsed.completedAt) > new Date(Date.now() - 5 * 60 * 1000))
+        ) {
+          console.log(
+            "✅ DUPLICATE PREVENTION: Found recent assessment in localStorage - skipping API call"
+          );
+          return { success: true, id: parsed.docId || parsed.assessmentId };
+        }
+      } catch (e) {
+        console.error("Error parsing saved assessment:", e);
+      }
+    }
+
+    // Only call API if we don't have a saved assessment
+    console.log("ℹ️ No recent assessment found - making API call");
     const response = await fetch("/api/record-assessment", {
       method: "POST",
       headers: {
@@ -20,8 +43,13 @@ export async function trackAssessmentCompletion(
       body: JSON.stringify({
         userId,
         score,
+        totalQuestions: 100, // Default if not specified
         assessmentId,
-        assessmentName,
+        category: "General", // Default category
+        details: {
+          assessmentName,
+          timestamp: new Date().toISOString(),
+        },
       }),
     });
 
