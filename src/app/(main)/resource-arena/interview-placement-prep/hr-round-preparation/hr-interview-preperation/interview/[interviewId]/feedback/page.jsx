@@ -151,7 +151,6 @@ function Feedback({ params }) {
           
           const overall = {
             communicationSkills: avg(feedbackList, "communicationSkills"),
-            technicalKnowledge: avg(feedbackList, "technicalKnowledge"),
             problemSolving: avg(feedbackList, "problemSolving"),
             culturalRoleFit: avg(feedbackList, "culturalRoleFit"),
             confidenceClarity: avg(feedbackList, "confidenceClarity"),
@@ -161,9 +160,9 @@ function Feedback({ params }) {
           // Calculate overall score
           const overallScore = (
             (parseFloat(overall.communicationSkills) +
-            parseFloat(overall.technicalKnowledge) +
             parseFloat(overall.problemSolving) +
-            parseFloat(overall.culturalRoleFit)) / 4
+            parseFloat(overall.culturalRoleFit) +
+            parseFloat(overall.confidenceClarity)) / 4
           ).toFixed(1);
 
           return (
@@ -245,20 +244,6 @@ function Feedback({ params }) {
                   <span className="text-xs text-blue-200 mt-1">Clarity, articulation, structured responses</span>
                 </div>
                 
-                <div className="bg-gradient-to-r from-purple-900/60 to-purple-800/30 border-l-4 border-purple-500 p-6 rounded-xl flex flex-col gap-2 shadow hover:scale-[1.02] transition-all backdrop-blur-sm">
-                  <div className="flex justify-between items-center">
-                    <span className="flex items-center gap-2 text-purple-300 font-semibold text-lg">
-                      <svg width="20" height="20" fill="currentColor" className="inline-block"><circle cx="10" cy="10" r="10" fill="#a78bfa" /></svg>
-                      Technical Knowledge
-                    </span>
-                    <span className="text-purple-100 font-bold text-xl">{overall.technicalKnowledge}/100</span>
-                  </div>
-                  <div className="w-full bg-purple-950/50 rounded-full h-2.5 mt-1">
-                    <div className="bg-purple-500 h-2.5 rounded-full" style={{width: `${overall.technicalKnowledge}%`}}></div>
-                  </div>
-                  <span className="text-xs text-purple-200 mt-1">Understanding of key concepts for the role</span>
-                </div>
-                
                 <div className="bg-gradient-to-r from-orange-900/60 to-orange-800/30 border-l-4 border-orange-500 p-6 rounded-xl flex flex-col gap-2 shadow hover:scale-[1.02] transition-all backdrop-blur-sm">
                   <div className="flex justify-between items-center">
                     <span className="flex items-center gap-2 text-orange-300 font-semibold text-lg">
@@ -288,7 +273,7 @@ function Feedback({ params }) {
                 </div>
                 
                 {overall.confidenceClarity && (
-                  <div className="md:col-span-2 bg-gradient-to-r from-emerald-900/60 to-emerald-800/30 border-l-4 border-emerald-500 p-6 rounded-xl flex flex-col gap-2 shadow hover:scale-[1.02] transition-all backdrop-blur-sm">
+                  <div className="bg-gradient-to-r from-emerald-900/60 to-emerald-800/30 border-l-4 border-emerald-500 p-6 rounded-xl flex flex-col gap-2 shadow hover:scale-[1.02] transition-all backdrop-blur-sm">
                     <div className="flex justify-between items-center">
                       <span className="flex items-center gap-2 text-emerald-300 font-semibold text-lg">
                         <svg width="20" height="20" fill="currentColor" className="inline-block"><circle cx="10" cy="10" r="10" fill="#34d399" /></svg>
@@ -305,7 +290,7 @@ function Feedback({ params }) {
               </div>
 
               {/* Detailed feedback section */}
-              <div className="bg-gradient-to-br from-[#111827]/80 to-[#0f172a]/80 border border-gray-800 rounded-2xl p-8 shadow-xl backdrop-blur-sm mb-8">
+              <div className="bg-gradient-to-br from-[#111827]/80 to-[#0f172a]/80 border border-gray-800 rounded-2xl py-5 p-3 md:p-5 shadow-xl backdrop-blur-sm mb-8">
                 <h2 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-indigo-400 mb-5 flex items-center gap-2">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="inline-block">
                     <path d="M21 11.5C21.0034 12.8199 20.6951 14.1219 20.1 15.3C19.3944 16.7118 18.3098 17.8992 16.9674 18.7293C15.6251 19.5594 14.0782 19.9994 12.5 20C11.1801 20.0035 9.87812 19.6951 8.7 19.1L3 21L4.9 15.3C4.30493 14.1219 3.99656 12.8199 4 11.5C4.00061 9.92179 4.44061 8.37488 5.27072 7.03258C6.10083 5.69028 7.28825 4.6056 8.7 3.90003C9.87812 3.30496 11.1801 2.99659 12.5 3.00003H13C15.0843 3.11502 17.053 3.99479 18.5291 5.47089C20.0052 6.94699 20.885 8.91568 21 11V11.5Z" stroke="url(#paint0_linear)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -323,19 +308,6 @@ function Feedback({ params }) {
                     {overall.feedback}
                   </p>
                 </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-col sm:flex-row justify-center gap-4 mt-7">
-                <Button
-                  variant="outline" 
-                  className="border-primary/50 text-primary hover:bg-primary/20"
-                  onClick={() => router.replace(
-                    "/resource-arena/interview-placement-prep/hr-round-preparation/hr-interview-preperation"
-                  )}
-                >
-                  <Home className="mr-2 h-4 w-4" /> Return to Dashboard
-                </Button>
               </div>
             </React.Fragment>
           );
