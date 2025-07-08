@@ -28,11 +28,13 @@ import { FadeInContent } from "@/components/ui/animation-elements";
 import { MultiStepLoader } from "@/components/ui/multi-step-loader";
 import { cn } from "@/lib/utils";
 import { updateUserProgress } from "@/lib/dashboard";
+import CoverLetterPreview from "@/components/cover-letter-preview";
 
 export default function CoverLetterGenerator() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [showResult, setShowResult] = useState(false);
 
   console.log(
     "CoverLetterGenerator rendered, user:",
@@ -58,51 +60,18 @@ export default function CoverLetterGenerator() {
   // Update content when letter is generated
   useEffect(() => {
     if (generatedLetter) {
-      console.log("Generated letter data received in useEffect:", {
-        id: generatedLetter.id,
-        hasContent: Boolean(generatedLetter.content),
-        contentLength: generatedLetter.content?.length || 0,
-        jobTitle: generatedLetter.jobTitle,
-      });
-      // Ensure loader is dismissed first to avoid UI glitches
       setIsLoading(false);
-
-      // First reset the form
       reset();
-
-      if (generatedLetter.id) {
-        // Log the successful generation
-        console.log(
-          "Cover letter generated successfully with ID:",
-          generatedLetter.id
-        );
-
-        // Update progress in user's progress document
-        try {
-          updateUserProgress(user.uid, { coverLetterGenerated: true });
-        } catch (updateError) {
-          console.error("Error updating progress:", updateError);
-          // Non-critical error, don't block the user
-        }
-
-        toast.success("Cover letter generated successfully!", {
-          description: "Your personalized cover letter is ready to view.",
-        });
-
-        // Navigate to the detail page
-        const targetUrl = `/resource-arena/resume-cover-tools/cover-letter-generator/${generatedLetter.id}`;
-        console.log("Redirecting to:", targetUrl);
-        router.push(targetUrl);
-      } else {
-        console.error("Generated letter missing ID");
-        toast.error("Could not access the generated cover letter");
-        // Redirect to the cover letter list as a fallback
-        router.push(
-          "/resource-arena/resume-cover-tools/cover-letter-generator"
-        );
+      toast.success("Cover letter generated successfully!", {
+        description: "Your personalized cover letter is ready to view.",
+      });
+      // Save to localStorage and redirect
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('zentor_cover_letter_result', JSON.stringify(generatedLetter));
       }
+      router.push("/resource-arena/resume-cover-tools/cover-letter-generator/result");
     }
-  }, [generatedLetter, router, reset, user]);
+  }, [generatedLetter, reset, router]);
 
   // Check if user is authenticated
   useEffect(() => {
@@ -118,18 +87,12 @@ export default function CoverLetterGenerator() {
     setIsLoading(true);
     try {
       if (!user || !user.uid) {
-        console.error("No user authenticated when submitting form");
         toast.error("You must be logged in to generate cover letters");
         router.push("/auth/signin");
         return;
       }
-
-      console.log("Submitting cover letter generation with user ID:", user.uid);
-
-      // Pass user.uid as second parameter to match the API expectation
       await generateLetterFn(data, user.uid);
     } catch (error) {
-      console.error("Error generating cover letter:", error);
       toast.error("Failed to generate cover letter");
     } finally {
       setIsLoading(false);
@@ -225,7 +188,7 @@ export default function CoverLetterGenerator() {
                   </motion.div>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-6">
                     <motion.div
                       className="grid grid-cols-1 md:grid-cols-2 gap-5"
                       initial={{ opacity: 0, y: 20 }}
@@ -298,20 +261,9 @@ export default function CoverLetterGenerator() {
                       )}
                     </motion.div>
 
-                    <motion.div
-                      className="flex justify-end pt-2"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5, duration: 0.5 }}
-                    >
-                      <Button
-                        type="submit"
-                        disabled={generating}
-                        className="bg-primary hover:bg-primary/80"
-                      >
-                        Generate Cover Letter
-                      </Button>
-                    </motion.div>
+                    <Button type="submit" disabled={isLoading} className="w-full">
+                      {isLoading ? "Generating..." : "Generate Cover Letter"}
+                    </Button>
                   </form>
                 </CardContent>
               </Card>

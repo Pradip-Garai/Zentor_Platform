@@ -11,7 +11,7 @@ const tools = [
     title: "Cover Letter Generator",
     description:
       "Generate tailored cover letters for different job applications and companies",
-    link: "/resource-arena/resume-cover-tools/cover-letter-generator",
+    link: "/resource-arena/resume-cover-tools/cover-letter-generator/new",
     features: [
       "Company-specific templates",
       "Role-based customization",
