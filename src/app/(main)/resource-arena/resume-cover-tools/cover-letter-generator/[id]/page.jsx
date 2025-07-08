@@ -35,9 +35,12 @@ const CoverLetter = ({ params }) => {
     console.log("Cover Letter Detail - Params unwrapped:", unwrappedParams);
     
     const { user, loading } = useAuth();
-    const router = useRouter();const [coverLetter, setCoverLetter] = useState(null);
+    const router = useRouter();
+    const [coverLetter, setCoverLetter] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);    const loadCoverLetter = useCallback(async () => {
+    const [error, setError] = useState(null);
+
+    const loadCoverLetter = useCallback(async () => {
       try {
         console.log("Fetching cover letter with ID:", id, "for user:", user?.uid);
         console.log("ID type:", typeof id, "ID value:", id);
@@ -91,7 +94,9 @@ const CoverLetter = ({ params }) => {
         }      } finally {
         setIsLoading(false);
       }
-    }, [id, user, router, unwrappedParams]);useEffect(() => {
+    }, [id, user, router, unwrappedParams]);
+
+    useEffect(() => {
       // Skip if auth is still loading
       if (loading) {
         console.log("Auth is still loading, skipping cover letter fetch");
@@ -123,9 +128,13 @@ const CoverLetter = ({ params }) => {
       // Load the cover letter only once when the component mounts
       // and user authentication is confirmed
       loadCoverLetter();
-    }, [loading, user, router, loadCoverLetter, id, error, coverLetter, unwrappedParams]);if (isLoading) {
+    }, [loading, user, router, loadCoverLetter, id, error, coverLetter, unwrappedParams]);
+
+    if (isLoading) {
       return <LoadingScreen variant="fullscreen" message="Loading your cover letter..." />;
-    }    if (error) {
+    }
+
+    if (error) {
       // Display the not-found component directly instead of using notFound()
       return (
         <div className="relative bg-black/90  mt-10 min-h-screen py-8 overflow-hidden">
@@ -179,7 +188,9 @@ const CoverLetter = ({ params }) => {
           </div>
         </div>
       );
-    }    if (!coverLetter) {
+    }
+
+    if (!coverLetter) {
       console.log("No cover letter in state, returning not-found");
       // We'll use our custom not-found UI instead of the Next.js notFound() function
       // This gives us more control over the UI
@@ -235,7 +246,9 @@ const CoverLetter = ({ params }) => {
           </div>
         </div>
       );
-    }return (
+    }
+
+    return (
       <div className="relative bg-black/50 mt-5 min-h-screen py-8 overflow-hidden">
         <DotBackground className="opacity-30" />
         
@@ -309,4 +322,4 @@ const CoverLetter = ({ params }) => {
     )
 }
 
-export default CoverLetter
+export default CoverLetter 

@@ -95,219 +95,25 @@ async function generateWithKeyRotation(prompt) {
   return FALLBACK_CONTENT;
 }
 
-export async function generateCoverLetter(data, clientUserId) {
-  // Add clear log markers to make it easy to find this function's logs in the console
-  console.log("========= COVER LETTER GENERATION START =========");
-  console.log("generateCoverLetter called with:", {
-    hasData: !!data,
-    dataFields: data ? Object.keys(data) : [],
-    clientUserId: clientUserId ? `${clientUserId.substring(0, 5)}...` : null,
-  });
-
+export async function generateCoverLetter(data) {
   if (!data.jobTitle || !data.companyName || !data.jobDescription) {
-    console.error("Missing required fields in data:", {
-      hasJobTitle: !!data.jobTitle,
-      hasCompanyName: !!data.companyName,
-      hasJobDescription: !!data.jobDescription
-    });
     throw new Error("Missing required fields: job title, company name, or job description");
   }
 
-  // Use the userId passed from the client component
-  let userId = clientUserId;
-  
-  // If no userId provided, this is an error - we require a userId from the client
-  if (!userId) {
-    console.error("No userId provided to generateCoverLetter");
-    throw new Error("Unauthorized - You must be logged in to generate cover letters");
-  }
-  
-  console.log(`Proceeding with cover letter generation for user: ${userId.substring(0, 5)}...`);
-  
+  // Build the prompt for the AI model
+  const prompt = `Write a professional cover letter for the position of ${data.jobTitle} at ${data.companyName}.\n\nJob Description: ${data.jobDescription}\n\nFormat the letter in markdown.`;
 
-  // Get user profile data from Firestore
-  const userRef = doc(db, "users", userId);
-  const userSnap = await getDoc(userRef);
+  // Generate the cover letter using Gemini
+  const content = await generateWithKeyRotation(prompt);
 
-  if (!userSnap.exists()) {
-    throw new Error("User not found");
-  }
-    const userData = userSnap.data();
-    // Check if user has completed their profile
-  // First check for the profileCompleted flag
-  if (userData.profileCompleted === true) {
-    console.log("User profile is marked as complete");
-  } else {
-    console.log("Checking if user has required profile fields");
-    
-    // Check for industry (or specialization)
-    const hasIndustry = userData.industry || userData.specialization;
-    
-    // Check for experience (could be stored in different fields)
-    const hasExperience = userData.experience || userData.yearsOfExperience;
-    
-    // Check for skills
-    const hasSkills = Array.isArray(userData.skills) ? userData.skills.length > 0 : 
-                      typeof userData.skills === 'string' ? userData.skills.trim().length > 0 : false;
-    
-    // Check for bio
-    const hasBio = userData.bio && userData.bio.trim().length > 0;
-    
-    if (!hasIndustry || !hasExperience || !hasSkills || !hasBio) {
-      console.log("Missing profile fields. Has industry:", hasIndustry, 
-                  "Has experience:", hasExperience, 
-                  "Has skills:", hasSkills, 
-                  "Has bio:", hasBio);
-      throw new Error("Please complete your profile with industry, experience, skills, and bio information first");
-    }
-    
-    console.log("All required profile fields are present");
-  }const prompt = `
-    Write a professional cover letter for a ${data.jobTitle} position at ${
-    data.companyName
-  }.
-    
-    About the candidate:
-    - Industry: ${userData.industry || userData.specialization || 'Technology'}
-    - Years of Experience: ${userData.experience || userData.yearsOfExperience || 'Not specified'}
-    - Skills: ${
-      Array.isArray(userData.skills) 
-        ? userData.skills.join(", ") 
-        : (typeof userData.skills === 'string' ? userData.skills : 'Not specified')
-    }
-    - Professional Background: ${userData.bio || 'Not specified'}
-    ${userData.userType === 'student' ? `- Academic Background: ${userData.degree || ''} in ${userData.field || ''} from ${userData.college || ''}` : ''}
-    ${userData.userType === 'professional' ? `- Current Position: ${userData.position || ''} at ${userData.company || ''}` : ''}
-    ${userData.userType === 'freelancer' ? `- Freelance Expertise: ${userData.expertise || ''}` : ''}
-    
-    Job Description:
-    ${data.jobDescription}
-    Requirements:
-    1. Use a professional, enthusiastic tone
-    2. Highlight relevant skills and experience
-    3. Show understanding of the company's needs
-    4. Keep it concise (max 400 words)
-    5. Use proper business letter formatting in markdown
-    6. Include specific examples of achievements
-    7. Relate candidate's background to job requirements
-    
-    Format the letter in markdown.
-  `;
-    try {
-    // Use the more reliable key rotation system instead of a single API key
-    console.log("Generating cover letter content with key rotation");
-    const cleanContent = await generateWithKeyRotation(prompt);
-    
-    if (!cleanContent || cleanContent.trim().length === 0) {
-      console.error("Failed to get content from any API key");
-      throw new Error("Failed to generate cover letter content with any available API key");
-    }    try {
-      console.log(`Saving cover letter to Firestore for user ${userId}`);
-      console.log(`Content length: ${cleanContent.length}`);
-      
-      // Verify the database connection
-      if (!db) {
-        console.error("Firestore database not initialized!");
-        throw new Error("Database connection error. Please try again.");
-      }
-      
-      // Save the cover letter to Firestore
-      const coverLetterRef = collection(db, "coverLetters");
-        // Create a properly structured document
-      const now = new Date();
-      const letterData = {
-        content: cleanContent,
-        jobDescription: data.jobDescription,
-        companyName: data.companyName,
-        jobTitle: data.jobTitle,
-        status: "completed",
-        userId: userId,
-        createdAt: serverTimestamp(), // Standard Firestore server timestamp
-        timestamp: now, // Regular JS Date as backup
-        timestampMs: Date.now(), // Milliseconds timestamp as another backup
-        createdAtString: now.toISOString() // ISO string representation
-      };
-      
-      console.log("Cover letter data being saved:", {
-        contentLength: letterData.content.length,
-        jobTitle: letterData.jobTitle,
-        companyName: letterData.companyName,
-        userId: letterData.userId
-      });
-      
-      // Add the document to Firestore
-      const newCoverLetter = await addDoc(coverLetterRef, letterData);
-      console.log(`Cover letter document created with ID: ${newCoverLetter.id}`);
-      
-      // Get the created document with its ID
-      const savedDoc = await getDoc(doc(db, "coverLetters", newCoverLetter.id));
-      
-      if (!savedDoc.exists()) {
-        console.error("Failed to retrieve saved document! Document might not be saved correctly.");
-        throw new Error("Failed to verify cover letter was saved correctly");
-      }
-      
-      const savedData = savedDoc.data();
-      console.log(`Retrieved saved document: content length ${savedData.content?.length || 0}`);
-        // Return the data with the document ID      // Make a clean copy of the data without any non-serializable objects
-      const coverLetter = {
-        id: newCoverLetter.id,
-        content: savedData.content,
-        jobDescription: savedData.jobDescription,
-        companyName: savedData.companyName,
-        jobTitle: savedData.jobTitle,
-        status: savedData.status,
-        userId: savedData.userId,
-        // Properly serialize all timestamps as ISO strings
-        createdAt: savedData.createdAt ? new Date(savedData.createdAt.toDate()).toISOString() : 
-                  savedData.createdAtString || new Date().toISOString(),
-        timestampMs: savedData.timestampMs || Date.now()
-      };
-      console.log("Successfully created cover letter:", coverLetter.id);
-      console.log("Cover letter data being returned to client:", {
-        id: coverLetter.id,
-        companyName: coverLetter.companyName,
-        jobTitle: coverLetter.jobTitle,
-        contentLength: coverLetter.content.length,
-        createdAt: coverLetter.createdAt
-      });
-      console.log("========= COVER LETTER GENERATION COMPLETE =========");
-      
-      // Return the cover letter object so it can be accessed by the client
-      return coverLetter;
-    } catch (dbError) {
-      console.error("Database error while saving cover letter:", dbError);
-      console.error("Full database error object:", dbError);
-      console.log("========= COVER LETTER GENERATION FAILED (DATABASE ERROR) =========");
-      throw new Error(`Failed to save cover letter to database: ${dbError.message}`);
-    }
-  } catch (error) {
-    console.error("Error generating cover letter:", error);
-      // Provide more specific error messages
-    if (!error) {
-      throw new Error("An unknown error occurred");
-    }
-
-    // Log the full error for debugging
-    console.error("Full error object:", error);
-
-    // Handle different types of errors
-    if (error.message?.includes("API key")) {
-      throw new Error("AI service configuration error. Please contact support.");
-    } else if (error.message?.includes("Missing required fields")) {
-      throw new Error(error.message);
-    } else if (error.message?.includes("complete your profile")) {
-      throw new Error(error.message);
-    } else if (error.response?.error?.message) {
-      throw new Error(`AI service error: ${error.response.error.message}`);    } else if (error.code === 'permission-denied') {
-      throw new Error("You don't have permission to create cover letters.");
-    } else if (error.message) {
-      throw new Error(`Cover letter generation failed: ${error.message}`);
-    } else {
-      // Generic fallback
-      throw new Error("Failed to generate cover letter. Please try again.");
-    }
-  }
+  return {
+    content,
+    jobTitle: data.jobTitle,
+    companyName: data.companyName,
+    jobDescription: data.jobDescription,
+    status: "completed",
+    createdAt: new Date().toISOString(),
+  };
 }
 
 export async function getCoverLetters(clientUserId) {
