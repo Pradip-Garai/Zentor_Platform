@@ -2,8 +2,6 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import { resourcesDb as db } from "@/lib/firebase";
-import { collection, query, where, getDocs, addDoc, deleteDoc } from "firebase/firestore";
 import styles from './feedback.module.css';
 import { LoadingScreen } from "@/components/ui/loading-screen";
 
@@ -102,56 +100,55 @@ function Feedback({ params }) {
   }, []);
 
   const fetchInterviewDetails = async () => {
-    try {
-      const q = query(
-        collection(db, "resource"),
-        where("type", "==", "interview"),
-        where("mockId", "==", interviewId)
-      );
-      const querySnapshot = await getDocs(q);
-      if (!querySnapshot.empty) {
-        const doc = querySnapshot.docs[0];
-        const result = doc.data();
-        setInterviewData(result);
+    // Try to load from sessionStorage
+    if (typeof window !== "undefined") {
+      const data = sessionStorage.getItem(`zentor-technical-interview-${interviewId}`);
+      if (data) {
+        setInterviewData(JSON.parse(data));
       }
-    } catch (error) {
-      console.error("Error fetching interview details:", error);
     }
   };
 
   const GetFeedback = async () => {
     setIsLoading(true);
     try {
-      // First check if feedback already exists
-      const feedbackQuery = query(
-        collection(db, "technicalInterviewFeedback"),
-        where("mockIdRef", "==", interviewId)
-      );
-      const feedbackSnapshot = await getDocs(feedbackQuery);
-      const existingFeedback = feedbackSnapshot.docs.map((doc) => doc.data());
-      
-      if (existingFeedback && existingFeedback.length > 0) {
-        console.log("[Feedback Fetch] Found existing feedback:", existingFeedback.length);
-        setFeedbackList(existingFeedback);
-        calculateAverageRating(existingFeedback);
+      // Load feedback from localStorage
+      const data = localStorage.getItem(`technicalInterviewFeedback_${interviewId}`);
+      let feedbackArr = [];
+      if (data) {
+        feedbackArr = JSON.parse(data);
+      }
+      if (feedbackArr && feedbackArr.length > 0) {
+        setFeedbackList(feedbackArr);
+        calculateAverageRating(feedbackArr);
         setIsLoading(false);
         return;
       }
-      
-      // If no feedback exists, check if we have answers to generate feedback from
-      const answersQuery = query(
-        collection(db, "technicalInterviewAnswers"),
-        where("mockIdRef", "==", interviewId)
-      );
-      const answersSnapshot = await getDocs(answersQuery);
-      const answers = answersSnapshot.docs.map((doc) => doc.data());
-      
+      // If no feedback exists, try to generate feedback from answers in localStorage
+      let answers = [];
+      if (typeof window !== "undefined") {
+        const interviewData = sessionStorage.getItem(`zentor-technical-interview-${interviewId}`);
+        if (interviewData) {
+          const parsed = JSON.parse(interviewData);
+          const numQuestions = parsed.numQuestions || (parsed.questions ? parsed.questions.length : 0);
+          for (let i = 0; i < numQuestions; i++) {
+            const ans = localStorage.getItem(`interview-answer-${interviewId}-${i}`);
+            if (ans) {
+              answers.push({
+                mockIdRef: interviewId,
+                questionIndex: i,
+                question: parsed.questions && parsed.questions[i] ? parsed.questions[i].question : '',
+                userAnswer: ans,
+                createdAt: '',
+                createdBy: '',
+              });
+            }
+          }
+        }
+      }
       if (answers && answers.length > 0) {
-        console.log("[Feedback Fetch] Found answers to generate feedback:", answers.length);
-        // Generate feedback for all answers
         await generateFeedbackForAnswers(answers);
       } else {
-        console.log("[Feedback Fetch] No answers or feedback found");
         setIsLoading(false);
       }
     } catch (error) {
@@ -220,31 +217,9 @@ function Feedback({ params }) {
         };
       });
       
-      // Save all feedback to Firestore
-      for (const feedback of processedFeedbackResults) {
-        await addDoc(collection(db, "technicalInterviewFeedback"), feedback);
-      }
-      
-      // Delete all answers from Firestore
-      try {
-        const answersQuery = query(
-          collection(db, "technicalInterviewAnswers"),
-          where("mockIdRef", "==", interviewId)
-        );
-        const answersSnapshot = await getDocs(answersQuery);
-        
-        console.log(`Deleting ${answersSnapshot.docs.length} answers after generating feedback`);
-        
-        // Delete each answer document
-        const deletePromises = answersSnapshot.docs.map(async (doc) => {
-          await deleteDoc(doc.ref);
-        });
-        
-        await Promise.all(deletePromises);
-        console.log("All answers deleted successfully");
-      } catch (deleteError) {
-        console.error("Error deleting answers:", deleteError);
-        // Continue with feedback display even if deletion fails
+      // Save feedback to localStorage
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`technicalInterviewFeedback_${interviewId}`, JSON.stringify(processedFeedbackResults));
       }
       
       // Set the feedback list
@@ -594,16 +569,6 @@ function Feedback({ params }) {
                     </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-wrap justify-center gap-4">
-                <Button
-                  onClick={() => router.replace("/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation")}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6"
-                >
-                  Back to Interviews
-                </Button>
               </div>
             </>
           );

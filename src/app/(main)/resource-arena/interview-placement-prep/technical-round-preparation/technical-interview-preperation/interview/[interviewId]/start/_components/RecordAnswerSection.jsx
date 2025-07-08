@@ -9,8 +9,6 @@ import React, { useEffect, useState } from "react";
 import Webcam from "react-webcam";
 import { Mic, StopCircle, AlertCircle, Video, VideoOff } from "lucide-react";
 import { toast } from "sonner";
-import { resourcesDb as db } from "@/lib/firebase";
-import { collection, addDoc, doc, updateDoc, query, where, getDocs } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -63,37 +61,10 @@ function RecordAnswerSection({
           setUserAnswer(savedAnswer);
         }
       } else {
-        // If not in localStorage, try to load from Firestore
-        const loadSavedAnswer = async () => {
-          try {
-            const q = query(
-              collection(db, "technicalInterviewAnswers"),
-              where("mockIdRef", "==", interviewData.mockId),
-              where("questionIndex", "==", activeQuestionIndex),
-              where("createdBy", "==", user?.email || "anonymous")
-            );
-            const querySnapshot = await getDocs(q);
-            
-            if (!querySnapshot.empty) {
-              const savedData = querySnapshot.docs[0].data();
-              // Only set saved answer if not currently recording
-              if (!listening) {
-                setUserAnswer(savedData.userAnswer);
-              }
-              // Also save to localStorage for faster future access
-              localStorage.setItem(storageKey, savedData.userAnswer);
-            } else {
-              // No saved answer - set empty only if not currently recording
-              if (!listening) {
-                setUserAnswer("");
-              }
-            }
-          } catch (error) {
-            console.error("Error loading saved answer:", error);
-          }
-        };
-        
-        loadSavedAnswer();
+        // If not in localStorage, set empty only if not currently recording
+        if (!listening) {
+          setUserAnswer("");
+        }
       }
     }
   }, [activeQuestionIndex, interviewData?.mockId, user?.email, mounted, listening]);
@@ -115,17 +86,7 @@ function RecordAnswerSection({
       toast.info("Saving your answer...");
 
       try {
-        // Save answer to Firestore - just store the answer without generating feedback
-        await addDoc(collection(db, "technicalInterviewAnswers"), {
-          mockIdRef: interviewData.mockId,
-          questionIndex: activeQuestionIndex,
-          question: mockInterviewQuestion[activeQuestionIndex]?.question,
-          userAnswer: userAnswer,
-          createdAt: new Date().toISOString(),
-          createdBy: user?.email || "anonymous",
-        });
-
-        // Store in local storage as well for redundancy
+        // Store in local storage
         if (typeof window !== "undefined") {
           try {
             const storageKey = `interview-answer-${interviewData.mockId}-${activeQuestionIndex}`;

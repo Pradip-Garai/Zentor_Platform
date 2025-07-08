@@ -1,6 +1,6 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-import { geminiApiKeyManager } from "@/lib/utils";
+import { groqApiKeyManager } from "@/lib/utils";
 import { deleteUserAnswersAfterFeedback } from "@/lib/cleanup-utils";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -15,27 +15,23 @@ const logErrorDetails = (phase, error, details = {}) => {
     console.error("Additional details:");
     for (const [key, value] of Object.entries(details)) {
       console.error(`  ${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`);
-    } 
+    }
   }
   console.error("------- END ERROR INFO -------");
 };
 
 const cleanJSONString = (text) => {
   try {
-    // Look for the complete object
     let startIdx = text.indexOf('{');
     let endIdx = text.lastIndexOf('}');
     if (startIdx >= 0 && endIdx > startIdx) {
       let jsonText = text.substring(startIdx, endIdx + 1);
-      // Clean up the extracted JSON
       jsonText = jsonText
         .replace(/[\u2018\u2019\u201C\u201D]/g, '"')
         .replace(/\n/g, ' ')
         .replace(/\s+/g, ' ')
         .replace(/,\s*([\]}])/g, '$1')
         .trim();
-        
-      // Validate by parsing
       const parsed = JSON.parse(jsonText);
       return JSON.stringify(parsed);
     } else {
@@ -50,43 +46,29 @@ const cleanJSONString = (text) => {
 export async function POST(request) {
   try {
     const { question, answer, userInfo, userId } = await request.json();
-    
     if (!question || !answer) {
       return NextResponse.json({ error: "Missing question or answer" }, { status: 400 });
     }
-    
     console.log("Generating feedback for:", { question: question.substring(0, 50) + "..." });
-    
-    const apiKeys = geminiApiKeyManager.getAllKeys();
+    const apiKeys = groqApiKeyManager.getAllKeys();
     if (apiKeys.length === 0) {
       return NextResponse.json(
-        { error: "No Gemini API keys configured" },
+        { error: "No Groq API keys configured" },
         { status: 500 }
       );
     }
-    
     let lastError = null;
     for (let attempt = 0; attempt < apiKeys.length; attempt++) {
-      const currentKey = geminiApiKeyManager.getNextKey();
-      console.log(`Trying API key ${currentKey.substring(0, 10)}... for interview feedback`);
-      
+      const currentKey = groqApiKeyManager.getNextKey();
+      console.log(`Trying Groq API key ${currentKey.substring(0, 10)}... for interview feedback`);
       try {
-        const genAI = new GoogleGenerativeAI(currentKey, { apiVersion: 'v1' });
-        const model = genAI.getGenerativeModel({
-          model: "gemini-1.5-flash",
-          generationConfig: {
-            temperature: 0.4, // Lower for more consistent scoring
-            maxOutputTokens: 2048,
-            topK: 40,
-            topP: 0.95,
-          },
+        const openai = new OpenAI({
+          apiKey: currentKey,
+          baseURL: "https://api.groq.com/openai/v1"
         });
-        
-        // Create a more structured prompt for reliable feedback
         const userContext = userInfo ? 
           `\nContext: The candidate is interviewing for a ${userInfo.position} position with ${userInfo.experience} years of experience. Tech stack: ${userInfo.techStack}.` : 
           '';
-          
         const prompt = `You are a senior technical interviewer tasked with critically evaluating a candidate's answer. Be strict and precise in your assessment. ${userContext}
 
 Question: ${question}
@@ -110,86 +92,76 @@ Return ONLY a JSON object with these exact fields:
   "feedback": "<detailed critical feedback highlighting technical inaccuracies, irrelevant points, and areas for improvement>"
 }
 
-Important: Be very strict with scoring. If the answer contains technical inaccuracies or unnecessary information, the technical score should reflect that severely. A perfect score should only be given for technically perfect answers.`;
+Important: Be very strict with scoring. If the answer contains technical inaccuracies or unnecessary information, the technical score should reflect that severely. A perfect score should only be given for technically perfect answers.
 
+IMPORTANT: If the candidate's answer is "I don't know", "I'm not sure", is blank, or otherwise admits to not knowing, you must give a score of 0 for all categories except culturalRoleFit (which may be 50 if polite, otherwise 0). The feedback should clearly state that the candidate did not attempt an answer.`;
         let retryError;
         for (let retry = 0; retry < 3; retry++) {
           try {
             if (retry > 0) {
               await delay(Math.pow(2, retry) * 1000);
             }
-            
-            const result = await model.generateContent({
-              contents: [{ role: 'user', parts: [{ text: prompt }] }]
+            const result = await openai.chat.completions.create({
+              model: "llama3-70b-8192",
+              messages: [
+                { role: "system", content: "You are a helpful assistant." },
+                { role: "user", content: prompt }
+              ],
+              temperature: 0.4,
+              max_tokens: 2048
             });
-            
-            const response = await result.response;
-            const text = response.text();
+            const text = result.choices[0]?.message?.content || "";
             console.log('Raw response start:', text.substring(0, 100));
-            
             const cleanedJson = cleanJSONString(text);
             const feedbackData = JSON.parse(cleanedJson);
-            
-            // Validate required fields
             const requiredFields = [
-              "communicationSkills", 
-              "technicalKnowledge", 
-              "problemSolving", 
-              "culturalRoleFit", 
+              "communicationSkills",
+              "technicalKnowledge",
+              "problemSolving",
+              "culturalRoleFit",
               "feedback"
             ];
-            
             const missingFields = requiredFields.filter(field => 
               !Object.prototype.hasOwnProperty.call(feedbackData, field) || 
               (typeof feedbackData[field] === 'number' && (feedbackData[field] < 0 || feedbackData[field] > 100))
             );
-            
             if (missingFields.length > 0) {
               throw new Error(`Missing or invalid fields: ${missingFields.join(', ')}`);
             }
-            
-            // Calculate average rating
             const scores = [
               feedbackData.communicationSkills, 
               feedbackData.technicalKnowledge, 
               feedbackData.problemSolving, 
               feedbackData.culturalRoleFit
             ];
-            
             const averageScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
             feedbackData.rating = Math.round(averageScore);
-            
             if (userId) {
-              // After successfully generating feedback, delete the user answers
               try {
                 await deleteUserAnswersAfterFeedback(userId);
                 console.log(`Successfully deleted user answers for userId: ${userId}`);
               } catch (cleanupError) {
                 console.error('Error while cleaning up user answers:', cleanupError);
-                // Continue with the response even if cleanup fails
               }
             }
-            
             return NextResponse.json({ feedback: feedbackData });
           } catch (error) {
-            logErrorDetails(`Retry ${retry + 1}`, error, {
+            logErrorDetails(`Groq Retry ${retry + 1}`, error, {
               keyLength: currentKey.length,
               retry: retry + 1
             });
             retryError = error;
           }
         }
-        
-        geminiApiKeyManager.markKeyAsFailed(currentKey);
-        console.log(`Marking API key ${currentKey.substring(0, 10)}... as failed after 3 retries`);
+        groqApiKeyManager.markKeyAsFailed(currentKey);
+        console.log(`Marking Groq API key ${currentKey.substring(0, 10)}... as failed after 3 retries`);
         lastError = retryError || new Error("Failed to generate feedback with this key after multiple attempts");
       } catch (error) {
-        geminiApiKeyManager.markKeyAsFailed(currentKey);
-        console.error(`API key ${currentKey.substring(0, 10)}... failed:`, error.message);
+        groqApiKeyManager.markKeyAsFailed(currentKey);
+        console.error(`Groq API key ${currentKey.substring(0, 10)}... failed:`, error.message);
         lastError = error;
       }
     }
-    
     return NextResponse.json(
       {
         error: "Failed to generate interview feedback after trying all API keys",
