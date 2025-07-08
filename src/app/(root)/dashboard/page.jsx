@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import {
   doc,
@@ -37,6 +38,7 @@ import {
   Filler,
   Legend,
 } from "chart.js";
+import { TrendingUp, Users, Target, MessageSquare } from "lucide-react"; // Add this import
 
 // Register ChartJS components
 ChartJS.register(
@@ -114,15 +116,143 @@ const calculatePercentageScore = (assessment) => {
   return percentageScore;
 };
 
-// Stats Card Component
-const StatsCard = ({ title, value, subtitle }) => (
-  <div className="bg-[#1a1a1a] rounded-lg p-4 border border-gray-800">
-    <div className="flex flex-col">
-      <p className="text-gray-400 text-sm mb-1">{title}</p>
-      <p className="text-white text-2xl font-bold">{value}</p>
-      <p className="text-gray-600 text-xs mt-1">{subtitle}</p>
+// Enhanced animation variants with spring animations
+const fadeInUp = {
+  initial: {
+    opacity: 0,
+    y: 20,
+    scale: 0.95,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 12,
+      mass: 0.5,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: 20,
+    scale: 0.95,
+    transition: {
+      duration: 0.3,
+    },
+  },
+};
+
+const staggerContainer = {
+  animate: {
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.3,
+    },
+  },
+};
+
+// Enhanced card animation variants
+const cardVariants = {
+  initial: {
+    opacity: 0,
+    y: 20,
+    scale: 0.95,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      type: "spring",
+      stiffness: 100,
+      damping: 12,
+      mass: 0.5,
+    },
+  },
+};
+
+// Enhanced Stats Card Component with better animations
+const StatsCard = ({ title, value, subtitle, icon: Icon, delay = 0 }) => (
+  <motion.div
+    variants={cardVariants}
+    whileHover={{
+      scale: 1.02,
+      y: -5,
+      transition: {
+        type: "spring",
+        stiffness: 400,
+        damping: 10,
+      },
+    }}
+    className="relative overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-800 rounded-xl p-6 border border-zinc-800/50 transition-all duration-300 hover:shadow-lg hover:shadow-zinc-900/20 hover:border-zinc-700/50 group"
+  >
+    <div className="flex items-start justify-between">
+      <div className="flex flex-col">
+        <motion.p
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            type: "spring",
+            stiffness: 100,
+            damping: 12,
+            delay: delay + 0.2,
+          }}
+          className="text-zinc-400 text-sm font-medium mb-1"
+        >
+          {title}
+        </motion.p>
+        <motion.p
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "spring",
+            stiffness: 100,
+            damping: 10,
+            delay: delay + 0.3,
+          }}
+          className="text-white text-3xl font-bold tracking-tight mb-2"
+        >
+          {value}
+        </motion.p>
+        <motion.p
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{
+            type: "spring",
+            stiffness: 100,
+            damping: 12,
+            delay: delay + 0.4,
+          }}
+          className="text-zinc-500 text-xs"
+        >
+          {subtitle}
+        </motion.p>
+      </div>
+      {Icon && (
+        <motion.div
+          initial={{ opacity: 0, rotate: -30, scale: 0.5 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          transition={{
+            type: "spring",
+            stiffness: 200,
+            damping: 15,
+            delay: delay + 0.5,
+          }}
+          className="p-2 bg-zinc-800/50 rounded-lg group-hover:bg-zinc-700/50 transition-colors"
+        >
+          <Icon className="w-5 h-5 text-zinc-400 group-hover:text-white transition-colors" />
+        </motion.div>
+      )}
     </div>
-  </div>
+    <motion.div
+      initial={{ scaleX: 0 }}
+      animate={{ scaleX: 1 }}
+      transition={{ duration: 0.5, delay: delay + 0.6 }}
+      className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-zinc-800 via-zinc-700 to-zinc-800 opacity-0 group-hover:opacity-100 origin-left"
+    />
+  </motion.div>
 );
 
 // Performance Trend Graph Component
@@ -217,15 +347,21 @@ const PerformanceTrendGraph = ({ assessments }) => {
     responsive: true,
     maintainAspectRatio: false,
     animation: {
-      duration: 0, // Disable animations for smoother scrolling
+      duration: 1000, // Added animation duration
     },
-    // ADDED: Better handling for single data points
+    interaction: {
+      mode: "index",
+      intersect: false,
+    },
     spanGaps: false,
-    showLine: sortedAssessments.length > 1, // Only show line when we have multiple points
+    showLine: sortedAssessments.length > 1,
     elements: {
       point: {
-        radius: sortedAssessments.length === 1 ? 8 : 4, // Larger point for single data point
+        radius: sortedAssessments.length === 1 ? 8 : 4,
         borderWidth: sortedAssessments.length === 1 ? 2 : 1,
+      },
+      line: {
+        tension: 0.4,
       },
     },
     plugins: {
@@ -239,20 +375,24 @@ const PerformanceTrendGraph = ({ assessments }) => {
         font: {
           size: 16,
           weight: "normal",
+          family: "'Inter', sans-serif",
         },
         padding: {
           bottom: 30,
         },
       },
       tooltip: {
-        backgroundColor: "#1f2937",
+        backgroundColor: "rgba(17, 24, 39, 0.95)",
         titleFont: {
           size: 14,
+          family: "'Inter', sans-serif",
         },
         bodyFont: {
           size: 13,
+          family: "'Inter', sans-serif",
         },
         padding: 12,
+        cornerRadius: 8,
         displayColors: false,
         callbacks: {
           label: (context) => {
@@ -299,6 +439,7 @@ const PerformanceTrendGraph = ({ assessments }) => {
           color: "#9ca3af",
           font: {
             size: 11,
+            family: "'Inter', sans-serif",
           },
         },
         border: {
@@ -321,6 +462,7 @@ const PerformanceTrendGraph = ({ assessments }) => {
           color: "#9ca3af",
           font: {
             size: 11,
+            family: "'Inter', sans-serif",
           },
           stepSize: 20,
           padding: 8,
@@ -801,29 +943,78 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen mt-12 w-full bg-black/60">
+    <motion.div
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      variants={fadeInUp}
+      className="min-h-screen mt-12 w-full bg-black/60" // Reverted to original background
+    >
       <div className="max-w-[1200px] mx-auto px-6 py-8">
-        {/* Header Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">
+        {" "}
+        {/* Reverted padding */}
+        {/* Enhanced Header Section */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            type: "spring",
+            stiffness: 100,
+            damping: 12,
+            delay: 0.2,
+          }}
+          className="text-center mb-12"
+        >
+          <motion.h1
+            initial={{ opacity: 0, y: -20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 100,
+              damping: 12,
+            }}
+            className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-zinc-200 to-zinc-400 mb-3"
+          >
             Welcome to Dashboard
-          </h1>
-          {userData && <p className="text-lg text-gray-400">{userData.name}</p>}
-        </div>
-
-        {/* Stats Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          </motion.h1>
+          {userData && (
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                type: "spring",
+                stiffness: 100,
+                damping: 12,
+                delay: 0.3,
+              }}
+              className="text-lg text-zinc-400 font-medium"
+            >
+              Hello, {userData.name}! Here's your learning progress
+            </motion.p>
+          )}
+        </motion.div>
+        {/* Enhanced Stats Cards Grid with Stagger */}
+        <motion.div
+          variants={staggerContainer}
+          initial="initial"
+          animate="animate"
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12"
+        >
           <StatsCard
             title="Average Score"
             value={`${calculateOverallScore()}%`}
             subtitle={`Across ${assessments.length} assessment${
               assessments.length !== 1 ? "s" : ""
             }`}
+            icon={TrendingUp}
+            delay={0.2}
           />
           <StatsCard
             title="Questions Practiced"
             value={getTotalQuestions()}
             subtitle="Total questions"
+            icon={Target}
+            delay={0.3}
           />
           <StatsCard
             title="Latest Score"
@@ -835,18 +1026,70 @@ function DashboardContent() {
                   ).toLocaleDateString()}`
                 : "No assessments yet"
             }
+            icon={Users}
+            delay={0.4}
           />
-        </div>
-
-        {/* Performance Trend Graph */}
-        <div className="mb-8 bg-[#1a1a1a] rounded-lg p-6 border border-gray-800">
-          <h3 className="text-gray-400 mb-2 text-sm">Performance Trend</h3>
-          <p className="text-xs text-gray-600 mb-4">
-            Your quiz scores over time
-          </p>
-          <div className="overflow-x-auto">
+        </motion.div>
+        {/* Enhanced Performance Trend Graph */}
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{
+            type: "spring",
+            stiffness: 100,
+            damping: 12,
+            delay: 0.5,
+          }}
+          className="mb-12 bg-gradient-to-br from-zinc-900 to-zinc-800/50 rounded-xl p-6 border border-zinc-800/50"
+        >
+          <div className="flex items-center justify-between mb-6">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                type: "spring",
+                stiffness: 100,
+                damping: 12,
+                delay: 0.6,
+              }}
+            >
+              <h3 className="text-zinc-200 text-lg font-semibold mb-1">
+                Performance Trend
+              </h3>
+              <p className="text-sm text-zinc-400">
+                Your quiz scores over time
+              </p>
+            </motion.div>
+            {assessments.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 100,
+                  damping: 12,
+                  delay: 0.7,
+                }}
+              >
+                <Badge variant="outline" className="bg-zinc-800/50">
+                  Last {assessments.length} assessments
+                </Badge>
+              </motion.div>
+            )}
+          </div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 100,
+              damping: 12,
+              delay: 0.8,
+            }}
+            className="overflow-x-auto"
+          >
             <div
-              className="h-[300px]"
+              className="h-[280px]" // Slightly increased from 400px to 420px for better curve visibility
               style={{
                 minWidth: "100%",
                 width: `${Math.max(100, assessments.length * 100)}px`,
@@ -854,21 +1097,51 @@ function DashboardContent() {
             >
               <PerformanceTrendGraph assessments={assessments} />
             </div>
-          </div>
-        </div>
-
-        {/* Contact Support Button */}
-        <div className="flex justify-center">
-          <Button
-            variant="outline"
-            onClick={() => router.push("/contact")}
-            size="lg"
+          </motion.div>
+        </motion.div>
+        {/* Enhanced Contact Support Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            type: "spring",
+            stiffness: 100,
+            damping: 12,
+            delay: 0.9,
+          }}
+          className="flex justify-center"
+        >
+          <motion.div
+            whileHover={{
+              scale: 1.05,
+              transition: {
+                type: "spring",
+                stiffness: 400,
+                damping: 10,
+              },
+            }}
+            whileTap={{
+              scale: 0.95,
+              transition: {
+                type: "spring",
+                stiffness: 400,
+                damping: 10,
+              },
+            }}
           >
-            Contact Support
-          </Button>
-        </div>
+            <Button
+              variant="outline"
+              onClick={() => router.push("/contact")}
+              size="lg"
+              className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700 hover:border-zinc-600 gap-2"
+            >
+              <MessageSquare className="w-4 h-4" />
+              Contact Support
+            </Button>
+          </motion.div>
+        </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
