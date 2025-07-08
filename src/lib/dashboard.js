@@ -490,8 +490,6 @@ export async function updateUserProgress(
   }
 }
 
-
-
 /**
  * Records an assessment score in the database
  * @param {string} userId - The user's ID
@@ -1032,8 +1030,6 @@ export async function getDetailedAssessmentStats(userId) {
     throw error;
   }
 }
-
-
 
 /**
  * Safely execute a Firebase operation with error handling

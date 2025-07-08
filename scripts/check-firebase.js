@@ -50,11 +50,6 @@ async function checkFirebase() {
     
     if (testUserDoc.exists()) {
       console.log("Test user found");
-      
-      // Check progress
-      const progressDoc = await getDoc(doc(db, "userProgress", "test-user-123"));
-      console.log("User progress exists:", progressDoc.exists());
-      
       // Check scores
       const scoresRef = collection(db, "assessmentScores");
       const scoresQuery = query(scoresRef, limit(5));

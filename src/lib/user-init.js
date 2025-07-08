@@ -22,8 +22,6 @@ export async function initializeUser(userId, userData = {}) {
         updatedAt: serverTimestamp()
       });
       
-      // Removed userProgress collection creation
-      
       console.log("User initialized successfully");
     }
   } catch (error) {
@@ -51,9 +49,6 @@ export async function updateUserProfile(userId, profileData) {
       ...profileData,
       updatedAt: serverTimestamp()
     }, { merge: true });
-    
-    // Check if this is the first time completing profile
-    // Removed userProgress update logic
   } catch (error) {
     console.error("Error updating user profile:", error);
     throw error;
