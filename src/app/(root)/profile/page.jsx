@@ -417,7 +417,7 @@ export default function ProfilePage() {
 
       // First delete the user document from Firestore
       await deleteDoc(doc(db, "users", auth.currentUser.uid));
-
+  
       // Then delete the Firebase Auth account
       await deleteUser(auth.currentUser);
 
