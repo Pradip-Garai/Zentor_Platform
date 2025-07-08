@@ -90,45 +90,45 @@ export const userCache = {
   }
 };
 
-// Gemini API key rotation utilities
-export const geminiApiKeyManager = {
+// Groq API key rotation utilities
+export const groqApiKeyManager = {
   currentKeyIndex: 0,
   failedKeys: new Set(),
   
-  // Get all available API keys
+  // Get all available Groq API keys
   getAllKeys: () => {
     const keys = [];
     for (let i = 1; i <= 10; i++) {
-      const key = process.env[`GEMINI_API_KEY_${i}`];
+      const key = process.env[`GROQ_API_KEY_${i}`];
       if (key && key.trim() !== '') {
         keys.push(key);
       }
     }
-    // Fallback to legacy key if needed
-    if (keys.length === 0 && process.env.GOOGLE_API_KEY) {
-      keys.push(process.env.GOOGLE_API_KEY);
+    // Fallback to single key if needed
+    if (keys.length === 0 && process.env.GROQ_API_KEY) {
+      keys.push(process.env.GROQ_API_KEY);
     }
     return keys;
   },
   
   // Get the next available key
   getNextKey: () => {
-    const keys = geminiApiKeyManager.getAllKeys();
+    const keys = groqApiKeyManager.getAllKeys();
     if (keys.length === 0) {
-      throw new Error('No valid Gemini API keys found');
+      throw new Error('No valid Groq API keys found');
     }
     
     // Handle case where all keys have failed
-    if (geminiApiKeyManager.failedKeys.size >= keys.length) {
-      geminiApiKeyManager.failedKeys.clear(); // Reset and try again
+    if (groqApiKeyManager.failedKeys.size >= keys.length) {
+      groqApiKeyManager.failedKeys.clear(); // Reset and try again
     }
     
     // Find the next non-failed key
     let attempts = 0;
     while (attempts < keys.length) {
-      geminiApiKeyManager.currentKeyIndex = (geminiApiKeyManager.currentKeyIndex + 1) % keys.length;
-      const key = keys[geminiApiKeyManager.currentKeyIndex];
-      if (!geminiApiKeyManager.failedKeys.has(key)) {
+      groqApiKeyManager.currentKeyIndex = (groqApiKeyManager.currentKeyIndex + 1) % keys.length;
+      const key = keys[groqApiKeyManager.currentKeyIndex];
+      if (!groqApiKeyManager.failedKeys.has(key)) {
         return key;
       }
       attempts++;
@@ -140,12 +140,12 @@ export const geminiApiKeyManager = {
   
   // Mark a key as failed
   markKeyAsFailed: (key) => {
-    geminiApiKeyManager.failedKeys.add(key);
+    groqApiKeyManager.failedKeys.add(key);
   },
   
   // Reset failed keys
   resetFailedKeys: () => {
-    geminiApiKeyManager.failedKeys.clear();
+    groqApiKeyManager.failedKeys.clear();
   }
 };
 

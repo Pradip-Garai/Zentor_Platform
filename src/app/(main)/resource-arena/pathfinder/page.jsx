@@ -119,7 +119,7 @@ const Page = () => {
         throw new Error('Invalid roadmap data received. Please try again with a different topic.');
       }
 
-      // Process the roadmap to clean up topic names
+      // Process the roadmap to clean up topic names and enhance resource display
       const processedRoadmap = data.roadmap.map(stage => ({
         ...stage,
         topics: stage.topics.map(topic => ({
@@ -127,7 +127,73 @@ const Page = () => {
           // Store the original name and create a display name without numbers
           originalName: topic.name,
           name: topic.name.replace(/^[.\d\s#-]*(?:\w+\s*[-:.)\]]?\s+)?/g, '').trim()
-        }))
+        })),
+        // Add additional metadata for resources
+        resources: stage.resources.map(resource => {
+          // Fix URLs that might be missing protocol
+          let processedUrl = resource.url || "";
+          let urlStatus = 'valid';
+          
+          if (!processedUrl) {
+            urlStatus = 'missing';
+          } else {
+            // Add protocol if missing
+            if (processedUrl.startsWith('www.')) {
+              processedUrl = 'https://' + processedUrl;
+            }
+            
+            // Check for common URL issues
+            if (!processedUrl.startsWith('http')) {
+              if (
+                processedUrl.includes('youtube.com') || 
+                processedUrl.includes('youtu.be') ||
+                processedUrl.includes('.com') ||
+                processedUrl.includes('.org') ||
+                processedUrl.includes('.io') ||
+                processedUrl.includes('.dev')
+              ) {
+                processedUrl = 'https://' + processedUrl;
+              }
+            }
+            
+            // Check for placeholder/example URLs
+            const placeholderPatterns = [
+              'example.com',
+              'example.org',
+              'sample',
+              'placeholder',
+              'yoursite',
+              'domain.com',
+              'website.com',
+              'example'
+            ];
+            
+            const hasPlaceholder = placeholderPatterns.some(pattern => 
+              processedUrl.includes(pattern)
+            );
+            
+            if (hasPlaceholder) {
+              urlStatus = 'questionable';
+            }
+            
+            // Flag resources where URL validation is questionable (from backend)
+            if (resource.hasInvalidUrl) {
+              urlStatus = 'questionable';
+            }
+          }
+          
+          return {
+            ...resource,
+            // If it's a verified fallback resource, highlight it
+            verified: resource.isFallback === true,
+            // Flag resources that replaced others
+            isReplacement: resource.replacedOriginal ? true : false,
+            // Ensure URL is properly formatted and always available
+            url: processedUrl,
+            // Determine URL validity status for UI
+            urlStatus: urlStatus
+          };
+        })
       }));
 
       setRoadmap(processedRoadmap);
@@ -354,7 +420,14 @@ const Page = () => {
                                                   <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
                                                     <ResourceIcon type={resource.type} />
                                                   </div>
-                                                  <h5 className="font-semibold">{resource.name}</h5>
+                                                  <h5 className="font-semibold">
+                                                    {resource.name}
+                                                    {resource.isReplacement && (
+                                                      <Badge variant="outline" className="ml-2 bg-blue-100 text-blue-800">
+                                                        Replacement
+                                                      </Badge>
+                                                    )}
+                                                  </h5>
                                                 </div>
                                                 <p className="text-sm text-muted-foreground">
                                                   {resource.description}
@@ -389,7 +462,13 @@ const Page = () => {
                                                   </Badge>
                                                 )}
                                                 
-                                                {resource.url && (
+                                                {resource.isFallback && (
+                                                  <Badge variant="outline" className="bg-purple-100 text-purple-800">
+                                                    Verified Resource
+                                                  </Badge>
+                                                )}
+                                                
+                                                {resource.urlStatus === 'valid' && resource.url ? (
                                                   <a
                                                     href={resource.url}
                                                     target="_blank"
@@ -399,6 +478,23 @@ const Page = () => {
                                                     <span>Open Resource</span>
                                                     <ExternalLink className="h-3 w-3" />
                                                   </a>
+                                                ) : resource.urlStatus === 'questionable' ? (
+                                                  <div className="ml-auto flex items-center">
+                                                    <Badge variant="outline" className="bg-amber-100 text-amber-800 mr-2">
+                                                      May be unavailable
+                                                    </Badge>
+                                                    <a
+                                                      href={resource.url}
+                                                      target="_blank"
+                                                      rel="noopener noreferrer"
+                                                      className="inline-flex items-center gap-1 text-amber-600 hover:underline text-sm font-medium"
+                                                    >
+                                                      <span>Try Resource</span>
+                                                      <ExternalLink className="h-3 w-3" />
+                                                    </a>
+                                                  </div>
+                                                ) : (
+                                                  <span className="ml-auto text-sm text-amber-600">Resource URL not available</span>
                                                 )}
                                               </div>
                                             </div>
@@ -414,6 +510,11 @@ const Page = () => {
                                         <Card key={i} className="p-6 border bg-card/70 backdrop-blur-sm">                                          <h4 className="text-xl font-semibold mb-3 flex items-center gap-2">
                                             <Code className="h-5 w-5 text-primary" /> 
                                             {project.name}
+                                            {project.isFallback && (
+                                              <Badge variant="outline" className="ml-2 bg-purple-100 text-purple-800">
+                                                Verified Project
+                                              </Badge>
+                                            )}
                                           </h4>
                                           <p className="text-muted-foreground mb-4 text-base">{project.description}</p>
                                           
@@ -441,7 +542,7 @@ const Page = () => {
                                           )}
                                           
                                           {/* Repository URL */}
-                                          {project.repositoryUrl && (
+                                          {project.repositoryUrl ? (
                                             <div className="mb-4">
                                               <a 
                                                 href={project.repositoryUrl} 
@@ -454,7 +555,7 @@ const Page = () => {
                                                 <ExternalLink className="h-3 w-3" />
                                               </a>
                                             </div>
-                                          )}
+                                          ) : null}
                                           
                                           {project.steps && (
                                             <div className="space-y-3">
