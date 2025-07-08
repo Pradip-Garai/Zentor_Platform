@@ -1,6 +1,6 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-import { geminiApiKeyManager } from "@/lib/utils";
+import { groqApiKeyManager } from "@/lib/utils";
 import { deleteRecordsAfterFeedback } from "@/lib/cleanup-utils";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -57,43 +57,36 @@ export async function POST(request) {
     
     console.log("Generating bulk feedback for interview:", interviewId, "with", answers.length, "answers");
     
-    const apiKeys = geminiApiKeyManager.getAllKeys();
+    const apiKeys = groqApiKeyManager.getAllKeys();
     if (apiKeys.length === 0) {
       return NextResponse.json(
-        { error: "No Gemini API keys configured" },
+        { error: "No Groq API keys configured" },
         { status: 500 }
       );
     }
-    
+
     // First attempt to generate a comprehensive feedback summary for all answers
     let feedbackResults = [];
     let lastError = null;
-    
+
     for (let attempt = 0; attempt < apiKeys.length; attempt++) {
-      const currentKey = geminiApiKeyManager.getNextKey();
-      console.log(`Trying API key ${currentKey.substring(0, 10)}... for bulk interview feedback`);
-      
+      const currentKey = groqApiKeyManager.getNextKey();
+      console.log(`Trying Groq API key ${currentKey.substring(0, 10)}... for bulk interview feedback`);
       try {
-        const genAI = new GoogleGenerativeAI(currentKey, { apiVersion: 'v1' });
-        const model = genAI.getGenerativeModel({
-          model: "gemini-1.5-flash",
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 2048,
-            topK: 40,
-            topP: 0.95,
-          },
+        const openai = new OpenAI({
+          apiKey: currentKey,
+          baseURL: "https://api.groq.com/openai/v1"
         });
-        
+
         // Create a consolidated prompt with all Q&As
-        const userContext = userInfo ? 
-          `\nContext: The candidate is interviewing for a ${userInfo.position} position with ${userInfo.experience} years of experience. Tech stack: ${userInfo.techStack}.` : 
+        const userContext = userInfo ?
+          `\nContext: The candidate is interviewing for a ${userInfo.position} position with ${userInfo.experience} years of experience. Tech stack: ${userInfo.techStack}.` :
           '';
-          
-        let allQuestionsAndAnswers = answers.map((a, index) => 
+
+        let allQuestionsAndAnswers = answers.map((a, index) =>
           `Question ${index + 1}: ${a.question}\nCandidate's Answer ${index + 1}: ${a.userAnswer}`
         ).join('\n\n');
-        
+
         const comprehensivePrompt = `You are an experienced technical interviewer evaluating a candidate's interview responses. 
 
 ${allQuestionsAndAnswers}
@@ -118,45 +111,49 @@ Return ONLY a JSON object with these exact fields:
 }`;
 
         console.log("Generating comprehensive feedback summary...");
-        
-        const result = await model.generateContent({
-          contents: [{ role: 'user', parts: [{ text: comprehensivePrompt }] }]
+
+        const result = await openai.chat.completions.create({
+          model: "llama3-70b-8192",
+          messages: [
+            { role: "system", content: "You are a helpful assistant." },
+            { role: "user", content: comprehensivePrompt }
+          ],
+          temperature: 0.4,
+          max_tokens: 2048
         });
-        
-        const response = await result.response;
-        const text = response.text();
-        
+
+        const text = result.choices[0]?.message?.content || "";
         const cleanedJson = cleanJSONString(text);
         const feedbackData = JSON.parse(cleanedJson);
-        
+
         // Validate required fields
         const requiredFields = [
-          "communicationSkills", 
-          "technicalKnowledge", 
-          "problemSolving", 
-          "culturalRoleFit", 
+          "communicationSkills",
+          "technicalKnowledge",
+          "problemSolving",
+          "culturalRoleFit",
           "feedback"
         ];
-        
-        const missingFields = requiredFields.filter(field => 
-          !Object.prototype.hasOwnProperty.call(feedbackData, field) || 
+
+        const missingFields = requiredFields.filter(field =>
+          !Object.prototype.hasOwnProperty.call(feedbackData, field) ||
           (typeof feedbackData[field] === 'number' && (feedbackData[field] < 0 || feedbackData[field] > 100))
         );
-        
+
         if (missingFields.length > 0) {
           throw new Error(`Missing or invalid fields: ${missingFields.join(', ')}`);
         }
-        
+
         // Calculate average rating
         const scores = [
-          feedbackData.communicationSkills, 
-          feedbackData.technicalKnowledge, 
-          feedbackData.problemSolving, 
+          feedbackData.communicationSkills,
+          feedbackData.technicalKnowledge,
+          feedbackData.problemSolving,
           feedbackData.culturalRoleFit
         ];
-        
+
         const averageScore = scores.reduce((sum, score) => sum + score, 0) / scores.length;
-        
+
         // Create a single feedback result object
         feedbackResults = [{
           ...feedbackData,
@@ -166,7 +163,7 @@ Return ONLY a JSON object with these exact fields:
           createdAt: new Date().toISOString(),
           isComprehensiveSummary: true
         }];
-        
+
         // Delete user answers after generating feedback
         if (userId) {
           try {
@@ -177,7 +174,7 @@ Return ONLY a JSON object with these exact fields:
             // Continue with the response even if cleanup fails
           }
         }
-        
+
         // Also try to clean up any answer records associated with this interview
         try {
           await deleteRecordsAfterFeedback("UserAnswer", "mockIdRef", interviewId);
@@ -186,13 +183,13 @@ Return ONLY a JSON object with these exact fields:
           console.error('Error while cleaning up interview answers:', cleanupError);
           // Continue with the response even if cleanup fails
         }
-        
+
         // Return the single comprehensive feedback
         return NextResponse.json({ feedbackResults });
-        
+
       } catch (error) {
-        geminiApiKeyManager.markKeyAsFailed(currentKey);
-        console.error(`API key ${currentKey.substring(0, 10)}... failed:`, error.message);
+        groqApiKeyManager.markKeyAsFailed(currentKey);
+        console.error(`Groq API key ${currentKey.substring(0, 10)}... failed:`, error.message);
         lastError = error;
       }
     }

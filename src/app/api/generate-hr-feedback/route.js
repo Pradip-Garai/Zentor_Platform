@@ -1,6 +1,6 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-import { geminiApiKeyManager } from "@/lib/utils";
+import { groqApiKeyManager } from "@/lib/utils";
 import { deleteUserAnswersAfterFeedback } from "@/lib/cleanup-utils";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,31 +60,24 @@ export async function POST(request) {
     
     console.log("Request body received:", JSON.stringify(requestBody, null, 2));
     
-    const apiKeys = geminiApiKeyManager.getAllKeys();
+    const apiKeys = groqApiKeyManager.getAllKeys();
     if (apiKeys.length === 0) {
       return NextResponse.json(
-        { error: "No Gemini API keys configured" },
+        { error: "No Groq API keys configured" },
         { status: 500 }
       );
     }
-    
+
     let lastError = null;
     for (let attempt = 0; attempt < apiKeys.length; attempt++) {
-      const currentKey = geminiApiKeyManager.getNextKey();
-      console.log(`Trying API key ${currentKey.substring(0, 10)}... for HR interview feedback`);
-      
+      const currentKey = groqApiKeyManager.getNextKey();
+      console.log(`Trying Groq API key ${currentKey.substring(0, 10)}... for HR interview feedback`);
       try {
-        const genAI = new GoogleGenerativeAI(currentKey, { apiVersion: 'v1' });
-        const model = genAI.getGenerativeModel({
-          model: "gemini-1.5-flash",
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 2048,
-            topK: 64,
-            topP: 0.95,
-          },
+        const openai = new OpenAI({
+          apiKey: currentKey,
+          baseURL: "https://api.groq.com/openai/v1"
         });
-        
+
         const feedbackPrompt = `You are an AI interviewer analyzing a mock HR interview. Your task is to evaluate the candidate based on structured categories. Be thorough and detailed in your analysis. Don't be lenient with the candidate. If there are mistakes or areas for improvement, point them out.
 
 Please score the candidate from 0 to 100 in the following areas. Do not add categories other than the ones provided:
@@ -113,20 +106,25 @@ Respond ONLY with a valid JSON object in this format:
             if (retry > 0) {
               await delay(Math.pow(2, retry) * 1000);
             }
-            
-            const result = await model.generateContent({
-              contents: [{ role: 'user', parts: [{ text: feedbackPrompt }] }]
+
+            const result = await openai.chat.completions.create({
+              model: "llama3-70b-8192",
+              messages: [
+                { role: "system", content: "You are a helpful assistant." },
+                { role: "user", content: feedbackPrompt }
+              ],
+              temperature: 0.7,
+              max_tokens: 2048
             });
-            
-            const response = await result.response;
-            const text = response.text();
+
+            const text = result.choices[0]?.message?.content || "";
             console.log('Raw response start:', text.substring(0, 100));
-            
+
             const cleanedJson = cleanJSONString(text);
             const parsedData = JSON.parse(cleanedJson);
-            
+
             // Validate the response format
-            if (!parsedData.feedback || 
+            if (!parsedData.feedback ||
                 typeof parsedData.communicationSkills !== "number" ||
                 typeof parsedData.technicalKnowledge !== "number" ||
                 typeof parsedData.problemSolving !== "number" ||
@@ -134,7 +132,7 @@ Respond ONLY with a valid JSON object in this format:
                 typeof parsedData.confidenceClarity !== "number") {
               throw new Error('Response missing required fields');
             }
-            
+
             // Delete user answers after feedback is generated
             if (userId) {
               // After successfully generating feedback, delete the user answers
@@ -146,10 +144,10 @@ Respond ONLY with a valid JSON object in this format:
                 // Continue with the response even if cleanup fails
               }
             }
-            
+
             // Return the parsed data
             return NextResponse.json(parsedData);
-            
+
           } catch (error) {
             logErrorDetails(`Retry ${retry + 1}`, error, {
               questionLength: question.length,
@@ -160,13 +158,13 @@ Respond ONLY with a valid JSON object in this format:
             retryError = error;
           }
         }
-        
-        geminiApiKeyManager.markKeyAsFailed(currentKey);
-        console.log(`Marking API key ${currentKey.substring(0, 10)}... as failed after 3 retries`);
+
+        groqApiKeyManager.markKeyAsFailed(currentKey);
+        console.log(`Marking Groq API key ${currentKey.substring(0, 10)}... as failed after 3 retries`);
         lastError = retryError || new Error("Failed to generate content with this key after multiple attempts");
       } catch (error) {
-        geminiApiKeyManager.markKeyAsFailed(currentKey);
-        console.error(`API key ${currentKey.substring(0, 10)}... failed:`, error.message);
+        groqApiKeyManager.markKeyAsFailed(currentKey);
+        console.error(`Groq API key ${currentKey.substring(0, 10)}... failed:`, error.message);
         lastError = error;
       }
     }

@@ -13,9 +13,9 @@ import {
   serverTimestamp, 
   orderBy 
 } from 'firebase/firestore';
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { OpenAI } from "openai";
 import { NextResponse } from 'next/server';
-import { geminiApiKeyManager } from "@/lib/utils";
+import { groqApiKeyManager } from "@/lib/utils";
 
 // Fallback content in case all API keys fail
 const FALLBACK_CONTENT = `
@@ -51,47 +51,60 @@ Sincerely,
 // Helper function to try multiple API keys until one works
 async function generateWithKeyRotation(prompt) {
   // Get all available API keys
-  const apiKeys = geminiApiKeyManager.getAllKeys();
+  const apiKeys = groqApiKeyManager.getAllKeys();
   if (apiKeys.length === 0) {
-    console.error("No Gemini API keys configured");
+    console.error("No Groq API keys configured");
     throw new Error("AI service configuration error. Please contact support.");
   }
-  
+
   // Try API keys until one succeeds or all fail
   let lastError = null;
   for (let attempt = 0; attempt < apiKeys.length; attempt++) {
     // Get the next API key to try
-    const currentKey = geminiApiKeyManager.getNextKey();
-    console.log(`Trying API key ${currentKey.substring(0, 10)}... for cover letter generation`);
-    
+    const currentKey = groqApiKeyManager.getNextKey();
+    console.log(`Trying Groq API key ${currentKey.substring(0, 10)}... for cover letter generation`);
+
     try {
-      // Initialize Gemini with the current key
-      const genAI = new GoogleGenerativeAI(currentKey);
-      const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-      
-      // Generate content with this key
-      const result = await model.generateContent(prompt);
-      const response = result.response;
-      const content = response.text();
-      
+      const openai = new OpenAI({
+        apiKey: currentKey,
+        baseURL: "https://api.groq.com/openai/v1"
+      });
+
+      const result = await openai.chat.completions.create({
+        model: "llama3-70b-8192",
+        messages: [
+          { role: "system", content: "You are a helpful assistant." },
+          { role: "user", content: prompt }
+        ],
+        temperature: 0.5,
+        max_tokens: 2048
+      });
+
+      let content = result.choices[0]?.message?.content || "";
       if (!content || content.trim().length === 0) {
-        throw new Error("Empty response from AI model");
+        throw new Error("Empty response from Groq AI model");
       }
-      
+
+      // Remove lines that are only ===, ---, or similar separators
+      content = content
+        .split('\n')
+        .filter(line => !/^\s*([=\-_*~])\1{2,}\s*$/.test(line))
+        .join('\n');
+
       console.log("Successfully generated cover letter");
       return content.trim();
     } catch (aiError) {
       // Mark the current key as failed
-      geminiApiKeyManager.markKeyAsFailed(currentKey);
-      console.error(`API key ${currentKey.substring(0, 10)}... failed:`, aiError.message);
-      
+      groqApiKeyManager.markKeyAsFailed(currentKey);
+      console.error(`Groq API key ${currentKey.substring(0, 10)}... failed:`, aiError.message);
+
       // Store the error to return if all keys fail
       lastError = aiError;
     }
   }
-  
+
   // If all API keys failed, throw an error or use fallback
-  console.error("All API keys failed for cover letter generation. Using fallback content.");
+  console.error("All Groq API keys failed for cover letter generation. Using fallback content.");
   return FALLBACK_CONTENT;
 }
 
@@ -103,7 +116,7 @@ export async function generateCoverLetter(data) {
   // Build the prompt for the AI model
   const prompt = `Write a professional cover letter for the position of ${data.jobTitle} at ${data.companyName}.\n\nJob Description: ${data.jobDescription}\n\nFormat the letter in markdown.`;
 
-  // Generate the cover letter using Gemini
+  // Generate the cover letter using Groq
   const content = await generateWithKeyRotation(prompt);
 
   return {

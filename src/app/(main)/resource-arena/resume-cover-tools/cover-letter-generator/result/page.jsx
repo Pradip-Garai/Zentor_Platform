@@ -58,7 +58,7 @@ export default function CoverLetterResultPage() {
 
   return (
     <motion.div
-      className="min-h-screen mt-10 flex flex-col items-center justify-center bg-black/80 px-4 py-10"
+      className="min-h-screen mt-10 md:mt-0 flex flex-col items-center justify-center bg-black/80 px-4 py-10"
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6 }}
