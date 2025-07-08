@@ -74,27 +74,7 @@ function AddResume() {
       if (resp?.data?.data?._id) {
         toast.success("Resume created successfully!");
 
-        // Track user activity and update progress
-        try {
-          await fetch("/api/track-activity", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userId: user.id,
-              action: `Created new resume: ${resumeTitle.trim()}`,
-              category: "resume",
-              progressUpdate: {
-                resumeCreated: true,
-              },
-            }),
-          });
-        } catch (trackError) {
-          console.error("Error tracking resume creation:", trackError);
-          // Non-critical error, don't block the user
-        }
-
+        // Remove tracking code
         resetForm();
         navigation("/dashboard/resume/" + resp.data.data._id + "/edit");
       } else {
