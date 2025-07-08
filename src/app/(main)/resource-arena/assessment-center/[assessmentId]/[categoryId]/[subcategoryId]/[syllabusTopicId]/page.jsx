@@ -137,16 +137,95 @@ const QuizPage = () => {
     }));
   };
 
+  // Add state to prevent duplicate submissions
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionLockRef = useRef(false);
+
   const handleSubmitQuiz = async () => {
+    // CRITICAL: Prevent duplicate submissions with multiple layers of protection
+    if (submissionLockRef.current || isSubmitting) {
+      console.warn("🔒 Submission already in progress - preventing duplicate");
+      return;
+    }
+
+    // Set locks to prevent duplicate submissions
+    submissionLockRef.current = true;
+    setIsSubmitting(true);
     setSubmitting(true);
     clearInterval(timerRef.current);
 
     try {
+      console.log("🚀 Starting quiz submission process - SINGLE DOCUMENT ONLY");
+
+      // Generate the document ID immediately - we'll use this to check if a document
+      // already exists for this assessment attempt before proceeding
+      const assessmentDocId = generateConsistentDocumentId(
+        user.uid,
+        categoryId,
+        syllabusTopicId
+      );
+      console.log(`📝 Using deterministic document ID: ${assessmentDocId}`);
+
+      // PRE-CHECK: See if this document already exists to avoid duplicates
+      // This is a critical safeguard to prevent duplicate documents
+      const assessmentDocRef = doc(db, "assessmentResults", assessmentDocId);
+      const existingDoc = await getDoc(assessmentDocRef);
+
+      // Check if document with a recent timestamp exists (within the last 5 minutes)
+      const recentCutoff = new Date();
+      recentCutoff.setMinutes(recentCutoff.getMinutes() - 5);
+
+      if (existingDoc.exists()) {
+        const existingData = existingDoc.data();
+        const existingTimestamp = existingData.lastUpdated?.toDate();
+
+        if (existingTimestamp && existingTimestamp > recentCutoff) {
+          console.warn(
+            "⚠️ DUPLICATE PREVENTION: Recent document already exists for this assessment"
+          );
+          console.log("Using existing document and skipping Firestore write");
+
+          // Still need to get score for navigation
+          const scoreResponse = await fetch("/api/check-answers", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userAnswers, questions }),
+          });
+
+          if (!scoreResponse.ok) {
+            throw new Error(
+              `Error checking answers: ${scoreResponse.statusText}`
+            );
+          }
+
+          const scoreData = await scoreResponse.json();
+
+          // Still save local results for immediate access, but skip Firestore write
+          storeLocalResults(
+            assessmentDocId,
+            scoreData.score,
+            existingData.attempts || 1
+          );
+
+          // Navigate to results page
+          router.push(
+            `/resource-arena/assessment-center/score?score=${scoreData.score}&totalQuestions=${questions.length}&hasDetails=true`
+          );
+          console.log(
+            "🏁 Using existing assessment document - duplicate prevented"
+          );
+          return;
+        } else {
+          console.log(
+            "Existing document found but it's not recent - will update it"
+          );
+        }
+      }
+
+      // Step 1: Calculate scores via API
       const scoreResponse = await fetch("/api/check-answers", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userAnswers, questions }),
       });
 
@@ -162,9 +241,180 @@ const QuizPage = () => {
       }
 
       const scoreData = await scoreResponse.json();
-      console.log("Quiz Score:", scoreData.score);
+      console.log("✅ Quiz Score calculated:", scoreData.score);
 
-      // Save quiz details for score breakdown
+      // Step 2: Calculate metrics from user answers
+      const correct = Object.keys(userAnswers).filter((questionId) => {
+        const question = questions.find((q) => q.id === questionId);
+        return question && userAnswers[questionId] === question.correctAnswer;
+      }).length;
+
+      const incorrect = Object.keys(userAnswers).length - correct;
+      const unattempted = questions.length - Object.keys(userAnswers).length;
+
+      // Step 3: Create the details object - NEVER TO BE SAVED TO FIRESTORE
+      // This is ONLY for local state and will NEVER be written to Firestore
+      const detailsObject = {
+        assessmentName: syllabusTopic,
+        questions: questions.map((q) => ({
+          id: q.id,
+          text: q.text,
+          correctAnswer: q.correctAnswer,
+          userAnswer: userAnswers[q.id] || null,
+          isCorrect: userAnswers[q.id] === q.correctAnswer,
+        })),
+        attempted: Object.keys(userAnswers).length,
+        correct,
+        incorrect,
+        unattempted,
+      };
+
+      // Step 4: Create the Firestore document - EXPLICITLY WITHOUT details field
+      // IMPORTANT: This is the ONLY object that will be written to Firestore
+      const firestoreAssessmentResult = {
+        userId: user.uid,
+        category: categoryId,
+        completed: true,
+        completedAt: serverTimestamp(), // Use Firestore server timestamp for consistent dates
+        lastUpdated: serverTimestamp(),
+        correct,
+        incorrect,
+        unattempted,
+        attempts: existingDoc.exists()
+          ? (existingDoc.data().attempts || 0) + 1
+          : 1,
+        rawScore: scoreData.rawScore || scoreData.score,
+        score: scoreData.score,
+        totalQuestions: questions.length,
+        correctAnswers: correct, // For backward compatibility
+        title: syllabusTopic, // For displaying on dashboard
+        assessmentType: syllabusTopic, // For backward compatibility
+        assessmentId: assessmentDocId, // Store the same ID as the document ID for reference
+        // The details field is INTENTIONALLY EXCLUDED from Firestore document
+
+        // Add a submissionId to help identify possible duplicates
+        submissionId: `${Date.now()}_${Math.random()
+          .toString(36)
+          .substring(2, 9)}`,
+      };
+
+      // Step 5: Multiple safety checks to ensure details field is NEVER included
+      if ("details" in firestoreAssessmentResult) {
+        console.error(
+          "🚨 CRITICAL ERROR: details field detected in Firestore object!"
+        );
+        delete firestoreAssessmentResult.details;
+      }
+
+      // Verify keys for logging
+      console.log(
+        "📤 Firestore document fields:",
+        Object.keys(firestoreAssessmentResult)
+      );
+      console.log(
+        "📋 Details object fields (local only):",
+        Object.keys(detailsObject)
+      );
+      console.log(
+        "� Details EXCLUDED from Firestore:",
+        !("details" in firestoreAssessmentResult)
+      );
+
+      // Step 6: SINGLE WRITE to Firestore - Using setDoc with deterministic ID
+      // This is the ONLY write operation to Firestore in the entire submission process
+      console.log(
+        "💾 EXECUTING SINGLE FIRESTORE WRITE at",
+        new Date().toISOString()
+      );
+      await setDoc(assessmentDocRef, firestoreAssessmentResult);
+      console.log(
+        "✅ Assessment saved successfully (1 document, no details field)"
+      );
+
+      // Step 7: Store local results for immediate access (details included here ONLY)
+      storeLocalResults(
+        assessmentDocId,
+        scoreData.score,
+        firestoreAssessmentResult.attempts
+      );
+
+      // Step 8: Navigate to results page
+      router.push(
+        `/resource-arena/assessment-center/score?score=${scoreData.score}&totalQuestions=${questions.length}&hasDetails=true`
+      );
+      console.log(
+        "🏁 Assessment submission complete - ONE document saved to Firestore"
+      );
+    } catch (err) {
+      console.error("❌ Error in quiz submission process:", err);
+      setError(err.message);
+      setSubmitting(false);
+    } finally {
+      // Reset submission locks
+      setTimeout(() => {
+        submissionLockRef.current = false;
+        setIsSubmitting(false);
+      }, 5000); // Keep lock for 5 seconds to prevent rapid re-submissions
+    }
+  };
+
+  // Helper function to store results locally - NO Firestore writes
+  const storeLocalResults = (docId, score, attempts) => {
+    try {
+      // Calculate metrics for local storage
+      const correct = Object.keys(userAnswers).filter((questionId) => {
+        const question = questions.find((q) => q.id === questionId);
+        return question && userAnswers[questionId] === question.correctAnswer;
+      }).length;
+
+      const incorrect = Object.keys(userAnswers).length - correct;
+      const unattempted = questions.length - Object.keys(userAnswers).length;
+
+      // Create local-only details object
+      const detailsObject = {
+        assessmentName: syllabusTopic,
+        questions: questions.map((q) => ({
+          id: q.id,
+          text: q.text,
+          correctAnswer: q.correctAnswer,
+          userAnswer: userAnswers[q.id] || null,
+          isCorrect: userAnswers[q.id] === q.correctAnswer,
+        })),
+        attempted: Object.keys(userAnswers).length,
+        correct,
+        incorrect,
+        unattempted,
+      };
+
+      // Create the full result object for local storage ONLY - includes details
+      const fullAssessmentResult = {
+        userId: user.uid,
+        category: categoryId,
+        docId: docId,
+        completed: true,
+        completedAt: new Date().toISOString(), // Use ISO string for local storage
+        correct,
+        incorrect,
+        unattempted,
+        attempts: attempts,
+        score: score,
+        totalQuestions: questions.length,
+        correctAnswers: correct,
+        title: syllabusTopic,
+        assessmentType: syllabusTopic,
+        details: detailsObject, // Details ONLY included in local storage
+      };
+
+      // Save to localStorage for immediate access without re-fetching
+      localStorage.setItem(
+        "zentor-assessment-details",
+        JSON.stringify(fullAssessmentResult)
+      );
+      console.log(
+        "📦 Full results with details saved to localStorage (not Firestore)"
+      );
+
+      // Also save in original format for backward compatibility
       localStorage.setItem(
         "zentor-quiz-details",
         JSON.stringify({
@@ -174,163 +424,9 @@ const QuizPage = () => {
           title: `${syllabusTopic} Quiz`,
         })
       );
-
-      // Calculate correct and incorrect answers count
-      const correct = Object.keys(userAnswers).filter((questionId) => {
-        const question = questions.find((q) => q.id === questionId);
-        return question && userAnswers[questionId] === question.correctAnswer;
-      }).length;
-
-      const incorrect = Object.keys(userAnswers).length - correct;
-      const unattempted = questions.length - Object.keys(userAnswers).length;
-
-      // Create assessment result document
-      const now = new Date();
-
-      // STEP 1: Create the details object separately first - this will NEVER be saved to Firestore
-      const detailsObject = {
-        assessmentName: syllabusTopic,
-        questions: questions.map((q) => ({
-          id: q.id,
-          text: q.text,
-          correctAnswer: q.correctAnswer,
-          userAnswer: userAnswers[q.id] || null,
-        })),
-        attempted: Object.keys(userAnswers).length,
-        correct,
-        incorrect,
-        unattempted,
-      };
-
-      // STEP 2: Create the assessment result object WITHOUT the details field
-      // This is the ONLY object that will be saved to Firestore
-      const firestoreAssessmentResult = {
-        userId: user.uid,
-        category: categoryId,
-        completed: true,
-        completedAt: serverTimestamp(), // Use Firestore server timestamp for consistent dates
-        lastUpdated: serverTimestamp(), // Use Firestore server timestamp for consistent dates
-        correct,
-        incorrect,
-        unattempted,
-        attempts: 1,
-        rawScore: scoreData.rawScore || scoreData.score, // Use rawScore if available
-        score: scoreData.score,
-        totalQuestions: questions.length,
-        correctAnswers: correct, // For backward compatibility
-        title: syllabusTopic, // For displaying on dashboard
-        assessmentType: syllabusTopic, // For backward compatibility
-        // Unique identifier for this assessment to prevent duplicates
-        assessmentId: generateConsistentDocumentId(
-          user.uid,
-          categoryId,
-          syllabusTopicId
-        ),
-        // Do NOT include the details field here
-      };
-
-      // STEP 3: For local use only, create a combined object that includes details
-      // This object is NEVER saved to Firestore, only used in memory and localStorage
-      const fullAssessmentResult = {
-        ...firestoreAssessmentResult,
-        details: detailsObject,
-      };
-
-      // IMPORTANT: Only firestoreAssessmentResult will be saved to Firestore
-      // The details object is available in fullAssessmentResult.details but never saved
-      console.log(
-        "Saving assessment result to Firestore (WITHOUT details):",
-        firestoreAssessmentResult
-      );
-      console.log(
-        "Details object available in memory:",
-        fullAssessmentResult.details
-      );
-
-      // Define a document ID based on user and assessment type to ensure uniqueness
-      const assessmentDocId = generateConsistentDocumentId(
-        user.uid,
-        categoryId,
-        syllabusTopicId
-      );
-
-      // Verify no details field is present before saving
-      if (firestoreAssessmentResult.details) {
-        console.error(
-          "CRITICAL ERROR: details field still present in Firestore object - removing it"
-        );
-        delete firestoreAssessmentResult.details; // Safety deletion
-      }
-
-      // Double check our object structure
-      console.log(
-        "Keys in firestoreAssessmentResult:",
-        Object.keys(firestoreAssessmentResult)
-      );
-      console.log(
-        "Keys in fullAssessmentResult:",
-        Object.keys(fullAssessmentResult)
-      );
-      console.log(
-        "Is details in firestoreAssessmentResult?",
-        Object.keys(firestoreAssessmentResult).includes("details")
-      );
-
-      // ONE-ATTEMPT WRITE: Try to save the document once with proper error handling
-      try {
-        console.log(
-          `Using deterministic assessment document ID: ${assessmentDocId}`
-        );
-
-        // Get a direct reference to the document we want to save/update
-        const assessmentDocRef = doc(db, "assessmentResults", assessmentDocId);
-
-        // Check if document with this ID already exists (direct check)
-        const docSnap = await getDoc(assessmentDocRef);
-
-        if (docSnap.exists()) {
-          // Document exists, update the attempts counter
-          console.log(
-            `Updating existing assessment document: ${assessmentDocId}`
-          );
-          firestoreAssessmentResult.attempts =
-            (docSnap.data().attempts || 0) + 1;
-
-          // Use the existing document reference for the update
-          await setDoc(assessmentDocRef, firestoreAssessmentResult);
-        } else {
-          // Create new document with our deterministic ID
-          console.log(`Creating new assessment document: ${assessmentDocId}`);
-          await setDoc(assessmentDocRef, firestoreAssessmentResult);
-        }
-
-        console.log(
-          "Assessment successfully saved to Firestore (without details field)"
-        );
-      } catch (err) {
-        console.error("Error saving assessment:", err);
-        setError("Failed to save assessment results. Please try again.");
-      }
-
-      // Store the details in local storage for use on the score page
-      // This prevents having to fetch them back from the database
-      localStorage.setItem(
-        "zentor-assessment-details",
-        JSON.stringify({
-          ...fullAssessmentResult,
-          // Format completedAt for storage since serverTimestamp() isn't JSON serializable
-          completedAt: new Date().toISOString(),
-        })
-      );
-
-      // Navigate to the score page with score and total questions as query params
-      router.push(
-        `/resource-arena/assessment-center/score?score=${scoreData.score}&totalQuestions=${questions.length}&hasDetails=true`
-      );
-    } catch (err) {
-      console.error("Error submitting quiz:", err);
-      setError(err.message);
-      setSubmitting(false);
+    } catch (localErr) {
+      console.error("Error saving results to localStorage:", localErr);
+      // Non-critical error, continue with navigation
     }
   };
 
