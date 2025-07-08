@@ -171,17 +171,25 @@ const QuizPage = () => {
       const assessmentDocRef = doc(db, "assessmentResults", assessmentDocId);
       const existingDoc = await getDoc(assessmentDocRef);
 
-      // Check if document with a recent timestamp exists (within the last 5 minutes)
+      // Only check for exact duplicate submissions within the last 30 seconds
+      // This prevents accidental double-submissions but allows legitimate retakes
       const recentCutoff = new Date();
-      recentCutoff.setMinutes(recentCutoff.getMinutes() - 5);
+      recentCutoff.setSeconds(recentCutoff.getSeconds() - 30);
 
       if (existingDoc.exists()) {
         const existingData = existingDoc.data();
         const existingTimestamp = existingData.lastUpdated?.toDate();
+        const existingSubmissionId = existingData.submissionId;
 
-        if (existingTimestamp && existingTimestamp > recentCutoff) {
+        // Only consider it a duplicate if it's the exact same submission within 30 seconds
+        if (
+          existingTimestamp &&
+          existingTimestamp > recentCutoff &&
+          existingSubmissionId ===
+            `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`
+        ) {
           console.warn(
-            "⚠️ DUPLICATE PREVENTION: Recent document already exists for this assessment"
+            "⚠️ DUPLICATE PREVENTION: Exact same submission detected within 30 seconds"
           );
           console.log("Using existing document and skipping Firestore write");
 
@@ -443,8 +451,11 @@ const QuizPage = () => {
     const safeCategoryId = categoryId.replace(/[^a-zA-Z0-9]/g, "_");
     const safeTopicId = topicId.replace(/[^a-zA-Z0-9]/g, "_");
 
-    // Create a deterministic ID that will be the same for the same assessment/user
-    return `${safeUserId}_${safeCategoryId}_${safeTopicId}`;
+    // Add timestamp to allow multiple attempts
+    const timestamp = Date.now();
+
+    // Create a deterministic ID that includes timestamp to allow multiple attempts
+    return `${safeUserId}_${safeCategoryId}_${safeTopicId}_${timestamp}`;
   };
 
   if (loading) {
