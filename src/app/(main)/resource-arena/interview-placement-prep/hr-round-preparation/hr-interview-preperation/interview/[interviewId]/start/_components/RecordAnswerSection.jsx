@@ -9,8 +9,6 @@ import React, { useEffect, useState, Fragment } from "react";
 import Webcam from "react-webcam";
 import { Mic, StopCircle, AlertCircle, Video, VideoOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { db } from "@/lib/firebase";
-import { collection, addDoc, doc, updateDoc, deleteField } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -104,31 +102,26 @@ function RecordAnswerSection({
             4
         );
 
-        // Save to database (only store the feedback data, not the questions and answers)
-        await addDoc(collection(db, "hrInterviewFeedback"), {
-          mockIdRef: interviewData?.mockId,
-          feedback,
-          communicationSkills,
-          problemSolving,
-          culturalRoleFit,
-          confidenceClarity,
-          rating,
-          userEmail: user?.email,
-          createdAt: new Date().toISOString(),
-        });
-        
-        // Clean up the interview data by removing the questions and answers
-        if (interviewData?.id) {
-          try {
-            const interviewRef = doc(db, "hrInterviews", interviewData.id);
-            // Update the document to remove the detailed question data
-            await updateDoc(interviewRef, {
-              jsonMockResp: deleteField() // Remove the questions/answers field
-            });
-            console.log("Questions and answers deleted successfully");
-          } catch (error) {
-            console.error("Error deleting questions and answers:", error);
+        // Save feedback to localStorage
+        const key = `hrInterviewFeedback_${interviewData?.mockId}`;
+        let feedbackArr = [];
+        if (typeof window !== "undefined") {
+          const existing = localStorage.getItem(key);
+          if (existing) {
+            feedbackArr = JSON.parse(existing);
           }
+          feedbackArr.push({
+            mockIdRef: interviewData?.mockId,
+            feedback,
+            communicationSkills,
+            problemSolving,
+            culturalRoleFit,
+            confidenceClarity,
+            rating,
+            userEmail: user?.email,
+            createdAt: new Date().toISOString(),
+          });
+          localStorage.setItem(key, JSON.stringify(feedbackArr));
         }
 
         toast.success("Your answer was recorded successfully", {
