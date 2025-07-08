@@ -566,20 +566,11 @@ function DashboardContent() {
             // Create a unique key for each assessment type
             const uniqueKey = `${data.category || "unknown"}-${
               data.title || data.assessmentType || "unknown"
-            }`;
+            }-${data.completedAt || data.timestamp}`; // Added timestamp to make each attempt unique
             console.log("Assessment unique key:", uniqueKey);
 
-            // Since we're processing newest first, only add if not already present
-            if (!uniqueAssessmentsMap.has(uniqueKey)) {
-              console.log("Adding assessment to map:", uniqueKey);
-              uniqueAssessmentsMap.set(uniqueKey, processedAssessment);
-            } else {
-              console.log(
-                "Skipping duplicate assessment:",
-                uniqueKey,
-                "because a newer one exists"
-              );
-            }
+            // Since each attempt is now unique, we'll always add it
+            uniqueAssessmentsMap.set(uniqueKey, processedAssessment);
           });
 
           // Convert map values to array
