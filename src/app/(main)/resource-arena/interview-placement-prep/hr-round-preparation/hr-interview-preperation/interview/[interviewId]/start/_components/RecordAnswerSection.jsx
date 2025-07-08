@@ -66,7 +66,6 @@ function RecordAnswerSection({
       }
 
       setProcessingAnswer(true);
-      toast.info("Processing your answer...");
 
       try {
         const response = await fetch("/api/generate-hr-feedback", {
@@ -91,7 +90,6 @@ function RecordAnswerSection({
         const {
           feedback,
           communicationSkills,
-          technicalKnowledge,
           problemSolving,
           culturalRoleFit,
           confidenceClarity,
@@ -100,11 +98,10 @@ function RecordAnswerSection({
         // Calculate average rating
         const rating = Math.round(
           (communicationSkills +
-            technicalKnowledge +
             problemSolving +
             culturalRoleFit +
             confidenceClarity) /
-            5
+            4
         );
 
         // Save to database (only store the feedback data, not the questions and answers)
@@ -112,7 +109,6 @@ function RecordAnswerSection({
           mockIdRef: interviewData?.mockId,
           feedback,
           communicationSkills,
-          technicalKnowledge,
           problemSolving,
           culturalRoleFit,
           confidenceClarity,
@@ -317,47 +313,8 @@ function RecordAnswerSection({
           </div>
         )}
       </div>
-
-      {/* Processing overlay */}
-      {processingAnswer && <ProcessingOverlay />}
     </div>
   );
 }
-
-// Mini loading overlay component for processing state
-const ProcessingOverlay = ({ message = "Processing your answer..." }) => (
-  <AnimatePresence mode="wait">
-    <motion.div
-      key="processing-overlay"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm rounded-lg"
-    >
-      <div className="flex flex-col items-center space-y-4">
-        <div className="relative w-12 h-12">
-          <Image
-            src="/zentor2.svg"
-            alt="Zentor Logo"
-            fill
-            className="object-contain"
-            priority
-          />
-        </div>
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{
-            duration: 1.5,
-            repeat: Infinity,
-            ease: "linear"
-          }}
-          className="absolute w-16 h-16 border-t-2 border-gray-200/60 rounded-full"
-        />
-        <p className="text-foreground/90 font-medium mt-4 text-sm">{message}</p>
-      </div>
-    </motion.div>
-  </AnimatePresence>
-);
 
 export default RecordAnswerSection;

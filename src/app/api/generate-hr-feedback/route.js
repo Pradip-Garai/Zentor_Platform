@@ -82,7 +82,6 @@ export async function POST(request) {
 
 Please score the candidate from 0 to 100 in the following areas. Do not add categories other than the ones provided:
 - Communication Skills: Clarity, articulation, structured responses.
-- Technical Knowledge: Understanding of key concepts for the role.
 - Problem-Solving: Ability to analyze problems and propose solutions.
 - Cultural & Role Fit: Alignment with company values and job role.
 - Confidence & Clarity: Confidence in responses, engagement, and clarity.
@@ -93,7 +92,6 @@ User Answer: ${userAnswer}
 Respond ONLY with a valid JSON object in this format:
 {
   "communicationSkills": <score>,
-  "technicalKnowledge": <score>,
   "problemSolving": <score>,
   "culturalRoleFit": <score>,
   "confidenceClarity": <score>,
@@ -126,7 +124,6 @@ Respond ONLY with a valid JSON object in this format:
             // Validate the response format
             if (!parsedData.feedback ||
                 typeof parsedData.communicationSkills !== "number" ||
-                typeof parsedData.technicalKnowledge !== "number" ||
                 typeof parsedData.problemSolving !== "number" ||
                 typeof parsedData.culturalRoleFit !== "number" ||
                 typeof parsedData.confidenceClarity !== "number") {
