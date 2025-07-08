@@ -11,8 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
-import { db } from "@/lib/firebase";
-import { collection, addDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -31,6 +29,7 @@ function AddNewInterview() {
   const [redirecting, setRedirecting] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
+  const [interviewSession, setInterviewSession] = useState(null);
 
   // Define loading steps for multi-step loader
   const interviewLoadingSteps = [
@@ -94,33 +93,24 @@ function AddNewInterview() {
       }
 
       const data = await response.json();
-      const MockJsonResp = JSON.stringify(data);
-      console.log(JSON.parse(MockJsonResp));
-      setJsonResponse(MockJsonResp);
-
-      if (MockJsonResp) {
-        const newMockId = uuidv4();
-        const docRef = await addDoc(collection(db, "hrInterviews"), {
-          mockId: newMockId,
-          jsonMockResp: MockJsonResp,
-          jobPosition: jobPosition,
+      setJsonResponse(data);
+      // Generate a temporary mockId for this session
+      const tempMockId = uuidv4();
+      // Store the interview data in sessionStorage
+      sessionStorage.setItem(
+        `zentor-hr-interview-${tempMockId}`,
+        JSON.stringify({
+          questions: data.interviewQuestions,
+          jobPosition,
           jobDesc: jobDescription,
-          jobExperience: jobExperience,
-          createdBy: user?.email,
+          jobExperience,
           createdAt: new Date().toLocaleDateString("en-GB"),
-        });
-        
-        console.log("inserted ID ", docRef.id);
-        if (docRef) {
-          // Show redirecting state
-          setRedirecting(true);
-          // Use absolute path for redirect
-          router.push(
-            "/resource-arena/interview-placement-prep/hr-round-preparation/hr-interview-preperation/interview/" +
-              newMockId
-          );
-        }
-      }
+        })
+      );
+      setRedirecting(true);
+      router.push(
+        `/resource-arena/interview-placement-prep/hr-round-preparation/hr-interview-preperation/interview/${tempMockId}/start`
+      );
     } catch (err) {
       console.error(err);
       toast.error("Failed to generate HR interview questions. Please try again.");
@@ -150,6 +140,9 @@ function AddNewInterview() {
                 <div className="mb-7 text-sm text-muted-foreground">
                   Add details about the job position, a brief job description,
                   and required years of experience for the HR interview round.
+                  <div className="mt-2 text-yellow-600 font-semibold">
+                    <strong>Note:</strong> Your interview questions, answers, and feedback are <u>not stored</u>. Once you leave or refresh the page, your data will be lost.
+                  </div>
                 </div>
                 <form onSubmit={onSubmit}>
                   <div className="space-y-4">

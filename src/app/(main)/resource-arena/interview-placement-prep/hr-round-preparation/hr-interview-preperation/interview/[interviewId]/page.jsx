@@ -77,7 +77,8 @@ export default function Interview() {
               Mock Interview. It has 5 questions which you can answer, and at
               the end, you'll get a report based on your answers. <br />
               <strong>NOTE:</strong> We never record your video. You can disable
-              webcam access anytime.
+              webcam access anytime.<br />
+              <span className="block mt-2 text-red-700 font-semibold">Your questions, answers, and feedback are <u>not stored</u>. Once you leave or refresh this page, your data will be lost.</span>
             </h2>
           </div>
         </div>
