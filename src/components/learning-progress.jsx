@@ -162,7 +162,7 @@ export function LearningProgress({
       return;
     }
 
-    // Update local state first for faster UI response
+    // Update local state only
     setCompletedTopics((prev) => {
       const newSet = new Set(prev);
       if (isCompleting) {
@@ -173,57 +173,28 @@ export function LearningProgress({
       return newSet;
     });
 
-    // Try to update in Firebase if possible
+    // Save to localStorage for persistence
     try {
-      const auth = getAuth();
-      const user = auth.currentUser;
+      localStorage.setItem(
+        "completedTopics",
+        JSON.stringify(Array.from(completedTopics))
+      );
 
-      if (user) {
-        // Map topic text to Firebase field names
-        const topicFieldMap = {
-          "Resume Created": "resumeCreated",
-          "Cover Letter Generated": "coverLetterGenerated",
-          "First Assessment Completed": "firstAssessmentCompleted", // This won't be manually updated
-          "Profile Completed": "profileCompleted",
-          "Joined Community": "joinedCommunity",
-        };
-
-        const fieldName = topicFieldMap[topic];
-
-        if (fieldName) {
-          // Update progress in Firebase
-          await updateUserProgress(user.uid, {
-            [fieldName]: isCompleting,
-          });
-
-          // Show toast notification
-          const actionText = isCompleting
-            ? `Completed: ${topic}`
-            : `Marked incomplete: ${topic}`;
-
-          toast({
-            title: isCompleting ? "Progress updated" : "Progress changed",
-            description: actionText,
-            duration: 3000,
-          });
-        }
-      }
-    } catch (error) {
-      console.error("Error updating progress in Firebase:", error);
-      // Revert local state if Firebase update fails
-      setCompletedTopics((prev) => {
-        const newSet = new Set(prev);
-        if (isCompleting) {
-          newSet.delete(topic);
-        } else {
-          newSet.add(topic);
-        }
-        return newSet;
-      });
+      // Show toast notification
+      const actionText = isCompleting
+        ? `Completed: ${topic}`
+        : `Marked incomplete: ${topic}`;
 
       toast({
+        title: isCompleting ? "Progress updated" : "Progress changed",
+        description: actionText,
+        duration: 3000,
+      });
+    } catch (error) {
+      console.error("Error saving progress:", error);
+      toast({
         title: "Error",
-        description: "Failed to update progress. Please try again.",
+        description: "Failed to save progress. Please try again.",
         variant: "destructive",
         duration: 3000,
       });
