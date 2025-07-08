@@ -65,12 +65,12 @@ export default function CoverLetterResultPage() {
     >
       <div className="w-full max-w-6xl mx-auto">
         <motion.div
-          className="rounded-2xl p- md:p-12 mb-8"
+          className="md:p-12 mb-8"
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
         >
-          <h2 className="text-3xl md:text-4xl font-extrabold text-center mb-6 bg-primary text-transparent bg-clip-text drop-shadow-lg">
+          <h2 className="text-2xl md:text-4xl font-extrabold text-center mb-6 bg-primary text-transparent bg-clip-text drop-shadow-lg">
             Your Generated Cover Letter
           </h2>
           <div className="flex flex-col sm:flex-row justify-end gap-3 mb-4">
