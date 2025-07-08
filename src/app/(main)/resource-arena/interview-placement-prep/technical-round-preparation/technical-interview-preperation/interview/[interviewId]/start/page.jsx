@@ -97,6 +97,7 @@ function StartInterview({ params }) {
           body: JSON.stringify({
             question: ansObj.question,
             answer: ansObj.userAnswer,
+            expectedAnswer: mockInterviewQuestion[ansObj.questionIndex]?.answer || '',
             userInfo: {
               position: interviewData.jobPosition || '',
               experience: interviewData.jobExperience || '',

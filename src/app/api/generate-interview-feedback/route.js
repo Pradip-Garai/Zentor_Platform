@@ -45,9 +45,9 @@ const cleanJSONString = (text) => {
 
 export async function POST(request) {
   try {
-    const { question, answer, userInfo, userId } = await request.json();
-    if (!question || !answer) {
-      return NextResponse.json({ error: "Missing question or answer" }, { status: 400 });
+    const { question, answer, expectedAnswer, userInfo, userId } = await request.json();
+    if (!question || !answer || !expectedAnswer) {
+      return NextResponse.json({ error: "Missing question, answer, or expectedAnswer" }, { status: 400 });
     }
     console.log("Generating feedback for:", { question: question.substring(0, 50) + "..." });
     const apiKeys = groqApiKeyManager.getAllKeys();
@@ -73,7 +73,7 @@ export async function POST(request) {
 
 Question: ${question}
 
-Expected answer: ${answer}
+Expected answer: ${expectedAnswer}
 
 Candidate's answer: ${answer}
 
