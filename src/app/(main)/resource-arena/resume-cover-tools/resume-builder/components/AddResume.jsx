@@ -70,7 +70,7 @@ function AddResume() {
         createdAt: new Date().toISOString(),
       };
       // Use API route instead of direct Firestore
-      const resp = await fetch("/api/resume-builder", {
+      const resp = await fetch("/api/resume", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
