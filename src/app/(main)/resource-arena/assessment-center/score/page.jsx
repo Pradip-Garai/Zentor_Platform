@@ -147,8 +147,6 @@ const ScoreContent = () => {
         }
 
         // FALLBACK ONLY: Save score through API endpoint if not already saved
-        // This should only happen if the user somehow reached the score page without
-        // going through the normal quiz submission process
         console.log(
           "⚠️ FALLBACK: Saving assessment via API route (should be rare)"
         );
