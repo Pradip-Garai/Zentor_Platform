@@ -39,6 +39,7 @@ import {
   Legend,
 } from "chart.js";
 import { TrendingUp, Users, Target, MessageSquare } from "lucide-react";
+import Link from "next/link";
 
 // Register ChartJS components
 ChartJS.register(
@@ -807,15 +808,23 @@ function DashboardContent() {
               },
             }}
           >
-            <Button
-              variant="outline"
-              onClick={() => router.push("/contact")}
-              size="lg"
-              className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border-zinc-700 hover:border-zinc-600 gap-2"
-            >
-              <MessageSquare className="w-4 h-4" />
-              Contact Support
-            </Button>
+             {/* Feedback Section */}
+                 <div className="mt-16 flex flex-col items-center justify-center w-full">
+                   <div className="max-w-xl w-full bg-muted/30 rounded-lg p-6 flex flex-col items-center shadow-sm border border-border/30">
+                     <h3 className="text-xl font-semibold mb-2 flex items-center gap-2">
+                       <span role="img" aria-label="feedback">💬</span>
+                       We value your feedback!
+                     </h3>
+                     <p className="text-center text-muted-foreground mb-4 text-sm">
+                       Help us improve Zentor by sharing your thoughts, suggestions, or reporting any issues you faced while using the website.
+                     </p>
+                     <Button asChild className="w-full sm:w-auto">
+                       <Link href="/contact">
+                         Give Feedback
+                       </Link>
+                     </Button>
+                   </div>
+                 </div>
           </motion.div>
         </motion.div>
       </div>
