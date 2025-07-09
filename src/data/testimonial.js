@@ -1,4 +1,3 @@
-import { a } from "framer-motion/dist/types.d-D0HXPxHm";
 
 export const testimonial = [
     {
