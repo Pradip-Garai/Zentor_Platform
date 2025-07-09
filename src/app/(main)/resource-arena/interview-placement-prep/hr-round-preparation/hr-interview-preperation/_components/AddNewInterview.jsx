@@ -123,7 +123,7 @@ function AddNewInterview() {
   };
 
   return (
-    <div>
+    <div className="px-3 md:px-0">
       <div
         className="bg-card border p-10 rounded-xl hover:border-primary hover:shadow-md cursor-pointer transition-all"
         onClick={() => setOpenDialog(true)}

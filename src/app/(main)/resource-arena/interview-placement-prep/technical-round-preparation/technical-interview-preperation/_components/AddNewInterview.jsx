@@ -11,8 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
-import { resourcesDb as db } from "@/lib/firebase";
-import { collection, addDoc } from "firebase/firestore";
 import { v4 as uuidv4 } from "uuid";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
@@ -90,22 +88,18 @@ function AddNewInterview() {
       
       if (questions.length > 0) {
         const newMockId = uuidv4();
-        const docRef = await addDoc(collection(db, "resource"), {
-          type: "interview",
-          mockId: newMockId,
-          jsonMockResp: JSON.stringify(questions),
-          jobPosition: jobPosition,
-          jobDesc: jobDescription,
-          jobExperience: jobExperience,
-          numQuestions: numQuestions,
-          createdBy: user.email,
-          createdAt: new Date().toLocaleString(),
-        });
-
-        // Set redirecting state to show loading screen
+        sessionStorage.setItem(
+          `zentor-technical-interview-${newMockId}`,
+          JSON.stringify({
+            questions,
+            jobPosition,
+            jobDesc: jobDescription,
+            jobExperience,
+            numQuestions,
+            createdAt: new Date().toLocaleString(),
+          })
+        );
         setRedirecting(true);
-        
-        // Navigate to the interview page
         setTimeout(() => {
           router.push(
             `/resource-arena/interview-placement-prep/technical-round-preparation/technical-interview-preperation/interview/${newMockId}`
@@ -124,7 +118,7 @@ function AddNewInterview() {
   };
 
   return (
-    <div>
+    <div className="px-3 md:px-0">
       <div
         className="bg-card border p-10 rounded-xl hover:border-primary hover:shadow-md cursor-pointer transition-all"
         onClick={() => setOpenDialog(true)}
