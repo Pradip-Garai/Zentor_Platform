@@ -17,7 +17,7 @@ const tools = [
       "Role-based customization",
       "Professional formatting options",
       "Multiple export formats",
-    ],
+    ],  
   },
   {
     title: "ATS Resume Builder",
