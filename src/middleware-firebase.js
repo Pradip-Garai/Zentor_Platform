@@ -8,7 +8,7 @@ const adminProtectedRoutes = [
   "/operations-dashboard",
   "/add-company",
   "/edit-company",
-  "/add-resources",
+  "/add-resources", 
   "/edit-resource",
   "/add-paid-resources",
   "/edit-paid-resources",
