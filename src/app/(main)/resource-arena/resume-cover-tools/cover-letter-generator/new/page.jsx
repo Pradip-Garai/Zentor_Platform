@@ -18,7 +18,7 @@ export default function NewCoverLetterPage() {
     }
   }, [user, loading, router]);
     return (
-    <div className="container mt-6 bg-gradient-to-b from-black/70 to-black/90 px-4 mx-auto py-8">
+    <div className="container mt-8 bg-gradient-to-b from-black/70 to-black/90 px-4 mx-auto py-8">
       <div className="pb-8 mx-auto flex flex-col items-center">
         <h2 className="text-4xl font-bold bg-primary
        text-transparent bg-clip-text">

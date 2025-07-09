@@ -20,7 +20,7 @@ const tools = [
     ],
   },
   {
-    title: "Resume Builder",
+    title: "ATS Resume Builder",
     description:
       "Build a professional resume with our easy-to-use tools and templates",
     link: "/resource-arena/resume-cover-tools/ats-resume-builder",

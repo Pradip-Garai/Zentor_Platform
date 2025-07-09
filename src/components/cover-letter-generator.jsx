@@ -188,7 +188,7 @@ export default function CoverLetterGenerator() {
                   </motion.div>
                 </CardHeader>
                 <CardContent>
-                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-6">
+                  <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-1">
                     <motion.div
                       className="grid grid-cols-1 md:grid-cols-2 gap-5"
                       initial={{ opacity: 0, y: 20 }}
