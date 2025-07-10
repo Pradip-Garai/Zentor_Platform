@@ -234,51 +234,95 @@ export default function ATSResumeChecker() {
           )}
           {/* NEW: Structured Resume Analysis */}
           {structured && (
-            <div className="mt-6 bg-zinc-100/90 dark:bg-zinc-900/90 p-3 md:p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xl">
-              <h2 className="text-2xl font-bold mb-6 text-primary text-center">
+            <div className="mt-6 bg-zinc-100/90 dark:bg-zinc-900/90 p-3 md:p-8 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xl max-w-4xl mx-auto">
+              <h2 className="text-3xl font-bold mb-8 text-primary text-center">
                 Resume Analysis
               </h2>
-              <div className="mb-4 text-base">
-                <span className="font-semibold text-xl text-zinc-800 dark:text-zinc-200">
+              {/* Overview */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Overview:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.overview}</span>
+              </div>
+              {/* Match Score & Strength */}
+              <div className="mb-6 flex flex-wrap gap-6 items-center">
+                <span className="font-semibold text-2xl text-zinc-800 dark:text-zinc-200">
                   Match Score: {structured.matchScore}%
                 </span>
-                <span className="ml-6 font-semibold text-xl text-blue-700 dark:text-blue-300">
+                <span className="font-semibold text-2xl text-blue-700 dark:text-blue-300">
                   Resume Strength: {structured.resumeStrength}
                 </span>
               </div>
-              <div className="mb-4">
-                <span className="font-semibold text-green-700 dark:text-green-300 text-lg">
-                  Matched Keywords:
-                </span>
-                <span className="ml-2 text-base text-green-700 dark:text-green-300">
-                  {structured.matchedKeywords && structured.matchedKeywords.length > 0
-                    ? structured.matchedKeywords.join(", ")
-                    : "None"}
-                </span>
+              {/* Job Description Breakdown */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Job Description Breakdown (Key Requirements):</span>
+                <pre className="text-base text-gray-700 dark:text-gray-300 whitespace-pre-wrap bg-zinc-200/40 dark:bg-zinc-800/40 rounded p-2">{structured.jdBreakdown}</pre>
               </div>
+              {/* Skills Analysis */}
               <div className="mb-4">
-                <span className="font-semibold text-red-500 dark:text-red-300 text-lg">
-                  Missing Keywords:
-                </span>
-                <span className="ml-2 text-base text-red-500 dark:text-red-300">
-                  {structured.missingKeywords && structured.missingKeywords.length > 0
-                    ? structured.missingKeywords.join(", ")
-                    : "None"}
-                </span>
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Skills & Tools Analysis:</span>
+                <div className="text-base text-gray-700 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: structured.skillsAnalysis }} />
               </div>
+              {/* Matched/Missing Keywords */}
+              <div className="mb-4 flex flex-col md:flex-row gap-6">
+                <div>
+                  <span className="font-semibold text-green-700 dark:text-green-300 text-lg">Matched Keywords:</span>
+                  <span className="ml-2 text-base text-green-700 dark:text-green-300">
+                    {structured.matchedKeywords && structured.matchedKeywords.length > 0
+                      ? structured.matchedKeywords.join(", ")
+                      : "None"}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold text-red-500 dark:text-red-300 text-lg">Missing Keywords:</span>
+                  <span className="ml-2 text-base text-red-500 dark:text-red-300">
+                    {structured.missingKeywords && structured.missingKeywords.length > 0
+                      ? structured.missingKeywords.join(", ")
+                      : "None"}
+                  </span>
+                </div>
+              </div>
+              {/* Resume Section Analysis */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Resume Section Analysis:</span>
+                <pre className="text-base text-gray-700 dark:text-gray-300 whitespace-pre-wrap bg-zinc-200/40 dark:bg-zinc-800/40 rounded p-2">{structured.resumeSectionAnalysis}</pre>
+              </div>
+              {/* Experience & Projects */}
               <div className="mb-4">
-                <span className="font-semibold text-gray-700 dark:text-gray-200 text-lg">
-                  Summary:
-                </span>
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Experience & Projects:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.experienceSection}</span>
+              </div>
+              {/* Soft Skills & Language Use */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Soft Skills & Language Use:</span>
+                <pre className="text-base text-gray-700 dark:text-gray-300 whitespace-pre-wrap bg-zinc-200/40 dark:bg-zinc-800/40 rounded p-2">{structured.softSkillsAnalysis}</pre>
+              </div>
+              {/* ATS Compatibility Score */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">ATS Compatibility Score:</span>
+                <span className="text-base text-blue-700 dark:text-blue-200 font-bold">{structured.atsCompatibility}</span>
+              </div>
+              {/* Formatting & ATS Tips */}
+              <div className="mb-4">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Formatting & ATS Tips:</span>
+                <ul className="list-disc ml-8 text-base text-blue-700 dark:text-blue-200">
+                  {structured.formattingTips && structured.formattingTips.length > 0 ? (
+                    structured.formattingTips.map((tip, idx) => <li key={idx}>{tip}</li>)
+                  ) : (
+                    <li>No tips found.</li>
+                  )}
+                </ul>
+              </div>
+              {/* Summary */}
+              <div className="mb-4">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Summary:</span>
                 <div className="text-gray-700 dark:text-gray-200 whitespace-pre-line text-base mt-1">
                   {structured.summary}
                 </div>
               </div>
+              {/* Recommendations */}
               <div className="mb-4">
-                <span className="font-semibold text-blue-700 dark:text-blue-200 text-lg">
-                  Recommendations:
-                </span>
-                <ol className="list-decimal ml-6 text-blue-700 dark:text-blue-200">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Recommendations:</span>
+                <ol className="list-decimal ml-8 text-blue-700 dark:text-blue-200">
                   {structured.recommendations && structured.recommendations.length > 0 ? (
                     structured.recommendations.map((rec, idx) => (
                       <li key={idx}>{rec}</li>
@@ -287,6 +331,86 @@ export default function ATSResumeChecker() {
                     <li>No recommendations found.</li>
                   )}
                 </ol>
+              </div>
+              {/* Next Steps */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Next Steps (Personalized Checklist):</span>
+                <ul className="list-disc ml-8 text-base text-green-700 dark:text-green-300">
+                  {structured.nextSteps && structured.nextSteps.length > 0 ? (
+                    structured.nextSteps.map((step, idx) => <li key={idx}>{step}</li>)
+                  ) : (
+                    <li>No next steps found.</li>
+                  )}
+                </ul>
+              </div>
+              {/* Common Mistakes to Avoid */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Common Mistakes to Avoid:</span>
+                <ul className="list-disc ml-8 text-base text-red-700 dark:text-red-300">
+                  {structured.commonMistakes && structured.commonMistakes.length > 0 ? (
+                    structured.commonMistakes.map((mistake, idx) => <li key={idx}>{mistake}</li>)
+                  ) : (
+                    <li>No mistakes found.</li>
+                  )}
+                </ul>
+              </div>
+              {/* Industry Trends */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Industry Trends:</span>
+                <ul className="list-disc ml-8 text-base text-purple-700 dark:text-purple-300">
+                  {structured.industryTrends && structured.industryTrends.length > 0 ? (
+                    structured.industryTrends.map((trend, idx) => <li key={idx}>{trend}</li>)
+                  ) : (
+                    <li>No trends found.</li>
+                  )}
+                </ul>
+              </div>
+              {/* FAQ */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">FAQ:</span>
+                <div className="space-y-3">
+                  {structured.faq && structured.faq.length > 0 ? (
+                    structured.faq.map((item, idx) => (
+                      <div key={idx} className="bg-zinc-200/40 dark:bg-zinc-800/40 rounded p-2">
+                        <span className="font-semibold text-blue-900 dark:text-blue-200">Q: {item.q}</span>
+                        <br />
+                        <span className="text-gray-800 dark:text-gray-100">A: {item.a}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div>No FAQ found.</div>
+                  )}
+                </div>
+              </div>
+              {/* Education Analysis */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Education Analysis:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.educationAnalysis}</span>
+              </div>
+              {/* Certifications & Awards */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Certifications & Awards:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.certsAwardsAnalysis}</span>
+              </div>
+              {/* Contact Info */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Contact Info:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.contactInfoAnalysis}</span>
+              </div>
+              {/* Resume Length & Word Count */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Resume Length & Word Count:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.lengthAnalysis}</span>
+              </div>
+              {/* File Type & Size */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">File Type & Size:</span>
+                <span className="text-base text-gray-700 dark:text-gray-300">{structured.fileAnalysis}</span>
+              </div>
+              {/* Customization Score */}
+              <div className="mb-6">
+                <span className="block text-lg font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Customization Score:</span>
+                <span className="text-base text-blue-700 dark:text-blue-200 font-bold">{structured.customizationScore}</span>
               </div>
             </div>
           )}
