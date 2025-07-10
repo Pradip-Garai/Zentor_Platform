@@ -66,6 +66,7 @@ export default function ATSResumeChecker() {
   const [matchPercent, setMatchPercent] = useState(null);
   const [sections, setSections] = useState({});
   const [dragActive, setDragActive] = useState(false);
+  const [structured, setStructured] = useState(null); // NEW
 
   const fileInputRef = useRef(null);
 
@@ -82,6 +83,7 @@ export default function ATSResumeChecker() {
     setResult(null);
     setAnalysisText("");
     setMatchPercent(null);
+    setStructured(null); // NEW
     if (!resumeFile || !jobDescription) {
       setError("Please upload a resume and enter a job description.");
       return;
@@ -103,10 +105,19 @@ export default function ATSResumeChecker() {
       }
       const data = await res.json();
       setResult(data);
-      const text = parseGeminiResult(data);
-      setAnalysisText(text);
-      setMatchPercent(extractMatchPercentage(text));
-      setSections(parseGeminiSections(text));
+      // Use new structured response if present
+      if (typeof data.matchScore !== "undefined") {
+        setStructured(data);
+        setMatchPercent(data.matchScore);
+      } else if (data.legacy) {
+        // fallback to old Gemini-style
+        const text = parseGeminiResult(data.legacy);
+        setAnalysisText(text);
+        setMatchPercent(extractMatchPercentage(text));
+        setSections(parseGeminiSections(text));
+      } else {
+        setError("Unexpected API response format.");
+      }
     } catch (err) {
       setError("Failed to analyze: " + err.message);
     } finally {
@@ -221,7 +232,66 @@ export default function ATSResumeChecker() {
               </div>
             </div>
           )}
-          {analysisText && (
+          {/* NEW: Structured Resume Analysis */}
+          {structured && (
+            <div className="mt-6 bg-zinc-100/90 dark:bg-zinc-900/90 p-3 md:p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xl">
+              <h2 className="text-2xl font-bold mb-6 text-primary text-center">
+                Resume Analysis
+              </h2>
+              <div className="mb-4 text-base">
+                <span className="font-semibold text-xl text-zinc-800 dark:text-zinc-200">
+                  Match Score: {structured.matchScore}%
+                </span>
+                <span className="ml-6 font-semibold text-xl text-blue-700 dark:text-blue-300">
+                  Resume Strength: {structured.resumeStrength}
+                </span>
+              </div>
+              <div className="mb-4">
+                <span className="font-semibold text-green-700 dark:text-green-300 text-lg">
+                  Matched Keywords:
+                </span>
+                <span className="ml-2 text-base text-green-700 dark:text-green-300">
+                  {structured.matchedKeywords && structured.matchedKeywords.length > 0
+                    ? structured.matchedKeywords.join(", ")
+                    : "None"}
+                </span>
+              </div>
+              <div className="mb-4">
+                <span className="font-semibold text-red-500 dark:text-red-300 text-lg">
+                  Missing Keywords:
+                </span>
+                <span className="ml-2 text-base text-red-500 dark:text-red-300">
+                  {structured.missingKeywords && structured.missingKeywords.length > 0
+                    ? structured.missingKeywords.join(", ")
+                    : "None"}
+                </span>
+              </div>
+              <div className="mb-4">
+                <span className="font-semibold text-gray-700 dark:text-gray-200 text-lg">
+                  Summary:
+                </span>
+                <div className="text-gray-700 dark:text-gray-200 whitespace-pre-line text-base mt-1">
+                  {structured.summary}
+                </div>
+              </div>
+              <div className="mb-4">
+                <span className="font-semibold text-blue-700 dark:text-blue-200 text-lg">
+                  Recommendations:
+                </span>
+                <ol className="list-decimal ml-6 text-blue-700 dark:text-blue-200">
+                  {structured.recommendations && structured.recommendations.length > 0 ? (
+                    structured.recommendations.map((rec, idx) => (
+                      <li key={idx}>{rec}</li>
+                    ))
+                  ) : (
+                    <li>No recommendations found.</li>
+                  )}
+                </ol>
+              </div>
+            </div>
+          )}
+          {/* Fallback: old analysisText UI */}
+          {!structured && analysisText && (
             <div className="mt-6 bg-zinc-100/90 dark:bg-zinc-900/90 p-3 md:p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-xl">
               <h2 className="text-2xl font-bold mb-6 text-primary text-center">
                 Resume Analysis
@@ -229,10 +299,7 @@ export default function ATSResumeChecker() {
               {sections.matchPercent && (
                 <div className="mb-6 text-base">
                   <span className="font-semibold text-xl text-zinc-800 dark:text-zinc-200">
-                    Match Percentage:{" "}
-                  </span>
-                  <span className="text-green-600 dark:text-green-400 font-bold">
-                    {sections.matchPercent}%
+                    Match Percentage: {sections.matchPercent}%
                   </span>
                 </div>
               )}

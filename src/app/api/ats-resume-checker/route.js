@@ -111,27 +111,54 @@ export async function POST(request) {
       ? Math.round((matched.length / jdKeywords.length) * 100)
       : 0;
 
-    // Build analysis text similar to Gemini output so the existing frontend parser continues to work
-    const analysisText = `Match Percentage: ${matchPercent}%\n\nMissing Keywords:\n${
-      missing.join(", ") || "None"
-    }\n\nFinal Thoughts:\n$${
-      matchPercent >= 70
-        ? "Strong alignment with the job requirements."
-        : "Your resume covers some relevant points but could be improved by adding the missing keywords and further tailoring your experience to the role."
-    }\n\nRecommendations:\n- Highlight projects or achievements that demonstrate the missing keywords.\n- Quantify your impact where possible.\n- Ensure formatting is clean and ATS-friendly.`;
+    // Resume Strength
+    let resumeStrength = "Weak";
+    if (matchPercent >= 80) resumeStrength = "Strong";
+    else if (matchPercent >= 50) resumeStrength = "Medium";
 
+    // Summary
+    let summary = "";
+    if (matchPercent >= 80) {
+      summary =
+        "Your resume is highly aligned with the job description. You have covered most of the required skills and keywords.";
+    } else if (matchPercent >= 50) {
+      summary =
+        "You have covered core technical areas well, especially with relevant skills. However, your resume lacks alignment with some job requirements. Adding the missing tools and role-specific language will boost relevance.";
+    } else {
+      summary =
+        "Your resume covers some relevant points but is missing many important keywords and skills from the job description. Consider tailoring your resume more closely to the role.";
+    }
+
+    // Recommendations
+    const recommendations = [
+      "Add a dedicated Projects section showing real work with missing or in-demand skills.",
+      "Mention version control tools like Git and collaborative platforms if relevant.",
+      "Expand technical skills to include missing or backend tech if applicable.",
+      "Use the job title keywords (e.g., 'engineer') in your resume to match role titles.",
+    ];
+
+    // Structured response
     const responsePayload = {
-      candidates: [
-        {
-          content: {
-            parts: [
-              {
-                text: analysisText,
-              },
-            ],
+      matchScore: matchPercent,
+      resumeStrength,
+      matchedKeywords: matched,
+      missingKeywords: missing,
+      summary,
+      recommendations,
+      // For backward compatibility, keep the old Gemini-style blob under 'legacy'
+      legacy: {
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: `Match Percentage: ${matchPercent}%\n\nMissing Keywords:\n${missing.join(", ") || "None"}\n\nFinal Thoughts:\n$${summary}\n\nRecommendations:\n- ${recommendations.join("\n- ")}`,
+                },
+              ],
+            },
           },
-        },
-      ],
+        ],
+      },
     };
 
     return NextResponse.json(responsePayload);
