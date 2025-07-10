@@ -1,5 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import jwt from 'jsonwebtoken';
+import { sendWelcomeEmail } from '@/lib/sendWelcomeEmail';
 
 // Validate the token structure
 function isValidToken(token) {
@@ -39,6 +41,26 @@ export async function POST(request) {
       // 7 days
       maxAge: 60 * 60 * 24 * 7,
     });
+
+    // Decode JWT to get user info
+    let userInfo;
+    try {
+      userInfo = jwt.decode(token);
+    } catch (e) {
+      console.error('Failed to decode JWT:', e);
+    }
+
+    // Only send welcome email on first login (placeholder logic)
+    // TODO: Replace with real first-login check
+    const isFirstLogin = true; // Replace with actual check
+    if (isFirstLogin && userInfo && userInfo.email && userInfo.name) {
+      try {
+        await sendWelcomeEmail({ to: userInfo.email, name: userInfo.name });
+        console.log('Welcome email sent to', userInfo.email);
+      } catch (e) {
+        console.error('Failed to send welcome email:', e);
+      }
+    }
 
     console.log('Session created successfully');
     return NextResponse.json({ success: true });
