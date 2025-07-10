@@ -1264,6 +1264,24 @@ export default function ProfilePage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Feedback Section */}
+      <div className="mt-16 flex flex-col items-center justify-center w-full">
+        <div className="max-w-xl w-full bg-muted/30 rounded-lg p-6 flex flex-col items-center shadow-sm border border-border/30">
+          <h3 className="text-xl font-semibold mb-2 flex items-center gap-2">
+            <span role="img" aria-label="feedback">💬</span>
+            We value your feedback!
+          </h3>
+          <p className="text-center text-muted-foreground mb-4 text-sm">
+            Help us improve Zentor by sharing your thoughts, suggestions, or reporting any issues you faced while using the website.
+          </p>
+          <Button asChild className="w-full sm:w-auto">
+            <Link href="/contact">
+              Give Feedback
+            </Link>
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

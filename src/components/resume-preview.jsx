@@ -9,7 +9,7 @@ import { jsPDF } from "jspdf"
 import html2canvas from "html2canvas"
 
 /**
- * @typedef {Object} WorkExperience
+ * @typedef {Object} WorkExperience 
  * @property {string} id
  * @property {string} company
  * @property {string} position
