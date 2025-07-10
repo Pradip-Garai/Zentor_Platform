@@ -15,7 +15,7 @@ export async function sendWelcomeEmail({ to, name }) {
     port: Number(process.env.SMTP_PORT),
     secure: Number(process.env.SMTP_PORT) === 465, // true for 465, false for others
     auth: {
-      user: process.env.SMTP_EMAIL,
+      user: process.env.SMTP_EMAIL, 
       pass: process.env.SMTP_PASSWORD,
     },
   });
