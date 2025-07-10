@@ -30,15 +30,20 @@ function StartInterview({ params }) {
     try {
       // Load from sessionStorage
       if (typeof window !== "undefined") {
-        const data = sessionStorage.getItem(`zentor-technical-interview-${interviewId}`);
+        const data = sessionStorage.getItem(
+          `zentor-technical-interview-${interviewId}`
+        );
         if (data) {
           const parsed = JSON.parse(data);
           // Debug log
-          console.log('Loaded interviewData from sessionStorage:', parsed);
+          console.log("Loaded interviewData from sessionStorage:", parsed);
           // Support both { questions: [...] } and { interviewQuestions: [...] }
           if (Array.isArray(parsed.questions)) {
             setMockInterviewQuestion(parsed.questions);
-          } else if (parsed.interviewQuestions && Array.isArray(parsed.interviewQuestions)) {
+          } else if (
+            parsed.interviewQuestions &&
+            Array.isArray(parsed.interviewQuestions)
+          ) {
             setMockInterviewQuestion(parsed.interviewQuestions);
           } else {
             setMockInterviewQuestion([]);
@@ -71,23 +76,29 @@ function StartInterview({ params }) {
     try {
       // Collect all answers from localStorage
       const answers = [];
-      if (typeof window !== "undefined" && mockInterviewQuestion && interviewData) {
+      if (
+        typeof window !== "undefined" &&
+        mockInterviewQuestion &&
+        interviewData
+      ) {
         for (let i = 0; i < mockInterviewQuestion.length; i++) {
-          const ans = localStorage.getItem(`interview-answer-${interviewData.mockId}-${i}`);
+          const ans = localStorage.getItem(
+            `interview-answer-${interviewData.mockId}-${i}`
+          );
           if (ans) {
             answers.push({
               mockIdRef: interviewData.mockId,
               questionIndex: i,
               question: mockInterviewQuestion[i]?.question,
               userAnswer: ans,
-              createdAt: '',
-              createdBy: '',
+              createdAt: "",
+              createdBy: "",
             });
           }
         }
       }
       // Debug log
-      console.log('Submitting answers to feedback API:', answers);
+      console.log("Submitting answers to feedback API:", answers);
       // Call the feedback API for each answer
       const feedbackResults = [];
       for (const ansObj of answers) {
@@ -97,29 +108,33 @@ function StartInterview({ params }) {
           body: JSON.stringify({
             question: ansObj.question,
             answer: ansObj.userAnswer,
-            expectedAnswer: mockInterviewQuestion[ansObj.questionIndex]?.answer || '',
+            expectedAnswer:
+              mockInterviewQuestion[ansObj.questionIndex]?.answer || "",
             userInfo: {
-              position: interviewData.jobPosition || '',
-              experience: interviewData.jobExperience || '',
-              techStack: interviewData.jobDesc || ''
-            }
+              position: interviewData.jobPosition || "",
+              experience: interviewData.jobExperience || "",
+              techStack: interviewData.jobDesc || "",
+            },
           }),
         });
         // Debug log
-        console.log('Feedback API response status:', response.status);
+        console.log("Feedback API response status:", response.status);
         if (!response.ok) {
           throw new Error("Failed to generate feedback for a question");
         }
         const data = await response.json();
         // Debug log
-        console.log('Feedback API response data:', data);
+        console.log("Feedback API response data:", data);
         if (data.feedback) {
           feedbackResults.push(data.feedback);
         }
       }
       // Save all feedbackResults to localStorage as before
       if (typeof window !== "undefined") {
-        localStorage.setItem(`technicalInterviewFeedback_${interviewData.mockId}`, JSON.stringify(feedbackResults));
+        localStorage.setItem(
+          `technicalInterviewFeedback_${interviewData.mockId}`,
+          JSON.stringify(feedbackResults)
+        );
       }
       // Redirect to feedback page
       router.push(
@@ -128,7 +143,7 @@ function StartInterview({ params }) {
           "/feedback"
       );
     } catch (error) {
-      console.error('Error generating feedback:', error);
+      console.error("Error generating feedback:", error);
       alert("Failed to generate feedback. Please try again.");
       setGeneratingFeedback(false);
     }
@@ -164,9 +179,24 @@ function StartInterview({ params }) {
         </h1>
 
         <div className="bg-gray-900 border border-gray-700 text-white p-6 rounded-xl mb-6">
-          <div className="mb-2"><strong>Job Role/Job Position:</strong> {interviewData?.jobPosition || <span className="text-gray-400">Not specified</span>}</div>
-          <div className="mb-2"><strong>Job Description/Tech Stack:</strong> {interviewData?.jobDesc || <span className="text-gray-400">Not specified</span>}</div>
-          <div><strong>Years Of Experience:</strong> {interviewData?.jobExperience || <span className="text-gray-400">Not specified</span>}</div>
+          <div className="mb-2">
+            <strong>Job Role/Job Position:</strong>{" "}
+            {interviewData?.jobPosition || (
+              <span className="text-gray-400">Not specified</span>
+            )}
+          </div>
+          <div className="mb-2">
+            <strong>Job Description/Tech Stack:</strong>{" "}
+            {interviewData?.jobDesc || (
+              <span className="text-gray-400">Not specified</span>
+            )}
+          </div>
+          <div>
+            <strong>Years Of Experience:</strong>{" "}
+            {interviewData?.jobExperience || (
+              <span className="text-gray-400">Not specified</span>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">

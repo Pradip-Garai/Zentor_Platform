@@ -21,7 +21,8 @@ function StartInterview({ params }) {
   useEffect(() => {
     // Try to load from sessionStorage first
     const sessionKey = `zentor-hr-interview-${interviewId}`;
-    const sessionData = typeof window !== 'undefined' ? sessionStorage.getItem(sessionKey) : null;
+    const sessionData =
+      typeof window !== "undefined" ? sessionStorage.getItem(sessionKey) : null;
     if (sessionData) {
       try {
         const parsed = JSON.parse(sessionData);
@@ -60,7 +61,7 @@ function StartInterview({ params }) {
         setMockInterviewQuestion(jsonMockResp.interviewQuestions);
         setInterviewData({
           ...result,
-          id: doc.id // Add the document ID to the interview data
+          id: doc.id, // Add the document ID to the interview data
         });
       } else {
         setError("Interview not found. Please check the URL and try again.");
@@ -101,7 +102,9 @@ function StartInterview({ params }) {
         </h1>
 
         <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-xl mb-6">
-          <strong>Note:</strong> Your questions, answers, and feedback are <u>not stored</u>. Once you leave or refresh this page, your data will be lost.
+          <strong>Note:</strong> Your questions, answers, and feedback are{" "}
+          <u>not stored</u>. Once you leave or refresh this page, your data will
+          be lost.
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
