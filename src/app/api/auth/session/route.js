@@ -50,13 +50,34 @@ export async function POST(request) {
       console.error('Failed to decode JWT:', e);
     }
 
-    // Only send welcome email on first login (placeholder logic)
-    // TODO: Replace with real first-login check
-    const isFirstLogin = true; // Replace with actual check
-    if (isFirstLogin && userInfo && userInfo.email && userInfo.name) {
+    // Check if this is a new user session and if a "isNewUser" flag is present
+    // This flag should be set during signup process only
+    const isNewUser = request.headers.get('x-new-user') === 'true';
+    
+    // Create a unique key that combines session creation and email sending
+    // This prevents race conditions where multiple concurrent requests might trigger emails
+    const sessionEmailKey = `welcome_email_${userInfo?.uid || 'unknown'}`;
+    const sessionStore = cookies();
+    const emailAlreadySent = sessionStore.get(sessionEmailKey);
+    
+    if (isNewUser && userInfo && userInfo.email && userInfo.name && !emailAlreadySent) {
       try {
+        // Set a cookie indicating we're sending the welcome email
+        // This prevents duplicate emails if multiple session requests come in quickly
+        sessionStore.set({
+          name: sessionEmailKey,
+          value: 'sent',
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax',
+          path: '/',
+          // 1 hour validity should be enough to prevent duplicates
+          maxAge: 60 * 60,
+        });
+        
+        // Actually send the email
         await sendWelcomeEmail({ to: userInfo.email, name: userInfo.name });
-        console.log('Welcome email sent to', userInfo.email);
+        console.log('Welcome email sent to new user:', userInfo.email);
       } catch (e) {
         console.error('Failed to send welcome email:', e);
       }

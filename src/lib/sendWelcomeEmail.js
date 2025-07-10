@@ -9,7 +9,23 @@ console.log("SMTP_PORT:", process.env.SMTP_PORT);
 console.log("SMTP_EMAIL:", process.env.SMTP_EMAIL ? "[set]" : "[not set]");
 console.log("SMTP_PASSWORD:", process.env.SMTP_PASSWORD ? "[set]" : "[not set]");
 
+// Store emails that have been sent recently to prevent duplicates
+// This is an in-memory cache that will be cleared when the server restarts
+const recentEmailsSent = new Map();
+const EMAIL_COOLDOWN_PERIOD = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+
 export async function sendWelcomeEmail({ to, name }) {
+  // Check if we've already sent an email to this address recently
+  if (recentEmailsSent.has(to)) {
+    const lastSent = recentEmailsSent.get(to);
+    const timeSinceLastEmail = Date.now() - lastSent;
+    
+    if (timeSinceLastEmail < EMAIL_COOLDOWN_PERIOD) {
+      console.log(`Skipping welcome email to ${to} - already sent one ${Math.round(timeSinceLastEmail / (60 * 1000))} minutes ago`);
+      return { skipped: true, reason: 'Email sent recently' };
+    }
+  }
+  
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT),
@@ -86,7 +102,7 @@ export async function sendWelcomeEmail({ to, name }) {
     </table>
   `;
 
-  const text = `Welcome to Zentor, ${name}!\nWe're excited to have you join our community. Visit https://yourdomain.com/dashboard`;
+  const text = `Welcome to Zentor, ${name}!\nWe're excited to have you join our community. Visit https://meetzentor.vercel.app/dashboard`;
 
   try {
     const info = await transporter.sendMail({
@@ -96,7 +112,12 @@ export async function sendWelcomeEmail({ to, name }) {
       text,
       html,
     });
-    console.log("Email sent:", info);
+    
+    // Add this email to the recently sent cache with current timestamp
+    recentEmailsSent.set(to, Date.now());
+    
+    console.log("Welcome email sent to:", to);
+    return { success: true, messageId: info.messageId };
   } catch (err) {
     console.error("Failed to send email:", err);
     if (err.response) {

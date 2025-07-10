@@ -406,6 +406,7 @@ export const AuthContextProvider = ({ children }) => {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            "x-new-user": "true" // Add flag to indicate this is a new user
           },
           body: JSON.stringify({ token: idToken }),
         });
@@ -679,6 +680,9 @@ export const AuthContextProvider = ({ children }) => {
           }
         }
 
+        // Check if this is a new user or existing user
+        const isNewUser = !userDoc.exists();
+        
         // Update or create the user document with all profile data
         await setDoc(
           userRef,
@@ -704,10 +708,16 @@ export const AuthContextProvider = ({ children }) => {
       try {
         const idToken = await userCredential.user.getIdToken();
 
+        // Check if this is a new user created during this sign-in
+        const isNewUser = userCredential.user.metadata.creationTime === 
+                         userCredential.user.metadata.lastSignInTime;
+        
         const response = await fetch("/api/auth/session", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            // Only set the new user flag if this is actually a new user
+            ...(isNewUser && { "x-new-user": "true" })
           },
           body: JSON.stringify({ token: idToken }),
         });
