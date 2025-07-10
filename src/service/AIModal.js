@@ -12,7 +12,7 @@ class AIChat {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ prompt }),
-      });
+      }); 
 
       // Check for non-JSON responses
       const contentType = response.headers.get("Content-Type");
