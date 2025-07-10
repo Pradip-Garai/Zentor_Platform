@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { DotBackground } from './DotBackground';
 import Image from 'next/image';
 
 export function LoadingScreen({ message = 'Loading...' }) {
@@ -64,7 +63,6 @@ export function LoadingScreen({ message = 'Loading...' }) {
               {message}
             </motion.p>
           </motion.div>
-          <DotBackground className="absolute inset-0 -z-10 opacity-50" />
         </div>
       </motion.div>
     </AnimatePresence>

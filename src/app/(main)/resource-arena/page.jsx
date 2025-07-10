@@ -140,7 +140,7 @@ const ResourceArenaPage = () => {
   return (
     <>
       <AnimatePresence mode="wait">
-        {(authLoading || isLoading) && <LoadingScreen />}
+        {(authLoading || isLoading) && <LoadingScreen message="Loading Resource Arena..." />}
       </AnimatePresence>
 
       {!authLoading && !isLoading && (
