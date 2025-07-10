@@ -736,7 +736,7 @@ function DashboardContent() {
                 Performance Trend
               </h3>
               <p className="text-sm text-zinc-400">
-                Your quiz scores over time
+                Your test scores over time
               </p>
             </motion.div>
             {assessments.length > 0 && (

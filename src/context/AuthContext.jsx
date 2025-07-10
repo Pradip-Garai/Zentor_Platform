@@ -11,6 +11,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
 } from "firebase/auth";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { userCache } from "@/lib/utils";
@@ -781,12 +782,21 @@ export const AuthContextProvider = ({ children }) => {
   };
   const resetPassword = async (email) => {
     try {
-      // Add more detailed configuration for better UX
+      // 1. Check if user exists in Firestore
+      const q = query(collection(db, "users"), where("email", "==", email));
+      const querySnapshot = await getDocs(q);
+
+      if (querySnapshot.empty) {
+        // No user found with this email
+        const error = new Error("No account found with this email.");
+        error.code = "auth/user-not-found";
+        throw error;
+      }
+
+      // 2. If user exists, send the reset email
       await sendPasswordResetEmail(auth, email, {
-        // URL to redirect to after user resets their password (should match Firebase console settings)
-        // Fallback to a generic URL if needed in the configuration
         url: window.location.origin + "/auth/signin",
-        handleCodeInApp: false, // Set to true if you want to handle password reset in the app
+        handleCodeInApp: false,
       });
 
       console.log("Password reset email sent to:", email);
