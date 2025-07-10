@@ -10,14 +10,18 @@ const SyllabusPage = () => {
   const router = useRouter();
   const { assessmentId, categoryId, subcategoryId } = params;
 
+  // Decode URL parameters to handle special characters
+  const decodedCategoryId = decodeURIComponent(categoryId);
+  const decodedSubcategoryId = decodeURIComponent(subcategoryId);
+
   const assessment = assessmentCategories.find(
     (cat) => cat.id === assessmentId
   );
   const category = assessment?.category.find(
-    (subCat) => subCat.id === categoryId
+    (subCat) => subCat.id === decodedCategoryId
   );
   const subcategory = category?.subcategories.find(
-    (item) => item.id === subcategoryId
+    (item) => item.id === decodedSubcategoryId
   );
 
   if (!assessment || !category || !subcategory) {
@@ -34,8 +38,14 @@ const SyllabusPage = () => {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
+      
+    // Properly encode all IDs for the URL
+    const encodedCategoryId = encodeURIComponent(categoryId);
+    const encodedSubcategoryId = encodeURIComponent(subcategoryId);
+    const encodedTopicId = encodeURIComponent(topicId);
+    
     router.push(
-      `/resource-arena/assessment-center/${assessmentId}/${categoryId}/${subcategoryId}/${topicId}`
+      `/resource-arena/assessment-center/${assessmentId}/${encodedCategoryId}/${encodedSubcategoryId}/${encodedTopicId}`
     );
   };
 
@@ -58,7 +68,7 @@ const SyllabusPage = () => {
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
             Detailed topics for {subcategory.name}. Click on a topic to start a
-            quiz.
+            test.
           </p>
         </motion.div>
 

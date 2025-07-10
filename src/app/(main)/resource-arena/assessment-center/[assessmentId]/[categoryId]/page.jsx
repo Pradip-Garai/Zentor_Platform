@@ -10,11 +10,14 @@ const AssessmentSubcategoriesPage = () => {
   const params = useParams();
   const { assessmentId, categoryId } = params;
 
+  // Decode the categoryId from URL to handle special characters like '+' in 'c++'
+  const decodedCategoryId = decodeURIComponent(categoryId);
+  
   const assessment = assessmentCategories.find(
     (cat) => cat.id === assessmentId
   );
   const category = assessment?.category.find(
-    (subCat) => subCat.id === categoryId
+    (subCat) => subCat.id === decodedCategoryId
   );
 
   if (!assessment || !category) {
@@ -26,8 +29,12 @@ const AssessmentSubcategoriesPage = () => {
   }
 
   const handleSubcategoryClick = (subcategoryId) => {
+    // Properly encode the IDs to handle special characters in the URL
+    const encodedCategoryId = encodeURIComponent(categoryId);
+    const encodedSubcategoryId = encodeURIComponent(subcategoryId);
+    
     router.push(
-      `/resource-arena/assessment-center/${assessmentId}/${categoryId}/${subcategoryId}`
+      `/resource-arena/assessment-center/${assessmentId}/${encodedCategoryId}/${encodedSubcategoryId}`
     );
   };
 
@@ -49,7 +56,7 @@ const AssessmentSubcategoriesPage = () => {
             {category.name} Topics
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
-            Select a topic to view the syllabus.
+            Select a topic to view the test syllabus.
           </p>
         </motion.div>
 

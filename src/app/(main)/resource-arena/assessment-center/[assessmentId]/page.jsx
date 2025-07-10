@@ -23,8 +23,10 @@ const AssessmentCategoriesPage = () => {
   }
 
   const handleCategoryClick = (categoryId) => {
+    // Properly encode the category ID to handle special characters like '+' in 'c++'
+    const encodedCategoryId = encodeURIComponent(categoryId);
     router.push(
-      `/resource-arena/assessment-center/${assessmentId}/${categoryId}`
+      `/resource-arena/assessment-center/${assessmentId}/${encodedCategoryId}`
     );
   };
 
@@ -46,7 +48,7 @@ const AssessmentCategoriesPage = () => {
             {assessment.name}
           </h1>
           <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-8">
-            Select a category to view subtopics and syllabus.
+            Select a category to view subtopics and test syllabus.
           </p>
         </motion.div>
 

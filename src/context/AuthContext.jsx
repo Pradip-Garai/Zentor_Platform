@@ -232,15 +232,15 @@ export const AuthContextProvider = ({ children }) => {
           );
 
           // Also update user info in userProgress collection
-          try {
-            await updateUserInfoInProgress(user.uid, userData);
-            console.log("Updated user info in userProgress collection");
-          } catch (progressError) {
-            console.error(
-              "Error updating user info in progress collection:",
-              progressError
-            );
-          }
+          // try {
+          //   await updateUserInfoInProgress(user.uid, userData);
+          //   console.log("Updated user info in userProgress collection");
+          // } catch (progressError) {
+          //   console.error(
+          //     "Error updating user info in progress collection:",
+          //     progressError
+          //   );
+          // }
         } catch (error) {
           console.error("Error fetching Firestore user data:", error);
         }

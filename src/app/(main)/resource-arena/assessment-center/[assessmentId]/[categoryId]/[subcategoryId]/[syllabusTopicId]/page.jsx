@@ -459,11 +459,11 @@ const QuizPage = () => {
   };
 
   if (loading) {
-    return <LoadingScreen message="Generating your quiz..." />;
+    return <LoadingScreen message="Generating your test..." />;
   }
 
   if (submitting) {
-    return <LoadingScreen message="Submitting your quiz..." />;
+    return <LoadingScreen message="Submitting your test..." />;
   }
 
   if (error) {
@@ -497,10 +497,10 @@ const QuizPage = () => {
             transition={{ duration: 0.5 }}
           >
             <h1 className="text-4xl md:text-5xl h-23 sm:h-15 font-bold mb-4 bg-gradient-to-r capitalize from-white to-gray-400 text-transparent bg-clip-text">
-              {syllabusTopic} Quiz
+              {syllabusTopic} Test
             </h1>
             <div className="text-xl font-semibold text-white mb-8">
-              You have 20 minutes to complete this quiz.
+              You have 20 minutes to complete this test.
               <br />
               Click below to start.
             </div>
@@ -511,7 +511,7 @@ const QuizPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
             >
-              Start Quiz
+              Start Test
             </motion.button>
           </motion.div>
         </div>
@@ -534,7 +534,7 @@ const QuizPage = () => {
           transition={{ duration: 0.5 }}
         >
           <h1 className="text-4xl md:text-5xl h-23 sm:h-15 font-bold mb-4 bg-gradient-to-r from-white capitalize to-gray-400 text-transparent bg-clip-text">
-            {syllabusTopic} Quiz
+            {syllabusTopic} Test
           </h1>
           <div className="text-2xl font-bold text-white mb-8">
             Time Left: {formatTime(timeLeft)}
@@ -592,7 +592,7 @@ const QuizPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: questions.length * 0.05 + 0.2 }}
             >
-              Submit Quiz
+              Submit Test
             </motion.button>
           </div>
         )}
