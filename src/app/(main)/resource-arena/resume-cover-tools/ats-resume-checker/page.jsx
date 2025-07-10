@@ -75,7 +75,17 @@ export default function ATSResumeChecker() {
     setResult(null);
     setAnalysisText("");
     setMatchPercent(null);
-    setResumeFile(e.target.files[0]);
+    setStructured(null);
+    const file = e.target.files[0];
+    if (!file) return;
+    // Simple filename check for 'resume', 'cv', or 'curriculum'
+    const validName = /resume|cv|curriculum/i.test(file.name);
+    if (!validName) {
+      setResumeFile(null);
+      setError("Please upload a valid resume file (filename should contain 'resume', 'cv', or 'curriculum').");
+      return;
+    }
+    setResumeFile(file);
   };
 
   const handleAnalyze = async () => {
@@ -83,9 +93,15 @@ export default function ATSResumeChecker() {
     setResult(null);
     setAnalysisText("");
     setMatchPercent(null);
-    setStructured(null); // NEW
+    setStructured(null);
     if (!resumeFile || !jobDescription) {
       setError("Please upload a resume and enter a job description.");
+      return;
+    }
+    // Extra check before analysis
+    const validName = /resume|cv|curriculum/i.test(resumeFile.name);
+    if (!validName) {
+      setError("Please upload a valid resume file (filename should contain 'resume', 'cv', or 'curriculum').");
       return;
     }
     setLoading(true);
