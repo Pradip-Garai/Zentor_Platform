@@ -30,15 +30,16 @@ export async function sendWelcomeEmail({ to, name }) {
   }
 
   const html = `
-    <!-- Use Google Fonts -->
-    <link href="https://fonts.googleapis.com/css?family=Inter:400,600&display=swap" rel="stylesheet" />
     <table width="100%" cellpadding="0" cellspacing="0" style="padding:0;margin:0;">
       <tr>
         <td align="center">
           <table width="600" cellpadding="0" cellspacing="0" style="margin:40px 0;padding:0;">
             <tr>
               <td style="padding:40px 32px 0 32px; text-align:center;">
-                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSIzMCIgZmlsbD0iIzI1NjNlYiIvPjx0ZXh0IHg9IjMwIiB5PSIzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiIGZvbnQtc2l6ZT0iMjBweCIgZmlsbD0id2hpdGUiPkpaPC90ZXh0Pjwvc3ZnPg==" alt="Zentor Logo" style="height:60px; margin-bottom:24px;" />
+                <!-- Show logo image using a public PNG/JPEG URL -->
+                <img src="https://images.unsplash.com/vector-1752165827858-9963977aae8f?q=80&w=2320&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                     alt="Zentor Logo"
+                     style="width:100%; max-width:600px; height:auto; display:block; margin:0 auto 24px auto;" />
                 <h1 style="color:#111; font-size:2.2rem; margin:0 0 12px 0; font-family:'Inter','Segoe UI',Arial,sans-serif; letter-spacing:0.5px; font-weight:600;">
                   Welcome to Zentor, ${name}!
                 </h1>
@@ -103,20 +104,4 @@ export async function sendWelcomeEmail({ to, name }) {
     }
     throw err;
   }
-}
-
-// ES module compatible test block (cross-platform)
-const isMain = process.argv[1] && process.argv[1].endsWith('sendWelcomeEmail.js');
-if (isMain) {
-  (async () => {
-    try {
-      await sendWelcomeEmail({
-        to: process.env.SMTP_EMAIL, // send to yourself for test
-        name: "Test User"
-      });
-      console.log("Test email sent successfully.");
-    } catch (err) {
-      console.error("Failed to send test email:", err);
-    }
-  })();
 }
