@@ -91,7 +91,7 @@ export default function UserAuthNav() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative md:-mr-3 md:mt-1 h-9 w-9 rounded-full p-0">
+        <Button variant="ghost" className="relative md:mt-1 h-9 w-9 rounded-full p-0">
           <ProfileImage user={user} size="md" />
         </Button>
       </DropdownMenuTrigger>
