@@ -11,6 +11,7 @@ import { AuthContextProvider } from "@/context/AuthContext";
 import { FooterWrapper } from "@/components/ui/footer-wrapper";
 import { BackButton } from "@/components/ui/back-button";
 import { NavigationDebugger } from "@/components/ui/navigation-debugger";
+import { Analytics } from "@vercel/analytics/react";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,14 +62,12 @@ export default function RootLayout({ children }) {
             {/* Toast notifications */}
             <Toaster position="top-right" />
             {/* Header */}
-            <Header /> 
+            <Header />
             {/* Back button */}
             <BackButton />
             {/* Main content */}{" "}
             <main className="relative z-10 flex-1 w-full max-w-[100vw] overflow-x-hidden p-0">
-              <div className="mx-auto w-full">
-                {children}
-              </div>
+              <div className="mx-auto w-full">{children}</div>
             </main>
             {/* Footer */}
             <FooterWrapper />{" "}
@@ -107,6 +106,7 @@ export default function RootLayout({ children }) {
             />
           </AuthContextProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
