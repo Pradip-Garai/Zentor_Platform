@@ -172,8 +172,8 @@ export default function SignUp() {
     if (!password) {
       setPasswordError('Password is required');
       return false;
-    } else if (password.length < 9) {
-      setPasswordError('Password must be at least 9 characters');
+    } else if (password.length < 8) {
+      setPasswordError('Password must be at least 8 characters');
       return false;
     } else if (passwordStrength < 3) {
       setPasswordError('Password must be strong (use uppercase, lowercase, numbers, and symbols)');
