@@ -14,6 +14,7 @@ export default function UsersListPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filteredUsers, setFilteredUsers] = useState([]);
+  const [sortOrder, setSortOrder] = useState("newest"); // 'newest' or 'oldest'
 
   useEffect(() => {
     // Track page view for admin dashboard
@@ -38,38 +39,54 @@ export default function UsersListPage() {
     fetchUsers();
   }, []);
 
-  // Real-time search effect
+  // Real-time search and sort effect
   useEffect(() => {
-    if (!search.trim()) {
-      setFilteredUsers(users);
-      return;
-    }
-    const lower = search.toLowerCase();
-    setFilteredUsers(
-      users.filter(
+    let filtered = users;
+    if (search.trim()) {
+      const lower = search.toLowerCase();
+      filtered = users.filter(
         user =>
           (user.displayName && user.displayName.toLowerCase().includes(lower)) ||
           (user.email && user.email.toLowerCase().includes(lower)) ||
           user.id.toLowerCase().includes(lower)
-      )
-    );
-  }, [search, users]);
+      );
+    }
+    // Sort by createdAt
+    filtered = [...filtered].sort((a, b) => {
+      const aTime = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+      const bTime = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+      return sortOrder === "newest" ? bTime - aTime : aTime - bTime;
+    });
+    setFilteredUsers(filtered);
+  }, [search, users, sortOrder]);
 
   if (loading) return <LoadingScreen message="Loading users..." />;
 
   return (
     <div className="max-w-7xl px-5 mt-10 mx-auto py-10">
-      <div className="flex flex-col gap-2 mb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-6 gap-2">
         <h1 className="text-3xl w-full -ml-3 md:ml-0 font-bold">All Users</h1>
-        <div className="flex flex-col gap-2 w-full sm:flex-row sm:items-center sm:justify-end sm:gap-4">
-          <span className="text-lg font-semibold text-primary/90 whitespace-nowrap">Total Users: {filteredUsers.length}</span>
-          <Input
-            type="text"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder="Search by name, email, or ID..."
-            className="w-full max-w-xs"
-          />
+        <span className="text-lg w-50 items-end flex font-semibold text-primary/90">Total Users: {filteredUsers.length}</span>
+      </div>
+      <div className="flex flex-col md:flex-row md:items-center gap-2 mb-6">
+        <Input
+          type="text"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          placeholder="Search by name, email, or ID..."
+          className="w-full max-w-xs"
+        />
+        <div className="flex items-center gap-2">
+          <label htmlFor="sortOrder" className="text-sm font-medium text-foreground">Sort by:</label>
+          <select
+            id="sortOrder"
+            value={sortOrder}
+            onChange={e => setSortOrder(e.target.value)}
+            className="border rounded px-2 py-1 bg-background text-foreground"
+          >
+            <option value="newest">Newest Joined</option>
+            <option value="oldest">Oldest Joined</option>
+          </select>
         </div>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
