@@ -5,12 +5,19 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { Card } from "@/components/ui/card";
 import { LoadingScreen } from "@/components/ui/loading-screen";
+import { trackEvent, ANALYTICS_EVENTS } from "@/lib/analytics";
 
 export default function UsersListPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Track page view for admin dashboard
+    trackEvent(ANALYTICS_EVENTS.PAGE_NAVIGATION, { 
+      page: "admin_users_list",
+      admin: true
+    });
+
     const fetchUsers = async () => {
       setLoading(true);
       try {
@@ -62,7 +69,16 @@ export default function UsersListPage() {
               ))}
             </dl>
             <div className="flex gap-2 mt-3">
-              <a href={`/operations-dashboard/users/${user.id}`} className="text-primary underline text-sm">View Details</a>
+              <a 
+                href={`/operations-dashboard/users/${user.id}`} 
+                className="text-primary underline text-sm"
+                onClick={() => trackEvent(ANALYTICS_EVENTS.FEATURE_USED, { 
+                  feature: "view_user_details",
+                  userId: user.id
+                })}
+              >
+                View Details
+              </a>
             </div>
           </Card>
         ))}

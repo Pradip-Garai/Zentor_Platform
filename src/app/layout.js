@@ -106,7 +106,10 @@ export default function RootLayout({ children }) {
             />
           </AuthContextProvider>
         </ThemeProvider>
-        <Analytics />
+        <Analytics 
+          mode="production" 
+          debug={false}
+        />
       </body>
     </html>
   );
