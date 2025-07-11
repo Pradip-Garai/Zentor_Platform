@@ -177,7 +177,7 @@ export default function SignUp() {
       return false;
     } else if (passwordStrength < 3) {
       setPasswordError('Password must be strong (use uppercase, lowercase, numbers, and symbols)');
-      return false;
+      return false; 
     }
     setPasswordError('');
     return true;
