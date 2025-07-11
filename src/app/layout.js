@@ -9,6 +9,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { FadeInContent } from "@/components/ui/animation-elements";
 import { AuthContextProvider } from "@/context/AuthContext";
 import { FooterWrapper } from "@/components/ui/footer-wrapper";
+import { BackButton } from "@/components/ui/back-button";
+import { NavigationDebugger } from "@/components/ui/navigation-debugger";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,6 +50,8 @@ export default function RootLayout({ children }) {
           disableTransitionOnChange
         >
           <AuthContextProvider>
+            {/* Navigation debugger */}
+            <NavigationDebugger />
             {/* Background elements */}
             <div className="fixed inset-0 -z-10">
               <DotBackground className="opacity-50" />
@@ -57,9 +61,14 @@ export default function RootLayout({ children }) {
             {/* Toast notifications */}
             <Toaster position="top-right" />
             {/* Header */}
-            <Header /> {/* Main content */}{" "}
+            <Header /> 
+            {/* Back button */}
+            <BackButton />
+            {/* Main content */}{" "}
             <main className="relative z-10 flex-1 w-full max-w-[100vw] overflow-x-hidden p-0">
-              <div className="mx-auto w-full">{children}</div>
+              <div className="mx-auto w-full">
+                {children}
+              </div>
             </main>
             {/* Footer */}
             <FooterWrapper />{" "}

@@ -244,7 +244,7 @@ export default function OnboardingPage() {
             onValueChange={handleTabChange}
             className="mb-6"
           >
-            <TabsList className="grid grid-cols-3 mb-8">
+            <TabsList className="grid h-full grid-cols-1 w-full md:grid-cols-3 mb-8">
               <TabsTrigger value="student">I'm a Student</TabsTrigger>
               <TabsTrigger value="professional">I'm a Professional</TabsTrigger>
               <TabsTrigger value="freelancer">I'm a Freelancer</TabsTrigger>
@@ -383,7 +383,7 @@ export default function OnboardingPage() {
                     />
                     <Label
                       htmlFor="prof-fresher"
-                      className="text-base font-medium"
+                      className="md:text-md text-sm font-medium"
                     >
                       I'm a fresher (no work experience yet)
                     </Label>
