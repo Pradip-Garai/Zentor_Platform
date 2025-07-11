@@ -13,7 +13,7 @@ export function BackButton() {
 
   useEffect(() => {
     // Hide on homepage and main dashboard/hub
-    const hideOn = ['/', '', '/resource-arena'];
+    const hideOn = ['/', '', '/resource-arena', '/auth/signup', '/auth/signin', '/auth/reset-password'];
     setShouldShow(!hideOn.includes(pathname));
   }, [pathname]);
 
