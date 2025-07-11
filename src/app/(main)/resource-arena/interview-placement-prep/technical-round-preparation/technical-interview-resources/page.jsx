@@ -326,6 +326,12 @@ export default function CSFundamentalsPage() {
                       DBMS
                     </div>
                   </SelectItem>
+                  <SelectItem value="Software Engineering">
+                    <div className="flex items-center">
+                      <Layers size={16} className="mr-2" />
+                      Software Engineering
+                    </div>
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -350,7 +356,7 @@ export default function CSFundamentalsPage() {
             >
               <Code size={48} className="mx-auto mb-4 text-gray-500" />
               <h3 className="text-xl font-semibold text-white mb-2">No resources found</h3>
-              <p className="text-gray-400">No resources available for this category yet. Check back later or try another category.</p>
+              <p className="text-gray-400"> Resources for this category are coming soon! Please check back later or explore other categories in the meantime.</p>
             </motion.div>
           )}
         </motion.div>

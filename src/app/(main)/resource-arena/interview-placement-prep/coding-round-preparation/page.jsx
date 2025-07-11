@@ -272,12 +272,27 @@ export default function CodingPage() {
                 </SelectTrigger>
                 <SelectContent className="bg-gray-900 border-gray-700">
                   <SelectItem value="All">All Subcategories</SelectItem> {/* Updated label */}
-                  <SelectItem value="DSA">DSA</SelectItem>
+                  <SelectItem value="Competitive Programming">Competitive Programming</SelectItem>
+                  <SelectItem value="C">C</SelectItem>
                   <SelectItem value="C++">C++</SelectItem>
                   <SelectItem value="Java">Java</SelectItem>
                   <SelectItem value="Python">Python</SelectItem>
-                  <SelectItem value="C">C</SelectItem>
+                  <SelectItem value="DSA">DSA</SelectItem>
                   <SelectItem value="SQL">SQL</SelectItem>
+                  <SelectItem value="HTML">HTML</SelectItem>
+                  <SelectItem value="CSS">CSS</SelectItem>
+                  <SelectItem value="JavaScript">JavaScript</SelectItem>
+                  <SelectItem value="React.js">React.js</SelectItem>
+                  <SelectItem value="Angular.js">Angular.js</SelectItem>
+                  <SelectItem value="Vue.js">Vue.js</SelectItem>
+                  <SelectItem value="Node.js">Node.js</SelectItem>
+                  <SelectItem value="Next.js">Next.js</SelectItem>
+                  <SelectItem value="Mongodb">Mongodb</SelectItem>
+                  <SelectItem value="TypeScript">TypeScript</SelectItem>
+                  <SelectItem value="MERN Stack">MERN Stack</SelectItem>
+                  <SelectItem value="MEAN Stack">MEAN Stack</SelectItem>
+                  <SelectItem value="Django">Django</SelectItem>
+                  <SelectItem value="Java Spring Boots">Java Spring Boots</SelectItem>
                 </SelectContent>
               </Select>
             </div>
