@@ -172,8 +172,11 @@ export default function SignUp() {
     if (!password) {
       setPasswordError('Password is required');
       return false;
-    } else if (password.length < 6) {
-      setPasswordError('Password must be at least 6 characters');
+    } else if (password.length < 9) {
+      setPasswordError('Password must be at least 9 characters');
+      return false;
+    } else if (passwordStrength < 3) {
+      setPasswordError('Password must be strong (use uppercase, lowercase, numbers, and symbols)');
       return false;
     }
     setPasswordError('');
@@ -377,7 +380,7 @@ export default function SignUp() {
               <Button
                 type="submit"
                 className="w-full flex items-center justify-center gap-2 mt-2 transition-all"
-                disabled={loading}
+                disabled={loading || password.length < 9 || passwordStrength < 3}
               >
                 {loading ? (
                   <>

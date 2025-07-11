@@ -120,7 +120,7 @@ export default function ProtectedRoute({ children, requireProfile = true }) {
   }, [user, loading, router, requireProfile, checkProfileCompletion]);
   // Show loading state while checking authentication
   if (loading || isChecking) {
-    return <LoadingScreen message="Verifying authentication..." />;
+    return <LoadingScreen message="Securing your session..." />;
   }
 
   // If authenticated, render children
