@@ -172,7 +172,7 @@ export default function CodingPage() {
         {loadingYoutubeVideos ? ( // Use renamed state
           <p className="text-center text-gray-400 col-span-full">Loading videos...</p>
         ) : filteredVideos.length === 0 ? (
-          <p className="text-center text-gray-400 col-span-full">No {selectedSubCategory !== "All" ? `${selectedSubCategory} ` : 'Coding'} videos found.</p>
+          <p className="text-center text-gray-400 col-span-full">Resources for this category are coming soon! Please check back later or explore other categories in the meantime.</p>
         ) : (
           filteredVideos.map((video, index) => (
             <VideoCard key={video.id || index} video={video} index={index} />
