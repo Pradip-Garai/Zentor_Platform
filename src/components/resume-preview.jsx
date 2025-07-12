@@ -112,40 +112,40 @@ export function ResumePreview({ formData }) {
                 padding: 0;
                 background-color: #ffffff;
                 font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                line-height: 1.6;
+                line-height: 1.3;
                 color: #000000;
               }
               .a4-container {
                 width: 210mm;
                 height: 297mm;
-                padding: 20mm;
+                padding: 15mm;
                 margin: 0;
                 background-color: #ffffff;
                 box-sizing: border-box;
                 position: relative;
               }
               h1 {
-                font-size: 24px;
+                font-size: 22px;
                 font-weight: bold;
                 text-align: center;
-                margin-bottom: 8px;
+                margin-bottom: 6px;
                 color: #000000;
               }
               h2 {
-                font-size: 18px;
+                font-size: 16px;
                 font-weight: 600;
                 border-bottom: 1px solid #000000;
-                padding-bottom: 5px;
-                margin-bottom: 10px;
+                padding-bottom: 3px;
+                margin-bottom: 8px;
                 color: #000000;
               }
               .contact-info {
                 text-align: center;
-                margin-bottom: 16px;
-                font-size: 14px;
+                margin-bottom: 12px;
+                font-size: 13px;
               }
               .section {
-                margin-bottom: 16px;
+                margin-bottom: 12px;
               }
               .font-bold, strong {
                 font-weight: bold;
@@ -154,17 +154,17 @@ export function ResumePreview({ formData }) {
                 font-weight: 500;
               }
               ul {
-                margin-top: 8px;
-                padding-left: 20px;
-                margin-bottom: 8px;
+                margin-top: 4px;
+                padding-left: 16px;
+                margin-bottom: 4px;
                 list-style-type: disc;
               }
               li {
-                margin-bottom: 4px;
+                margin-bottom: 2px;
                 color: #000000;
               }
               p {
-                margin-bottom: 8px;
+                margin-bottom: 4px;
                 color: #000000;
               }
               .skill-tag,
@@ -199,19 +199,22 @@ export function ResumePreview({ formData }) {
                 gap: 16px;
               }
               .mb-2 {
-                margin-bottom: 8px;
+                margin-bottom: 4px;
               }
               .mb-3 {
-                margin-bottom: 12px;
+                margin-bottom: 6px;
               }
               .mb-5 {
-                margin-bottom: 20px;
+                margin-bottom: 10px;
               }
               .mb-6 {
-                margin-bottom: 24px;
+                margin-bottom: 12px;
               }
               .text-sm {
-                font-size: 14px;
+                font-size: 13px;
+              }
+              .text-xs {
+                font-size: 11px;
               }
               .italic {
                 font-style: italic;
@@ -220,7 +223,7 @@ export function ResumePreview({ formData }) {
                 text-align: center;
               }
               .pb-3 {
-                padding-bottom: 12px;
+                padding-bottom: 6px;
               }
               .border-b, .border-b-2 {
                 border-bottom: 1px solid #000000;
@@ -321,40 +324,40 @@ export function ResumePreview({ formData }) {
                   padding: 0;
                   background-color: #ffffff;
                   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                  line-height: 1.6;
+                  line-height: 1.3;
                   color: #000000;
                 }
                 .a4-container {
                   width: 210mm;
                   height: 297mm;
-                  padding: 20mm;
+                  padding: 15mm;
                   margin: 0;
                   background-color: #ffffff;
                   box-sizing: border-box;
                   position: relative;
                 }
                 h1 {
-                  font-size: 24px;
+                  font-size: 22px;
                   font-weight: bold;
                   text-align: center;
-                  margin-bottom: 8px;
+                  margin-bottom: 6px;
                   color: #000000;
                 }
                 h2 {
-                  font-size: 18px;
+                  font-size: 16px;
                   font-weight: 600;
                   border-bottom: 1px solid #000000;
-                  padding-bottom: 5px;
-                  margin-bottom: 10px;
+                  padding-bottom: 3px;
+                  margin-bottom: 8px;
                   color: #000000;
                 }
                 .contact-info {
                   text-align: center;
-                  margin-bottom: 16px;
-                  font-size: 14px;
+                  margin-bottom: 12px;
+                  font-size: 13px;
                 }
                 .section {
-                  margin-bottom: 16px;
+                  margin-bottom: 12px;
                 }
                 .font-bold, strong {
                   font-weight: bold;
@@ -363,17 +366,17 @@ export function ResumePreview({ formData }) {
                   font-weight: 500;
                 }
                 ul {
-                  margin-top: 8px;
-                  padding-left: 20px;
-                  margin-bottom: 8px;
+                  margin-top: 4px;
+                  padding-left: 16px;
+                  margin-bottom: 4px;
                   list-style-type: disc;
                 }
                 li {
-                  margin-bottom: 4px;
+                  margin-bottom: 2px;
                   color: #000000;
                 }
                 p {
-                  margin-bottom: 8px;
+                  margin-bottom: 4px;
                   color: #000000;
                 }
                 .skill-tag {
@@ -406,25 +409,28 @@ export function ResumePreview({ formData }) {
                   gap: 16px;
                 }
                 .mb-2 {
-                  margin-bottom: 8px;
+                  margin-bottom: 4px;
                 }
                 .mb-3 {
-                  margin-bottom: 12px;
+                  margin-bottom: 6px;
                 }
                 .mb-5 {
-                  margin-bottom: 20px;
+                  margin-bottom: 10px;
                 }
                 .mb-6 {
-                  margin-bottom: 24px;
+                  margin-bottom: 12px;
                 }
                 .mt-2 {
-                  margin-top: 8px;
+                  margin-top: 4px;
                 }
                 .mt-3 {
-                  margin-top: 12px;
+                  margin-top: 6px;
                 }
                 .text-sm {
-                  font-size: 14px;
+                  font-size: 13px;
+                }
+                .text-xs {
+                  font-size: 11px;
                 }
                 .italic {
                   font-style: italic;
@@ -433,7 +439,7 @@ export function ResumePreview({ formData }) {
                   text-align: center;
                 }
                 .pb-3 {
-                  padding-bottom: 12px;
+                  padding-bottom: 6px;
                 }
                 .border-b-2 {
                   border-bottom: 2px solid #000000;
@@ -442,7 +448,7 @@ export function ResumePreview({ formData }) {
                   padding-bottom: 4px;
                 }
                 .text-lg {
-                  font-size: 18px;
+                  font-size: 16px;
                 }
                 .last\\:border-b-0:last-child {
                   border-bottom: none;
@@ -454,7 +460,7 @@ export function ResumePreview({ formData }) {
                   color: #6b7280;
                 }
                 .leading-relaxed {
-                  line-height: 1.625;
+                  line-height: 1.5;
                 }
                 .space-y-1 > * + * {
                   margin-top: 4px;
@@ -667,11 +673,11 @@ export function ResumePreview({ formData }) {
                 {/* Header */}
                 <div className="text-center -mt-9">
                   <h1>{formData.personalInfo.name || "Full Name"}</h1>
-                  <div className="text-sm space-y-1">
+                  <div className="text-sm">
                     <div>
                       {formData.personalInfo.email || "email@example.com"}
                     </div>
-                    <div className="flex flex-wrap justify-center gap-4">
+                    <div className="flex flex-wrap justify-center gap-2">
                       <span>
                         {formData.personalInfo.phone || "Phone Number"}
                       </span>
@@ -686,30 +692,30 @@ export function ResumePreview({ formData }) {
                 </div>
 
                 {/* Summary */}
-                <div className="mb-6">
+                <div className="mb-5">
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">
                     Professional Summary
                   </h2>
-                  <p className="leading-relaxed">
+                  <p className="leading-relaxed text-sm">
                     {formData.summary ||
                       "Your professional summary will appear here. Add a brief overview of your skills, experience, and career objectives."}
                   </p>
                 </div>
 
                 {/* Work Experience */}
-                <div className="mb-6">
+                <div className="mb-5">
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">
                     Work Experience
                   </h2>
                   {formData.workExperience.length > 0 ? (
                     formData.workExperience.map((exp) => (
-                      <div key={exp.id} className="mb-5 pb-3 last:pb-0">
+                      <div key={exp.id} className="mb-3 pb-2 last:pb-0">
                         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-1">
                           <div>
-                            <div className="font-bold">
+                            <div className="font-bold text-sm">
                               {exp.position || "Position Title"}
                             </div>
-                            <div className="font-medium">
+                            <div className="font-medium text-sm">
                               {exp.company || "Company Name"}
                             </div>
                           </div>
@@ -748,28 +754,28 @@ export function ResumePreview({ formData }) {
                 </div>
 
                 {/* Education */}
-                <div className="mb-6">
+                <div className="mb-5">
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">
                     Education
                   </h2>
                   {formData.education.length > 0 ? (
                     formData.education.map((edu) => (
-                      <div key={edu.id} className="mb-5 pb-3 last:pb-0">
+                      <div key={edu.id} className="mb-3 pb-2 last:pb-0">
                         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-1">
                           <div>
                             {edu.degree && edu.field ? (
-                              <div className="font-bold">
+                              <div className="font-bold text-sm">
                                 {edu.degree} in {edu.field}
                               </div>
                             ) : (
-                              <div className="font-bold">
+                              <div className="font-bold text-sm">
                                 {edu.degree || "Degree"}{" "}
                                 {edu.field
                                   ? `in ${edu.field}`
                                   : "(Field of Study)"}
                               </div>
                             )}
-                            <div className="font-medium">
+                            <div className="font-medium text-sm">
                               {edu.institution || "Institution Name"}
                             </div>
                           </div>
@@ -777,7 +783,7 @@ export function ResumePreview({ formData }) {
                             {edu.graduationDate || "Graduation Year"}
                           </div>
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed">
+                        <p className="mt-1 text-sm leading-relaxed">
                           {edu.description ||
                             "Additional details about your education, honors, relevant coursework, etc."}
                         </p>
@@ -792,25 +798,25 @@ export function ResumePreview({ formData }) {
                 </div>
 
                 {/* Projects */}
-                <div className="mb-6">
+                <div className="mb-5">
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">
                     Projects
                   </h2>
                   {formData.projects && formData.projects.length > 0 ? (
                     formData.projects.map((project) => (
-                      <div key={project.id} className="mb-5 pb-3 last:pb-0">
+                      <div key={project.id} className="mb-3 pb-2 last:pb-0">
                         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-1">
                           <div>
-                            <div className="font-bold">
+                            <div className="font-bold text-sm">
                               {project.name || "Project Name"}
                               {project.link && (
-                                <span className="text-sm font-normal text-blue-600 ml-2">
+                                <span className="text-xs font-normal text-blue-600 ml-2">
                                   ({project.link})
                                 </span>
                               )}
                             </div>
                             {project.technologies && (
-                              <div className="text-sm font-medium text-gray-700">
+                              <div className="text-xs font-medium text-gray-700">
                                 Technologies: {project.technologies}
                               </div>
                             )}
@@ -823,7 +829,7 @@ export function ResumePreview({ formData }) {
                                 "Project Duration"}
                           </div>
                         </div>
-                        <p className="mt-2 text-sm leading-relaxed">
+                        <p className="mt-1 text-sm leading-relaxed">
                           {project.description ||
                             "Project description and key achievements will appear here."}
                         </p>
@@ -838,15 +844,15 @@ export function ResumePreview({ formData }) {
                 </div>
 
                 {/* Achievements */}
-                <div className="mb-6">
+                <div className="mb-5">
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">
                     Achievements
                   </h2>
                   {formData.achievements && formData.achievements.length > 0 ? (
                     formData.achievements.map((achievement) => (
-                      <div key={achievement.id} className="mb-4 pb-2 last:pb-0">
+                      <div key={achievement.id} className="mb-3 pb-2 last:pb-0">
                         <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-1">
-                          <div className="font-bold">
+                          <div className="font-bold text-sm">
                             {achievement.title || "Achievement Title"}
                           </div>
                           <div className="text-sm italic">
@@ -872,7 +878,7 @@ export function ResumePreview({ formData }) {
                   <h2 className="text-lg font-semibold border-b-2 border-black pb-1 mb-3">
                     Skills
                   </h2>
-                  <p className="mt-2 leading-relaxed">
+                  <p className="mt-1 leading-relaxed text-sm">
                     {formData.skills
                       ? formatSkills(formData.skills).join(" • ")
                       : "JavaScript • React • Node.js • UI/UX Design • Agile Methodology"}
