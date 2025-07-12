@@ -113,7 +113,7 @@ export default function Home() {
       <section className="w-full py-12 md:py-24 bg-primary-foreground/90">
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-            <AnimatedCounter end={150} suffix="+" label="Users" />
+            <AnimatedCounter end={350} suffix="+" label="Users" />
             <AnimatedCounter end={1000} suffix="+" label="Interview Quesitons" />
             <AnimatedCounter end={24} suffix="/7" label="AI Support" />
             <AnimatedCounter end={95} suffix="%" label="Success Rate" />
