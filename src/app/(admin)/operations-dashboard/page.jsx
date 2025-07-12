@@ -324,7 +324,7 @@ const OperationsDashboard = () => {
             </div>
           </div>
         </Card>
-
+ 
         {/* Assessment Results Card */}
         <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
           <div className="relative z-10">
