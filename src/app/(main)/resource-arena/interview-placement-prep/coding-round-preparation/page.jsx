@@ -272,6 +272,7 @@ export default function CodingPage() {
                 </SelectTrigger>
                 <SelectContent className="bg-gray-900 border-gray-700">
                   <SelectItem value="All">All Subcategories</SelectItem> {/* Updated label */}
+                  <SelectItem value="AIML">AIML</SelectItem>
                   <SelectItem value="Competitive Programming">Competitive Programming</SelectItem>
                   <SelectItem value="C">C</SelectItem>
                   <SelectItem value="C++">C++</SelectItem>
@@ -279,6 +280,7 @@ export default function CodingPage() {
                   <SelectItem value="Python">Python</SelectItem>
                   <SelectItem value="DSA">DSA</SelectItem>
                   <SelectItem value="SQL">SQL</SelectItem>
+                  <SelectItem value="MachineLearning">Machine Learning</SelectItem>
                   <SelectItem value="HTML">HTML</SelectItem>
                   <SelectItem value="CSS">CSS</SelectItem>
                   <SelectItem value="JavaScript">JavaScript</SelectItem>
