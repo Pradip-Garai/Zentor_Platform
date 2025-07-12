@@ -17,8 +17,10 @@ const OperationsDashboard = () => {
     youtubeResources: 0,
     paidResources: 0,
     practiceResources: 0,
+    freelancers: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [collegeData, setCollegeData] = useState([]); // [{college, users: [usernames]}]
 
   useEffect(() => {
     const fetchCounts = async () => {
@@ -39,12 +41,30 @@ const OperationsDashboard = () => {
           getDocs(collection(resourcesDb, "practice-resources")),
         ]);
 
+        // Prepare college data and freelancer count
+        const usersData = usersSnapshot.docs.map(doc => doc.data());
+        const collegeMap = new Map();
+        let freelancerCount = 0;
+        usersData.forEach(user => {
+          const college = (user.college || user.collegeName || "Unknown").trim();
+          const username = user.name || user.displayName || user.email || "Unknown";
+          if (/freelancer/i.test(college)) {
+            freelancerCount++;
+          }
+          if (!collegeMap.has(college)) {
+            collegeMap.set(college, []);
+          }
+          collegeMap.get(college).push(username);
+        });
+        setCollegeData(Array.from(collegeMap.entries()).map(([college, users]) => ({ college, users })));
+
         setCounts({
           users: usersSnapshot.size,
           companies: companiesSnapshot.size,
           youtubeResources: youtubeSnapshot.size,
           paidResources: paidSnapshot.size,
           practiceResources: practiceSnapshot.size,
+          freelancers: freelancerCount,
         });
       } catch (error) {
         console.error("Error fetching counts:", error);
@@ -298,7 +318,34 @@ const OperationsDashboard = () => {
               </div>
             </div>
           </Card>
-        </div>
+
+        {/* Unique College Count Card with View All */}
+        <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
+          <div className="relative z-10">
+            <div className="flex items-start mb-8">
+              <div className="p-3 rounded-lg bg-white/5 border border-white/10 mr-4 group-hover:bg-white/10 transition-all duration-300">
+                <Building2 className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white">Unique Colleges</h3>
+                <p className="text-gray-400 font-light">Total unique colleges</p>
+              </div>
+            </div>
+            <div className="flex justify-between items-end">
+              <p className="text-4xl font-bold text-white group-hover:scale-105 transform transition-transform duration-300">
+                {collegeData.length}
+              </p>
+              <div className="flex space-x-2">
+                <Link href="/operations-dashboard/colleges-with-users">
+                  <Button className="bg-white hover:bg-gray-200 text-black shadow-lg shadow-white/10 hover:shadow-white/20 transition-all">
+                    View All
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Card>
+          </div>
       </div>
     </div>
   );
