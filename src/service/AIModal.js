@@ -11,7 +11,7 @@ class AIChat {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ prompt }), 
       }); 
 
       // Check for non-JSON responses
