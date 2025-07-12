@@ -21,24 +21,28 @@ const OperationsDashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [collegeData, setCollegeData] = useState([]); // [{college, users: [usernames]}]
+  const [assessmentCount, setAssessmentCount] = useState(0);
 
   useEffect(() => {
+
     const fetchCounts = async () => {
       try {
         setLoading(true);
-        // Fetch users from userDb, others from resourcesDb
+        // Fetch users, assessment results, and resources
         const [
           usersSnapshot,
           companiesSnapshot,
           youtubeSnapshot,
           paidSnapshot,
           practiceSnapshot,
+          assessmentResultsSnapshot,
         ] = await Promise.all([
           getDocs(collection(userDb, "users")),
           getDocs(collection(resourcesDb, "Companies")),
           getDocs(collection(resourcesDb, "youtube-resources")),
           getDocs(collection(resourcesDb, "paid-resources")),
           getDocs(collection(resourcesDb, "practice-resources")),
+          getDocs(collection(userDb, "assessmentResults")),
         ]);
 
         // Prepare college data and freelancer count
@@ -66,6 +70,7 @@ const OperationsDashboard = () => {
           practiceResources: practiceSnapshot.size,
           freelancers: freelancerCount,
         });
+        setAssessmentCount(assessmentResultsSnapshot.size);
       } catch (error) {
         console.error("Error fetching counts:", error);
       } finally {
@@ -291,33 +296,61 @@ const OperationsDashboard = () => {
             </div>
           </Card>
 
-          {/* Users Card */}
-          <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
-            <div className="absolute inset-0 bg-gradient-to-br from-card to-gray-900/30 opacity-90 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative z-10">
-              <div className="flex items-start mb-8">
-                <div className="p-3 rounded-lg bg-white/5 border border-white/10 mr-4 group-hover:bg-white/10 transition-all duration-300">
-                  <User className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-white">Users</h3>
-                  <p className="text-gray-400 font-light">All platform users</p>
-                </div>
+
+        {/* Users Card */}
+        <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
+          <div className="absolute inset-0 bg-gradient-to-br from-card to-gray-900/30 opacity-90 group-hover:opacity-100 transition-opacity duration-300"></div>
+          <div className="relative z-10">
+            <div className="flex items-start mb-8">
+              <div className="p-3 rounded-lg bg-white/5 border border-white/10 mr-4 group-hover:bg-white/10 transition-all duration-300">
+                <User className="h-6 w-6 text-white" />
               </div>
-              <div className="flex justify-between items-end">
-                <p className="text-4xl font-bold text-white group-hover:scale-105 transform transition-transform duration-300">
-                  {counts.users.toLocaleString()}
-                </p>
-                <div className="flex space-x-2">
-                  <Link href="/operations-dashboard/users">
-                    <Button className="bg-white hover:bg-gray-200 text-black">
-                      View All
-                    </Button>
-                  </Link>
-                </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white">Users</h3>
+                <p className="text-gray-400 font-light">All platform users</p>
               </div>
             </div>
-          </Card>
+            <div className="flex justify-between items-end">
+              <p className="text-4xl font-bold text-white group-hover:scale-105 transform transition-transform duration-300">
+                {counts.users.toLocaleString()}
+              </p>
+              <div className="flex space-x-2">
+                <Link href="/operations-dashboard/users">
+                  <Button className="bg-white hover:bg-gray-200 text-black">
+                    View All
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* Assessment Results Card */}
+        <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
+          <div className="relative z-10">
+            <div className="flex items-start mb-8">
+              <div className="p-3 rounded-lg bg-white/5 border border-white/10 mr-4 group-hover:bg-white/10 transition-all duration-300">
+                <BookMarked className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-white">Assessment Results</h3>
+                <p className="text-gray-400 font-light">Total assessments taken</p>
+              </div>
+            </div>
+            <div className="flex justify-between items-end">
+              <p className="text-4xl font-bold text-white group-hover:scale-105 transform transition-transform duration-300">
+                {assessmentCount}
+              </p>
+              <div className="flex space-x-2">
+                <Link href="/operations-dashboard/assessment-results">
+                  <Button className="bg-white hover:bg-gray-200 text-black shadow-lg shadow-white/10 hover:shadow-white/20 transition-all">
+                    View All
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Card>
 
         {/* Unique College Count Card with View All */}
         <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
