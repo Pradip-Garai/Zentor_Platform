@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Brain, Code2, ShieldCheck, Coffee, Network, Binary, Trophy, Languages, Cloud, GitBranch, Smartphone, LineChart, Boxes, GanttChartSquare, Sparkles } from "lucide-react";
+import { Brain, Code2, ShieldCheck, Coffee, Network, Binary, Trophy, Languages, Cloud, GitBranch, Smartphone, LineChart, Boxes, GanttChartSquare, Sparkles, Globe } from "lucide-react";
 import { useState, useEffect } from "react";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,15 @@ const domainData = [
 		gradient: "from-purple-600 to-indigo-600",
 		link: "tech-stacks/aiml",
 	},
+	{
+	title: "Web Development",
+	description:
+		"Master front-end and back-end development using HTML, CSS, JS, React, Node.js, and more",
+	icon: Globe,
+	gradient: "from-sky-500 to-indigo-500",
+	link: "tech-stacks/web",
+},
+
 	{
 		title: "Cyber Security",
 		description:
