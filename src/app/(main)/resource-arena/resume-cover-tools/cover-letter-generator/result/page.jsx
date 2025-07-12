@@ -54,7 +54,7 @@ export default function CoverLetterResultPage() {
         <Button onClick={() => router.push("/resource-arena/resume-cover-tools/cover-letter-generator/new")}>Generate a New Cover Letter</Button>
       </div>
     );
-  }
+  } 
 
   return (
     <motion.div
