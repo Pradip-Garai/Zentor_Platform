@@ -19,24 +19,34 @@ const CollegesWithUsersPage = () => {
         setLoading(true);
         const usersSnapshot = await getDocs(collection(userDb, "users"));
         const usersData = usersSnapshot.docs.map(doc => doc.data());
-        const collegeMap = new Map();
+        const collegeMap = new Map(); // key: normalized, value: {display, users}
         const freelancerList = [];
         const professionalList = [];
+        const unknownKey = 'unknown';
         usersData.forEach(user => {
-          const college = (user.college || user.collegeName || "Unknown").trim();
+          const rawCollege = (user.college || user.collegeName || '').trim();
+          const normCollege = rawCollege.toLowerCase();
           const username = user.name || user.displayName || user.email || "Unknown";
-          if (/freelancer/i.test(college)) {
+          if (/freelancer/i.test(normCollege)) {
             freelancerList.push(username);
           }
-          if (/professional/i.test(college)) {
+          if (/professional/i.test(normCollege)) {
             professionalList.push(username);
           }
-          if (!collegeMap.has(college)) {
-            collegeMap.set(college, []);
+          let key = normCollege && normCollege !== unknownKey ? normCollege : unknownKey;
+          let display = rawCollege && normCollege !== unknownKey ? rawCollege : 'Unknown';
+          if (!collegeMap.has(key)) {
+            collegeMap.set(key, { display, users: [] });
+          } else if (collegeMap.get(key).display === 'Unknown' && display !== 'Unknown') {
+            collegeMap.get(key).display = display;
           }
-          collegeMap.get(college).push(username);
+          collegeMap.get(key).users.push(username);
         });
-        setCollegeData(Array.from(collegeMap.entries()).map(([college, users]) => ({ college, users })));
+        // Move 'Unknown' group to the end
+        const allColleges = Array.from(collegeMap.values());
+        const known = allColleges.filter(c => c.display !== 'Unknown');
+        const unknown = allColleges.filter(c => c.display === 'Unknown');
+        setCollegeData([...known, ...unknown]);
         setFreelancers(freelancerList);
         setProfessionals(professionalList);
       } catch (error) {
@@ -64,9 +74,9 @@ const CollegesWithUsersPage = () => {
             <div className="text-gray-400">Total Unique Colleges</div>
           </div>
           <div className="max-h-96 overflow-y-auto pr-2">
-            {collegeData.map(({ college, users }) => (
-              <div key={college} className="mb-6">
-                <div className="font-semibold text-white text-lg mb-1">{college}</div>
+            {collegeData.map(({ display, users }) => (
+              <div key={display} className="mb-6">
+                <div className="font-semibold text-white text-lg mb-1">{display}</div>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {users.map((user, idx) => (
                     <span key={idx} className="bg-white/10 text-white px-2 py-1 rounded text-xs">{user}</span>
