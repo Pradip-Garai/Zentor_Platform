@@ -4,7 +4,7 @@
  */
 
 class AIChat {
-  async sendMessage(prompt) {
+  async sendMessage(prompt) { 
     try {
       const response = await fetch("/api/generate-ai-summary", {
         method: "POST",
