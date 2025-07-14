@@ -2,6 +2,12 @@
 export const testimonial = [
     {
         quote:
+            "Zentor really provided a smooth and user-friendly experience. It helped me with the questions and it's very well-structured, The recommendation really helps to improve the learning experience for interviews.",
+        author: "Sattwiki Bhattacharjee",
+        role: "BTech Student",
+    },
+    {
+        quote:
             "Zentor’s career insights really opened my eyes. As a student planning my next steps, the guidance on in-demand skills and industry trends was incredibly helpful.",
         author: "Sourav Saha    ",
         role: "BTech Student",
