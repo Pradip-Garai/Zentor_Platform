@@ -38,7 +38,7 @@ function Dashboard() {
   return (
     <div className="p-3 md:p-10 mt-14 bg-black/80 min-h-screen">
       <DotBackground className="absolute inset-0" />
-      <h1 className="font-bold text-2xl md:text-4xl">
+      <h1 className="font-bold md:mt-10 text-2xl md:text-4xl">
         HR Interview Preperation Dashboard
       </h1>
       <h2 className="text-gray-500 text-md md:text-xl">
