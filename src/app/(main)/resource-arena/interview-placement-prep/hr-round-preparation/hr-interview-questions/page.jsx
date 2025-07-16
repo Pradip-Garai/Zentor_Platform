@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { resourcesDb } from "@/lib/firebase";
 import { collection, getDocs } from "firebase/firestore";
+import { FaChevronDown, FaChevronUp } from "react-icons/fa";
 
 const HrInterviewQuestionsPage = () => {
   const [hrQuestions, setHrQuestions] = useState([]);
@@ -44,25 +45,52 @@ const HrInterviewQuestionsPage = () => {
   };
 
   return (
-    <div className="min-h-screen mt-15 bg-black text-white p-8">
-      <h1 className="text-3xl font-bold mb-6">HR Interview Questions</h1>
+    <div className="min-h-screen mt-10 bg-gradient-to-b from-black via-gray-900 to-black text-white p-4">
+      <h1 className="text-4xl font-bold mt-4 md:mt-20 mb-8 tracking-tight">HR Interview Questions</h1>
 
-      <section className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Common Questions</h2>
-        <div className="space-y-4">
+      <section className="mb-12">
+        <h2 className="text-2xl font-bold mb-6 text-blue-300">Common Questions</h2>
+        <div className="space-y-6">
+          {hrQuestions.length === 0 && (
+            <div className="text-center text-gray-400">No questions available.</div>
+          )}
           {hrQuestions.map((item) => (
-            <div key={item.id} className="rounded-lg shadow-md overflow-hidden" style={{ backgroundColor: '#2c3e50' }}>
+            <div
+              key={item.id}
+              className={`rounded-xl shadow-lg overflow-hidden transition-all duration-300 border border-gray-700 ${expandedId === item.id ? 'bg-gray-800' : 'bg-gray-900 hover:bg-gray-800'}`}
+            >
               <button
-                className="w-full text-left p-4 focus:outline-none"
+                className="w-full flex items-center justify-between text-left p-5 focus:outline-none focus:ring-2 focus:ring-blue-400 group"
                 onClick={() => toggleExpand(item.id)}
+                aria-expanded={expandedId === item.id}
+                aria-controls={`suggestion-${item.id}`}
               >
-                <h3 className="text-lg font-semibold">{item.question}</h3>
+                <h3 className="text-lg md:text-xl font-semibold group-hover:text-blue-300 transition-colors duration-200">{item.question}</h3>
+                <span className="ml-4 text-blue-300">
+                  {expandedId === item.id ? <FaChevronUp /> : <FaChevronDown />}
+                </span>
               </button>
-              {expandedId === item.id && (
-                <div className="p-4 border-t" style={{ borderColor: '#34495e' }}>
-                  <p style={{ whiteSpace: 'pre-line' }}>{item.suggestion}</p>
-                </div>
-              )}
+              <div
+                id={`suggestion-${item.id}`}
+                style={{
+                  maxHeight: expandedId === item.id ? 500 : 0,
+                  opacity: expandedId === item.id ? 1 : 0,
+                  transition: 'max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s',
+                  overflow: 'hidden',
+                  background: expandedId === item.id ? 'rgba(44,62,80,0.95)' : 'none',  
+                  borderTop: expandedId === item.id ? '1px solid #34495e' : 'none',
+                }}
+                className="px-5"
+              >
+                {expandedId === item.id && (
+                  <div className="py-4">
+                    <p className="text-gray-200 leading-relaxed whitespace-pre-line">
+                      {/* <span className="block font-semibold text-blue-200 mb-2">Suggestion:</span> */}
+                      {item.suggestion}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
           ))}
         </div>
