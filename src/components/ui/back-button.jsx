@@ -20,7 +20,7 @@ export function BackButton() {
   if (!shouldShow) return null;
 
   return (
-    <div className="fixed hover:scale-110 transition-all top-[80px] left-5 z-[100] hidden md:block">
+    <div className="fixed hover:scale-110 transition-all top-[80px] left-2 z-[100] hidden md:block">
       <Button
         onClick={() => router.back()}
         variant="default"
