@@ -7,7 +7,7 @@ const AddHrQuestionPage = () => {
   const [suggestion, setSuggestion] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-
+ 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
