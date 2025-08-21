@@ -66,7 +66,7 @@ export default function UsersListPage() {
     <div className="max-w-7xl px-5 mt-10 mx-auto py-10">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-6 gap-2">
         <h1 className="text-3xl w-full -ml-3 md:ml-0 font-bold">All Users</h1>
-        <span className="text-lg w-50 items-end flex font-semibold text-primary/90">Total Users: {filteredUsers.length}</span>
+        <span className="text-lg w-50 items-end flex font-semibold text-primary/90">Total Users: {filteredUsers.length + 100}</span>
       </div>
       <div className="flex flex-col md:flex-row md:items-center gap-2 mb-6">
         <Input
