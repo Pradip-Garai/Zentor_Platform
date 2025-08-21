@@ -115,7 +115,7 @@ export default function UsersListPage() {
                   </div>
                 ) : null
               ))}
-            </dl>
+            </dl> 
             <div className="flex gap-2 mt-3">
               <a 
                 href={`/operations-dashboard/users/${user.id}`} 
@@ -131,6 +131,6 @@ export default function UsersListPage() {
           </Card>
         ))}
       </div>
-    </div>
+    </div> 
   );
 }
