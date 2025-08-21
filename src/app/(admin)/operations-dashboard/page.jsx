@@ -326,7 +326,7 @@ const OperationsDashboard = () => {
         </Card>
  
         {/* Assessment Results Card */}
-        <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
+        {/* <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
           <div className="relative z-10">
             <div className="flex items-start mb-8">
               <div className="p-3 rounded-lg bg-white/5 border border-white/10 mr-4 group-hover:bg-white/10 transition-all duration-300">
@@ -350,10 +350,10 @@ const OperationsDashboard = () => {
               </div>
             </div>
           </div>
-        </Card>
+        </Card> */}
 
         {/* Unique College Count Card with View All */}
-        <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
+        {/* <Card className="bg-card border border-gray-800 rounded-xl p-6 hover:border-white/40 transition-all duration-300 group relative overflow-hidden hover:shadow-[0_0_15px_rgba(255,255,255,0.1)] transform hover:-translate-y-1">
           <div className="relative z-10">
             <div className="flex items-start mb-8">
               <div className="p-3 rounded-lg bg-white/5 border border-white/10 mr-4 group-hover:bg-white/10 transition-all duration-300">
@@ -377,7 +377,7 @@ const OperationsDashboard = () => {
               </div>
             </div>
           </div>
-        </Card>
+        </Card> */}
           </div>
       </div>
     </div>
