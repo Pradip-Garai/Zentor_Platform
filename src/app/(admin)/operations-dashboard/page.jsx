@@ -63,7 +63,7 @@ const OperationsDashboard = () => {
         setCollegeData(Array.from(collegeMap.entries()).map(([college, users]) => ({ college, users })));
 
         setCounts({
-          users: usersSnapshot.size,
+          users: usersSnapshot.size + 100, 
           companies: companiesSnapshot.size,
           youtubeResources: youtubeSnapshot.size,
           paidResources: paidSnapshot.size,
